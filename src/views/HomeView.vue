@@ -2,7 +2,7 @@
 </script>
 
 <template>
-  <div class="p-10">
+  <div class="home-view">
     <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-purple">
       Cyber Video Studio
     </h1>
@@ -14,3 +14,13 @@
     </button>
   </div>
 </template>
+
+<style scoped>
+.home-view {
+  padding: 20px;
+  color: #fff;
+  background: rgba(26, 26, 26, 0.9);
+  border-radius: 12px;
+  height: 100%;
+}
+</style>

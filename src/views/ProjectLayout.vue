@@ -1,8 +1,13 @@
 <template>
-  <div class="flex h-screen bg-cyber-black text-white">
-    <div class="flex-1 p-8">
-      <h1 class="text-2xl font-bold mb-4">工程布局容器</h1>
+  <Layout>
+    <!-- 主内容区域 -->
+    <template #default>
       <RouterView />
-    </div>
-  </div>
+    </template>
+  </Layout>
 </template>
+
+<script setup lang="ts">
+// 导入布局组件
+import Layout from '@/components/layout/layout.vue';
+</script>
