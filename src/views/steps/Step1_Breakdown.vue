@@ -24,8 +24,8 @@
           <button
             v-for="style in styleOptions"
             :key="style.value"
-            :class="['style-option', { active: selectedStyle === style.value }]"
-            @click="selectedStyle = style.value"
+            :class="['style-option', { active: store.scriptStyle === style.value }]"
+            @click="store.scriptStyle = style.value"
           >
             {{ style.label }}
           </button>
@@ -48,17 +48,13 @@
         <textarea
           class="script-textarea"
           placeholder="请输入你的视频脚本内容..."
-          v-model="scriptContent"
+          v-model="store.scriptRaw"
         ></textarea>
       </div>
 
       <!-- 底部按钮 -->
       <div class="button-section">
-        <button
-          class="script-breakdown-btn"
-          @click="goToStep2"
-          :disabled="!scriptContent.trim()"
-        >
+        <button class="script-breakdown-btn" @click="goToStep2" :disabled="!store.scriptRaw.trim()">
           剧本拆解
         </button>
       </div>
@@ -67,22 +63,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useProjectStore } from '../../stores/project'
+import { computed } from 'vue'
 
+const progress = computed(() => (store.currentStep / 5) * 100)
+const store = useProjectStore()
 // 视频比例选项
-const selectedRatio = ref('16:9');
+const selectedRatio = ref('16:9')
 const videoRatioOptions = [
   { label: '16:9', value: '16:9' },
   { label: '9:16', value: '9:16' },
   { label: '1:1', value: '1:1' },
   { label: '21:9', value: '21:9' },
   { label: '4:3', value: '4:3' },
-  { label: '3:4', value: '3:4' }
-];
+  { label: '3:4', value: '3:4' },
+]
 
 // 风格选项
-const selectedStyle = ref('realistic');
+// const selectedStyle = ref('realistic');
 const styleOptions = [
   { label: '写实风', value: 'realistic' },
   { label: '3D风', value: '3d' },
@@ -98,22 +98,23 @@ const styleOptions = [
   { label: '抽象', value: 'abstract' },
   { label: '黑白', value: 'blackwhite' },
   { label: '复古', value: 'vintage' },
-  { label: '未来主义', value: 'futuristic' }
-];
+  { label: '未来主义', value: 'futuristic' },
+]
 
 // 进度条
-const progress = ref(20);
+// const progress = ref(20);
 
 // 脚本内容
-const scriptContent = ref('');
+// const scriptContent = ref('');
 
 // 路由
-const router = useRouter();
+const router = useRouter()
 
 // 跳转到步骤二
 const goToStep2 = () => {
-  if (scriptContent.value.trim()) {
-    router.push('/project/assets');
+  if (store.scriptRaw.trim()) {
+    store.setStep(2) // 更新全局步骤状态
+    router.push('/project/assets')
   }
 }
 </script>

@@ -20,9 +20,7 @@
         class="operation-box bg-[#1e293b] border-2 border-[#3b82f6] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)] hover:scale-105"
         @click="showAddCharacterModal = true"
       >
-        <div class="operation-icon text-4xl mb-4 text-[#3b82f6]">
-          👤
-        </div>
+        <div class="operation-icon text-4xl mb-4 text-[#3b82f6]">👤</div>
         <h3 class="text-xl font-semibold text-white text-center">新增角色</h3>
       </div>
 
@@ -31,9 +29,7 @@
         class="operation-box bg-[#1e293b] border-2 border-[#a855f7] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] hover:scale-105"
         @click="showAddSceneModal = true"
       >
-        <div class="operation-icon text-4xl mb-4 text-[#a855f7]">
-          🎬
-        </div>
+        <div class="operation-icon text-4xl mb-4 text-[#a855f7]">🎬</div>
         <h3 class="text-xl font-semibold text-white text-center">新增场景</h3>
       </div>
     </div>
@@ -47,13 +43,15 @@
           :key="index"
           class="character-card bg-[#1e293b] border-2 border-[#3b82f6] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.5)]"
         >
-          <div class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden">
+          <div
+            class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
+          >
             <img
               v-if="character.image"
               :src="character.image"
               alt="角色图片"
               class="w-full h-full object-cover"
-            >
+            />
             <span v-else class="text-gray-500">角色图片</span>
           </div>
           <div class="character-info">
@@ -74,13 +72,15 @@
           :key="index"
           class="character-card bg-[#1e293b] border-2 border-[#a855f7] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(168,85,247,0.5)]"
         >
-          <div class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden">
+          <div
+            class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
+          >
             <img
               v-if="scene.image"
               :src="scene.image"
               alt="场景图片"
               class="w-full h-full object-cover"
-            >
+            />
             <span v-else class="text-gray-500">场景图片</span>
           </div>
           <div class="character-info">
@@ -91,7 +91,10 @@
     </div>
 
     <!-- 新增角色弹窗 -->
-    <div v-if="showAddCharacterModal" class="modal-overlay fixed inset-0 bg-black bg-opacity-70 z-50">
+    <div
+      v-if="showAddCharacterModal"
+      class="modal-overlay fixed inset-0 bg-black bg-opacity-70 z-50"
+    >
       <div class="character-modal bg-[#1e293b] rounded-12 w-full h-full m-0">
         <!-- 弹窗顶部标题 -->
         <div class="modal-header bg-[#0f172a] p-4 border-b border-gray-700">
@@ -107,80 +110,87 @@
         <!-- 弹窗主体内容 -->
         <div class="modal-body flex h-[calc(100%-60px)]">
           <!-- 左侧角色信息编辑区 -->
-            <div class="left-panel w-1/3 p-6 border-r border-gray-700 flex flex-col h-full">
-              <h4 class="text-lg font-semibold text-white mb-4 flex-shrink-0">角色信息</h4>
+          <div class="left-panel w-1/3 p-6 border-r border-gray-700 flex flex-col h-full">
+            <h4 class="text-lg font-semibold text-white mb-4 flex-shrink-0">角色信息</h4>
 
-              <!-- 角色图片预览 -->
-              <div class="character-preview mb-6 flex-shrink-0">
-                <div class="preview-image h-28 bg-gray-800 rounded-8 flex items-center justify-center overflow-hidden mb-2">
-                  <img
-                    v-if="selectedImage"
-                    :src="selectedImage"
-                    alt="角色图片预览"
-                    class="w-full h-full object-cover"
-                  >
-                  <span v-else class="text-white">点击右侧图片选择</span>
-                </div>
-              </div>
-
-              <!-- 表单内容 -->
-              <div class="form-content flex-1 space-y-4 min-h-0">
-                <!-- 角色名称 -->
-                <div class="form-group">
-                  <label class="block text-sm font-medium text-gray-300 mb-1">角色名称</label>
-                  <input
-                    type="text"
-                    v-model="newCharacter.name"
-                    class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]"
-                    placeholder="请输入角色名称"
-                  >
-                </div>
-
-                <!-- 角色性别 -->
-                <div class="form-group">
-                  <label class="block text-sm font-medium text-gray-300 mb-1">性别</label>
-                  <select
-                    v-model="newCharacter.gender"
-                    class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]"
-                  >
-                    <option value="">请选择性别</option>
-                    <option value="男">男</option>
-                    <option value="女">女</option>
-                    <option value="其他">其他</option>
-                  </select>
-                </div>
-
-                <!-- 角色配音 -->
-                <div class="form-group">
-                  <label class="block text-sm font-medium text-gray-300 mb-1">配音</label>
-                  <select
-                    v-model="newCharacter.voice"
-                    class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]"
-                  >
-                    <option value="">请选择配音</option>
-                    <option value="青年男声">青年男声</option>
-                    <option value="青年女声">青年女声</option>
-                    <option value="中年男声">中年男声</option>
-                    <option value="中年女声">中年女声</option>
-                    <option value="老年男声">老年男声</option>
-                    <option value="老年女声">老年女声</option>
-                    <option value="儿童男声">儿童男声</option>
-                    <option value="儿童女声">儿童女声</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- 保存按钮 -->
-              <div class="mt-6 flex-shrink-0">
-                <button
-                  class="save-btn w-full py-3 bg-gradient-to-r from-[#3b82f6] to-[#a855f7] rounded-8 text-white font-semibold hover:shadow-[0_0_15px_rgba(59,130,246,0.5)] transition-all"
-                  @click="saveCharacter"
-                  :disabled="!newCharacter.name || !newCharacter.gender || !newCharacter.voice || !selectedImage"
-                >
-                  保存角色
-                </button>
+            <!-- 角色图片预览 -->
+            <div class="character-preview mb-6 flex-shrink-0">
+              <div
+                class="preview-image h-28 bg-gray-800 rounded-8 flex items-center justify-center overflow-hidden mb-2"
+              >
+                <img
+                  v-if="selectedImage"
+                  :src="selectedImage"
+                  alt="角色图片预览"
+                  class="w-full h-full object-cover"
+                />
+                <span v-else class="text-white">点击右侧图片选择</span>
               </div>
             </div>
+
+            <!-- 表单内容 -->
+            <div class="form-content flex-1 space-y-4 min-h-0">
+              <!-- 角色名称 -->
+              <div class="form-group">
+                <label class="block text-sm font-medium text-gray-300 mb-1">角色名称</label>
+                <input
+                  type="text"
+                  v-model="newCharacter.name"
+                  class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]"
+                  placeholder="请输入角色名称"
+                />
+              </div>
+
+              <!-- 角色性别 -->
+              <div class="form-group">
+                <label class="block text-sm font-medium text-gray-300 mb-1">性别</label>
+                <select
+                  v-model="newCharacter.gender"
+                  class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]"
+                >
+                  <option value="">请选择性别</option>
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                  <option value="unknown">其他</option>
+                </select>
+              </div>
+
+              <!-- 角色配音 -->
+              <div class="form-group">
+                <label class="block text-sm font-medium text-gray-300 mb-1">配音</label>
+                <select
+                  v-model="newCharacter.voice"
+                  class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]"
+                >
+                  <option value="">请选择配音</option>
+                  <option value="青年男声">青年男声</option>
+                  <option value="青年女声">青年女声</option>
+                  <option value="中年男声">中年男声</option>
+                  <option value="中年女声">中年女声</option>
+                  <option value="老年男声">老年男声</option>
+                  <option value="老年女声">老年女声</option>
+                  <option value="儿童男声">儿童男声</option>
+                  <option value="儿童女声">儿童女声</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 保存按钮 -->
+            <div class="mt-6 flex-shrink-0">
+              <button
+                class="save-btn w-full py-3 bg-gradient-to-r from-[#3b82f6] to-[#a855f7] rounded-8 text-white font-semibold hover:shadow-[0_0_15px_rgba(59,130,246,0.5)] transition-all"
+                @click="saveCharacter"
+                :disabled="
+                  !newCharacter.name ||
+                  !newCharacter.gender ||
+                  !newCharacter.voice ||
+                  !selectedImage
+                "
+              >
+                保存角色
+              </button>
+            </div>
+          </div>
 
           <!-- 右侧图片选择区 -->
           <div class="right-panel w-2/3 p-6">
@@ -194,7 +204,7 @@
               class="hidden"
               ref="imageInput"
               @change="handleImageUpload"
-            >
+            />
 
             <!-- 图片操作按钮 -->
             <div class="image-actions mb-4 flex gap-2">
@@ -219,14 +229,13 @@
                 v-for="(image, index) in uploadedImages"
                 :key="index"
                 class="image-item w-24 h-24 rounded-8 overflow-hidden cursor-pointer border-2 transition-all duration-300 hover:scale-105"
-                :class="{ 'border-[#3b82f6]': selectedImage === image, 'border-gray-700': selectedImage !== image }"
+                :class="{
+                  'border-[#3b82f6]': selectedImage === image,
+                  'border-gray-700': selectedImage !== image,
+                }"
                 @click="selectedImage = image"
               >
-                <img
-                  :src="image"
-                  alt="上传的图片"
-                  class="w-full h-full object-cover"
-                >
+                <img :src="image" alt="上传的图片" class="w-full h-full object-cover" />
               </div>
             </div>
           </div>
@@ -267,13 +276,15 @@
 
             <!-- 场景图片预览 -->
             <div class="character-preview mb-6 flex-shrink-0">
-              <div class="preview-image h-28 bg-gray-800 rounded-8 flex items-center justify-center overflow-hidden mb-2">
+              <div
+                class="preview-image h-28 bg-gray-800 rounded-8 flex items-center justify-center overflow-hidden mb-2"
+              >
                 <img
                   v-if="selectedSceneImage"
                   :src="selectedSceneImage"
                   alt="场景图片预览"
                   class="w-full h-full object-cover"
-                >
+                />
                 <span v-else class="text-white">点击右侧图片选择</span>
               </div>
             </div>
@@ -288,7 +299,7 @@
                   v-model="newScene.name"
                   class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#a855f7]"
                   placeholder="请输入场景名称"
-                >
+                />
               </div>
             </div>
 
@@ -316,7 +327,7 @@
               class="hidden"
               ref="sceneImageInput"
               @change="handleSceneImageUpload"
-            >
+            />
 
             <!-- 图片操作按钮 -->
             <div class="image-actions mb-4 flex gap-2">
@@ -336,8 +347,7 @@
             </div>
 
             <!-- 图片上传 -->
-            <div class="image-upload mb-6">
-            </div>
+            <div class="image-upload mb-6"></div>
 
             <!-- 图片列表 -->
             <div class="image-list flex flex-wrap gap-4 max-h-[50vh] overflow-y-auto">
@@ -345,14 +355,13 @@
                 v-for="(image, index) in uploadedSceneImages"
                 :key="index"
                 class="image-item w-24 h-24 rounded-8 overflow-hidden cursor-pointer border-2 transition-all duration-300 hover:scale-105"
-                :class="{ 'border-[#a855f7]': selectedSceneImage === image, 'border-gray-700': selectedSceneImage !== image }"
+                :class="{
+                  'border-[#a855f7]': selectedSceneImage === image,
+                  'border-gray-700': selectedSceneImage !== image,
+                }"
                 @click="selectedSceneImage = image"
               >
-                <img
-                  :src="image"
-                  alt="上传的场景图片"
-                  class="w-full h-full object-cover"
-                >
+                <img :src="image" alt="上传的场景图片" class="w-full h-full object-cover" />
               </div>
             </div>
           </div>
@@ -363,153 +372,167 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useProjectStore } from '../../stores/project'
 
+const store = useProjectStore()
 // 角色数据类型
 interface Character {
-  name: string;
-  gender: string;
-  voice: string;
-  image: string;
+  name: string
+  gender: string
+  voice: string
+  image: string
 }
 
 // 场景数据类型
 interface Scene {
-  name: string;
-  image: string;
+  name: string
+  image: string
 }
 
 // 状态管理
-const showAddCharacterModal = ref(false);
-const showAddSceneModal = ref(false);
-const uploadedImages = ref<string[]>([]);
-const selectedImage = ref<string>('');
-const characters = ref<Character[]>([]);
-const uploadedSceneImages = ref<string[]>([]);
-const selectedSceneImage = ref<string>('');
-const scenes = ref<Scene[]>([]);
-
+const showAddCharacterModal = ref(false)
+const showAddSceneModal = ref(false)
+const uploadedImages = ref<string[]>([])
+const selectedImage = ref<string>('')
+// const characters = ref<Character[]>([]);
+const uploadedSceneImages = ref<string[]>([])
+const selectedSceneImage = ref<string>('')
+// const scenes = ref<Scene[]>([]);
+const characters = computed(() => store.assets.filter((asset) => asset.type === 'character'))
+const scenes = computed(() => store.assets.filter((asset) => asset.type === 'scene'))
 // 新角色数据
 const newCharacter = ref<Character>({
   name: '',
   gender: '',
   voice: '',
-  image: ''
-});
+  image: '',
+})
 
 // 新场景数据
 const newScene = ref<Scene>({
   name: '',
-  image: ''
-});
+  image: '',
+})
 
 // 图片输入ref
-const imageInput = ref<HTMLInputElement | null>(null);
-const sceneImageInput = ref<HTMLInputElement | null>(null);
+const imageInput = ref<HTMLInputElement | null>(null)
+const sceneImageInput = ref<HTMLInputElement | null>(null)
 
 // 路由实例
-const router = useRouter();
+const router = useRouter()
 
 // 是否可以进入下一步的计算属性
 const canGoToNextStep = computed(() => {
-  return characters.value.length > 0 && scenes.value.length > 0;
-});
+  return characters.value.length > 0
+})
 
 // 跳转到第三步
 const goToStep3 = () => {
-  router.push('/project/edit');
-};
+  store.setStep(3)
+  router.push('/project/edit')
+}
 
 // 处理角色上传点击
 const handleUploadClick = () => {
   if (imageInput.value) {
-    imageInput.value.click();
+    imageInput.value.click()
   }
-};
+}
 
 // 处理场景上传点击
 const handleSceneUploadClick = () => {
   if (sceneImageInput.value) {
-    sceneImageInput.value.click();
+    sceneImageInput.value.click()
   }
-};
+}
 
 // 角色图片上传处理
 const handleImageUpload = (event: Event) => {
-  const input = event.target as HTMLInputElement;
+  const input = event.target as HTMLInputElement
   if (input.files) {
     for (let i = 0; i < input.files.length; i++) {
-      const file = input.files[i];
+      const file = input.files[i]
       if (file) {
-        const reader = new FileReader();
+        const reader = new FileReader()
         reader.onload = (e) => {
-          uploadedImages.value.push(e.target?.result as string);
-        };
-        reader.readAsDataURL(file);
+          uploadedImages.value.push(e.target?.result as string)
+        }
+        reader.readAsDataURL(file)
       }
     }
   }
-};
+}
 
 // 场景图片上传处理
 const handleSceneImageUpload = (event: Event) => {
-  const input = event.target as HTMLInputElement;
+  const input = event.target as HTMLInputElement
   if (input.files) {
     for (let i = 0; i < input.files.length; i++) {
-      const file = input.files[i];
+      const file = input.files[i]
       if (file) {
-        const reader = new FileReader();
+        const reader = new FileReader()
         reader.onload = (e) => {
-          uploadedSceneImages.value.push(e.target?.result as string);
-        };
-        reader.readAsDataURL(file);
+          uploadedSceneImages.value.push(e.target?.result as string)
+        }
+        reader.readAsDataURL(file)
       }
     }
   }
-};
+}
 
 // 保存角色
 const saveCharacter = () => {
-  if (newCharacter.value.name && newCharacter.value.gender && newCharacter.value.voice && selectedImage.value) {
-    characters.value.push({
-      ...newCharacter.value,
-      image: selectedImage.value
-    });
+  if (
+    newCharacter.value.name &&
+    newCharacter.value.gender &&
+    newCharacter.value.voice &&
+    selectedImage.value
+  ) {
+    // 将新角色添加到全局状态
+    store.createAsset({
+      type: 'character',
+      name: newCharacter.value.name,
+      gender: newCharacter.value.gender as 'male' | 'female' | 'unknown',
+      voice: newCharacter.value.voice,
+      image: selectedImage.value,
+    })
 
     // 重置表单
     newCharacter.value = {
       name: '',
       gender: '',
       voice: '',
-      image: ''
-    };
-    selectedImage.value = '';
+      image: '',
+    }
+    selectedImage.value = ''
 
     // 关闭弹窗
-    showAddCharacterModal.value = false;
+    showAddCharacterModal.value = false
   }
-};
+}
 
 // 保存场景
 const saveScene = () => {
   if (newScene.value.name && selectedSceneImage.value) {
-    scenes.value.push({
-      ...newScene.value,
-      image: selectedSceneImage.value
-    });
+    store.createAsset({
+      type: 'scene',
+      name: newScene.value.name,
+      image: selectedSceneImage.value,
+    })
 
     // 重置表单
     newScene.value = {
       name: '',
-      image: ''
-    };
-    selectedSceneImage.value = '';
+      image: '',
+    }
+    selectedSceneImage.value = ''
 
     // 关闭弹窗
-    showAddSceneModal.value = false;
+    showAddSceneModal.value = false
   }
-};
+}
 </script>
 
 <style scoped>

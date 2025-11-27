@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref, computed, watch } from 'vue'
-import { mockAssets, mockShots } from './mockData' // Day 2: 引入 Mock 数据
-import { AudioManager } from '../utils/AudioManager' // Day 6: 引入音频管理器
+import { ref, computed, watch, nextTick } from 'vue'
+import { mockAssets, mockShots } from './mockData'
+import { AudioManager } from '../utils/AudioManager'
 
 // ==========================================
 // 1. 类型定义 (Type Definitions) - 全期通用
@@ -54,7 +54,7 @@ export interface ExportConfig {
 
 export const useProjectStore = defineStore('project', () => {
   // --------------------------------------------------
-  // State (数据层) - 融合 Day 2 持久化逻辑
+  // State (数据层) - 持久化逻辑
   // --------------------------------------------------
 
   // 尝试从 localStorage 读取旧数据
@@ -88,12 +88,23 @@ export const useProjectStore = defineStore('project', () => {
   )
 
   // --------------------------------------------------
+  // 历史记录栈 (Undo/Redo)
+  // --------------------------------------------------
+  const historyStack = ref<string[]>([]) // 存储状态快照的 JSON 字符串
+  const historyIndex = ref(-1) // 当前历史指针
+  const isUndoing = ref(false) // 锁：防止 undo/redo 过程触发 watch
+
+  // --------------------------------------------------
   // Getters (计算属性)
   // --------------------------------------------------
 
   const currentShot = computed(() => {
     return shots.value.find((s) => s.id === activeShotId.value) || shots.value[0]
   })
+
+  // 是否可以撤销/重做
+  const canUndo = computed(() => historyIndex.value > 0)
+  const canRedo = computed(() => historyIndex.value < historyStack.value.length - 1)
 
   // --------------------------------------------------
   // Actions (逻辑层)
@@ -104,7 +115,7 @@ export const useProjectStore = defineStore('project', () => {
     currentStep.value = step
   }
 
-  // --- Day 3 Logic: 资产管理 (Assets) ---
+  // --- 资产管理 (Assets) ---
   function createAsset(data: Omit<Asset, 'id'>) {
     const newAsset: Asset = {
       id: `asset-${Date.now()}`,
@@ -118,7 +129,7 @@ export const useProjectStore = defineStore('project', () => {
     if (index !== -1) assets.value.splice(index, 1)
   }
 
-  // --- Day 4 Logic: 分镜管理 (Shots) ---
+  // --- 分镜管理 (Shots) ---
   function setActiveShot(id: string) {
     activeShotId.value = id
   }
@@ -175,21 +186,51 @@ export const useProjectStore = defineStore('project', () => {
     }
   }
 
-  // --- Day 5 Logic: AI 生成模拟 ---
+  // --- 真实 API 模拟 (Network Layer) ---
+  async function fetchAIImage(prompt: string): Promise<string> {
+    try {
+      // 真实场景：这里会使用 fetch 发送请求
+      // const res = await fetch('/api/generate', { method: 'POST', body: JSON.stringify({ prompt }) })
+      // const data = await res.json()
+
+      // 模拟网络延迟 (1.5秒 - 3.5秒随机)
+      const delay = 1500 + Math.random() * 2000
+      await new Promise((resolve) => setTimeout(resolve, delay))
+
+      // 模拟随机失败 (10% 概率)
+      if (Math.random() < 0.1) {
+        throw new Error('Network Error: GPU Busy')
+      }
+
+      // 返回模拟的图片 URL
+      const seed = Math.floor(Math.random() * 9999)
+      return `https://placehold.co/800x450/${seed}/FFF?text=AI:${encodeURIComponent(prompt.slice(0, 10))}`
+    } catch (error) {
+      console.error('API Call Failed:', error)
+      throw error // 抛出错误供上层处理
+    }
+  }
+
+  // --- AI 生成业务逻辑 ---
   async function generateShotImage(shotId: string) {
     const shot = shots.value.find((s) => s.id === shotId)
     if (!shot) return
 
-    shot.status = 'generating' // 设置状态：Dev B 的界面会显示转圈圈
+    shot.status = 'generating' // 设置 UI 状态
 
-    // 模拟网络请求延迟
-    await new Promise((resolve) => setTimeout(resolve, 3000))
+    try {
+      // 调用 真实 API 模拟 层
+      const imageUrl = await fetchAIImage(shot.prompt || 'cyberpunk scene')
 
-    shot.status = 'done'
-    shot.image = `https://placehold.co/800x450/${Math.floor(Math.random() * 999)}/FFF?text=AI+Result`
+      shot.image = imageUrl
+      shot.status = 'done'
+    } catch (error) {
+      shot.status = 'error'
+      // 实际项目中这里可以弹出一个 Toast 提示错误
+    }
   }
 
-  // --- Day 6 Logic: 音频与配置 ---
+  // --- 音频与配置 ---
   function playBGM(url: string) {
     AudioManager.getInstance().play(url)
   }
@@ -199,6 +240,21 @@ export const useProjectStore = defineStore('project', () => {
   }
 
   function exportProjectJson() {
+    // 1. 校验：必须有剧本
+    if (!scriptRaw.value || scriptRaw.value.trim() === '') {
+      throw new Error('导出失败：剧本内容不能为空，请在第一步输入剧本。')
+    }
+
+    // 2. 校验：必须有分镜
+    if (shots.value.length === 0) {
+      throw new Error('导出失败：分镜列表为空，请至少创建一个分镜。')
+    }
+
+    // 3. 校验：必须选择背景音乐 (根据需求)
+    if (!config.value.bgmId) {
+      throw new Error('导出失败：未选择背景音乐，请在预览页设置。')
+    }
+
     const output = {
       project: 'CyberVideo',
       version: '1.0',
@@ -214,21 +270,81 @@ export const useProjectStore = defineStore('project', () => {
   }
 
   // --------------------------------------------------
-  // Future Tasks (Day 7-12 预留空间)
+  // 历史记录实现 (Undo/Redo)
   // --------------------------------------------------
 
-  /* * [Day 8] TODO: 接入真实后端 API
-   * async function fetchAIImage(prompt: string) { ... }
-   */
+  // 记录快照
+  function recordHistory() {
+    if (isUndoing.value) return
 
-  /* * [Day 10] TODO: 撤销/重做 (Undo/Redo) 历史记录栈
-   * const historyStack = ref([])
-   * function undo() { ... }
-   */
+    // 如果当前不在栈顶（说明做过撤销），删除当前指针之后的所有记录
+    if (historyIndex.value < historyStack.value.length - 1) {
+      historyStack.value = historyStack.value.slice(0, historyIndex.value + 1)
+    }
+
+    // 保存核心数据快照
+    const snapshot = JSON.stringify({
+      scriptRaw: scriptRaw.value,
+      assets: assets.value,
+      shots: shots.value,
+    })
+
+    historyStack.value.push(snapshot)
+    historyIndex.value++
+
+    // 限制历史记录长度 (例如 20 步)，防止内存溢出
+    if (historyStack.value.length > 20) {
+      historyStack.value.shift()
+      historyIndex.value--
+    }
+  }
+
+  // 撤销
+  function undo() {
+    if (historyIndex.value > 0) {
+      isUndoing.value = true // 加锁
+      historyIndex.value--
+
+      const snapshot = JSON.parse(historyStack.value[historyIndex.value] || '{}')
+      // 恢复数据
+      scriptRaw.value = snapshot.scriptRaw
+      assets.value = snapshot.assets
+      shots.value = snapshot.shots
+
+      // 使用 nextTick 确保 DOM 更新后再解锁
+      nextTick(() => {
+        setTimeout(() => {
+          isUndoing.value = false
+        }, 100)
+      })
+    }
+  }
+
+  // 重做
+  function redo() {
+    if (historyIndex.value < historyStack.value.length - 1) {
+      isUndoing.value = true // 加锁
+      historyIndex.value++
+
+      const snapshot = JSON.parse(historyStack.value[historyIndex.value] || '{}')
+      // 恢复数据
+      scriptRaw.value = snapshot.scriptRaw
+      assets.value = snapshot.assets
+      shots.value = snapshot.shots
+
+      nextTick(() => {
+        setTimeout(() => {
+          isUndoing.value = false
+        }, 100)
+      })
+    }
+  }
 
   // --------------------------------------------------
-  // Persistence (Day 2: 自动保存)
+  // Watchers (监听器)
   // --------------------------------------------------
+
+  // Watch 1: 自动保存到 LocalStorage (Persistence)
   watch(
     [currentStep, scriptRaw, assets, shots, config],
     () => {
@@ -245,6 +361,23 @@ export const useProjectStore = defineStore('project', () => {
     { deep: true },
   )
 
+  // Watch 2: 自动记录历史 (History Recorder) - Day 10
+  // 监听剧本、资产、分镜的变化，自动推入历史栈
+  watch(
+    [scriptRaw, assets, shots],
+    () => {
+      // 使用 debounce (防抖) 或者是简单的锁机制
+      // 这里直接调用，实际生产环境建议加防抖
+      recordHistory()
+    },
+    { deep: true },
+  )
+
+  // 初始化：记录初始状态
+  if (historyStack.value.length === 0) {
+    recordHistory()
+  }
+
   return {
     // State
     currentStep,
@@ -254,6 +387,10 @@ export const useProjectStore = defineStore('project', () => {
     shots,
     activeShotId,
     config,
+
+    // Undo/Redo State
+    canUndo,
+    canRedo,
 
     // Getters
     currentShot,
@@ -271,5 +408,9 @@ export const useProjectStore = defineStore('project', () => {
     playBGM,
     stopBGM,
     exportProjectJson,
+
+    // Undo/Redo Actions
+    undo,
+    redo,
   }
 })
