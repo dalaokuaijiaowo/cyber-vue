@@ -107,7 +107,7 @@ const togglePasswordVisibility = () => {
   transition: all 0.3s ease;
   outline: none;
   box-shadow: 
-    0 0 10px rgba(168, 85, 247, 0.2),
+    0 0 10px rgba(20, 184, 166, 0.2),
     inset 0 0 20px rgba(255, 255, 255, 0.05);
   position: relative;
   overflow: hidden;
@@ -121,7 +121,7 @@ const togglePasswordVisibility = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.1), transparent);
+  background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.1), transparent);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -132,9 +132,9 @@ const togglePasswordVisibility = () => {
 .cyber-input:focus {
   border-color: transparent;
   box-shadow: 
-    0 0 20px rgba(168, 85, 247, 0.6),
-    0 0 40px rgba(236, 72, 153, 0.3),
-    inset 0 0 10px rgba(168, 85, 247, 0.1);
+    0 0 20px rgba(20, 184, 166, 0.6),
+    0 0 40px rgba(13, 148, 136, 0.3),
+    inset 0 0 10px rgba(20, 184, 166, 0.1);
   background: linear-gradient(135deg, rgba(13, 11, 26, 0.95), rgba(20, 15, 35, 0.9));
 }
 
@@ -146,9 +146,9 @@ const togglePasswordVisibility = () => {
 .cyber-input--error {
   border-color: transparent;
   box-shadow: 
-    0 0 15px rgba(236, 72, 153, 0.4),
-    0 0 30px rgba(236, 72, 153, 0.2),
-    inset 0 0 10px rgba(236, 72, 153, 0.1);
+    0 0 15px rgba(239, 68, 68, 0.4),
+    0 0 30px rgba(239, 68, 68, 0.2),
+    inset 0 0 10px rgba(239, 68, 68, 0.1);
   background: linear-gradient(135deg, rgba(13, 11, 26, 0.9), rgba(20, 15, 35, 0.8));
 }
 
@@ -182,12 +182,12 @@ const togglePasswordVisibility = () => {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  color: #a855f7;
+  color: #14b8a6;
   font-size: 1.2em;
   pointer-events: none;
   transition: all 0.3s ease;
   z-index: 2;
-  text-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+  text-shadow: 0 0 10px rgba(20, 184, 166, 0.8);
 }
 
 .cyber-input__icon--prefix {
@@ -200,10 +200,10 @@ const togglePasswordVisibility = () => {
 
 /* 输入框聚焦时的图标效果 */
 .cyber-input:focus ~ .cyber-input__icon {
-  color: #ec4899;
+  color: #14b8a6;
   text-shadow: 
-    0 0 15px rgba(236, 72, 153, 0.8),
-    0 0 30px rgba(236, 72, 153, 0.5);
+    0 0 15px rgba(20, 184, 166, 0.8),
+    0 0 30px rgba(13, 148, 136, 0.5);
   animation: glitchIcon 2s infinite;
 }
 
@@ -224,7 +224,7 @@ const togglePasswordVisibility = () => {
   transform: translateY(-50%);
   background: transparent;
   border: none;
-  color: #a855f7;
+  color: #14b8a6;
   font-size: 1.2em;
   cursor: pointer;
   padding: 4px;
@@ -234,19 +234,19 @@ const togglePasswordVisibility = () => {
   align-items: center;
   justify-content: center;
   z-index: 2;
-  text-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+  text-shadow: 0 0 10px rgba(20, 184, 166, 0.8);
 }
 
 .cyber-input__password-toggle:hover:not(:disabled) {
-  background: rgba(168, 85, 247, 0.1);
+  background: rgba(20, 184, 166, 0.1);
   box-shadow: 
-    0 0 15px rgba(168, 85, 247, 0.5),
-    0 0 30px rgba(236, 72, 153, 0.3);
+    0 0 15px rgba(20, 184, 166, 0.5),
+    0 0 30px rgba(13, 148, 136, 0.3);
   transform: translateY(-50%) scale(1.1);
-  color: #ec4899;
+  color: #14b8a6;
   text-shadow: 
-    0 0 15px rgba(236, 72, 153, 0.8),
-    0 0 30px rgba(236, 72, 153, 0.5);
+    0 0 15px rgba(20, 184, 166, 0.8),
+    0 0 30px rgba(13, 148, 136, 0.5);
   animation: glitchIcon 2s infinite;
 }
 
@@ -263,7 +263,7 @@ const togglePasswordVisibility = () => {
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, #a855f7, #ec4899, #a855f7, #ec4899);
+  background: linear-gradient(45deg, #14b8a6, #0d9488, #14b8a6, #0d9488);
   background-size: 200% 200%;
   z-index: -1;
   border-radius: 4px;
@@ -299,7 +299,7 @@ const togglePasswordVisibility = () => {
 @keyframes glitchIcon {
   0%, 100% {
     transform: translateY(-50%) none;
-    filter: drop-shadow(0 0 15px rgba(236, 72, 153, 0.8));
+    filter: drop-shadow(0 0 15px rgba(20, 184, 166, 0.8));
   }
   10%, 15% {
     transform: translateY(-50%) translateX(-5px);
@@ -327,23 +327,23 @@ const togglePasswordVisibility = () => {
 @keyframes glitchText {
   0%, 100% {
     transform: none;
-    color: #ec4899;
+    color: #14b8a6;
   }
   9%, 14% {
     transform: translateX(-2px);
-    color: #a855f7;
+    color: #14b8a6;
   }
   19%, 24% {
     transform: translateX(2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   29%, 34% {
     transform: translateY(-2px);
-    color: #a855f7;
+    color: #14b8a6;
   }
   39%, 44% {
     transform: translateY(2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   49%, 54% {
     transform: translateX(-2px) translateY(-2px);
@@ -351,15 +351,15 @@ const togglePasswordVisibility = () => {
   }
   59%, 64% {
     transform: translateX(2px) translateY(2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   69%, 74% {
     transform: translateX(-2px) translateY(2px);
-    color: #a855f7;
+    color: #14b8a6;
   }
   79%, 84% {
     transform: translateX(2px) translateY(-2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   89%, 94% {
     transform: translateX(-2px);

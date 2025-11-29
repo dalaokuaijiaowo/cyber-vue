@@ -1,9 +1,9 @@
 <template>
   <div class="step2-assets w-full h-full p-8 bg-gradient-to-br from-[#0f172a] to-[#1e293b]">
     <!-- 顶部进度条 -->
-    <div class="progress-section mb-8">
+    <div class="progress-section">
       <div class="progress-bar">
-        <div class="progress-fill" style="width: 40%"></div>
+        <div class="progress-fill" :style="{ width: progress + '%' }"></div>
       </div>
       <div class="progress-text">步骤 2/5: 形象创建</div>
     </div>
@@ -26,10 +26,12 @@
 
       <!-- 新增场景框 -->
       <div
-        class="operation-box bg-[#1e293b] border-2 border-[#a855f7] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] hover:scale-105"
+        class="operation-box bg-[#1e293b] border-2 border-[#14b8a6] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(20,184,166,0.5)] hover:scale-105"
         @click="showAddSceneModal = true"
       >
-        <div class="operation-icon text-4xl mb-4 text-[#a855f7]">🎬</div>
+        <div class="operation-icon text-4xl mb-4 text-[#14b8a6]">
+          🎬
+        </div>
         <h3 class="text-xl font-semibold text-white text-center">新增场景</h3>
       </div>
     </div>
@@ -70,7 +72,7 @@
         <div
           v-for="(scene, index) in scenes"
           :key="index"
-          class="character-card bg-[#1e293b] border-2 border-[#a855f7] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(168,85,247,0.5)]"
+          class="character-card bg-[#1e293b] border-2 border-[#14b8a6] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(20,184,166,0.5)]"
         >
           <div
             class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
@@ -178,17 +180,17 @@
             <!-- 保存按钮 -->
             <div class="mt-6 flex-shrink-0">
               <button
-                class="save-btn w-full py-3 bg-gradient-to-r from-[#3b82f6] to-[#a855f7] rounded-8 text-white font-semibold hover:shadow-[0_0_15px_rgba(59,130,246,0.5)] transition-all"
-                @click="saveCharacter"
-                :disabled="
-                  !newCharacter.name ||
-                  !newCharacter.gender ||
-                  !newCharacter.voice ||
-                  !selectedImage
-                "
-              >
-                保存角色
-              </button>
+              class="save-btn w-full py-3 bg-gradient-to-r from-[#3b82f6] to-[#14b8a6] rounded-8 text-white font-semibold hover:shadow-[0_0_15px_rgba(59,130,246,0.5)] transition-all"
+              @click="saveCharacter"
+              :disabled="
+                !newCharacter.name ||
+                !newCharacter.gender ||
+                !newCharacter.voice ||
+                !selectedImage
+              "
+            >
+              保存角色
+            </button>
             </div>
           </div>
 
@@ -243,14 +245,17 @@
       </div>
     </div>
 
-    <!-- 下一步按钮 -->
-    <div class="next-step-container flex justify-center mt-16">
+    <!-- 底部导航按钮 -->
+    <div class="navigation-buttons flex justify-between items-center mt-16 pt-20 border-t border-[rgba(59,130,246,0.3)]">
+      <button class="nav-btn prev-btn" @click="goToStep1">
+        ← 上一步
+      </button>
       <button
-        class="next-step-btn py-4 px-12 bg-gradient-to-r from-[#3b82f6] to-[#a855f7] rounded-12 text-white font-semibold text-lg hover:shadow-[0_0_20px_rgba(59,130,246,0.5)] transition-all disabled:opacity-50 disabled:pointer-events-none"
+        class="nav-btn next-btn"
         @click="goToStep3"
         :disabled="!canGoToNextStep"
       >
-        下一步：内容编辑 →
+        下一步 →
       </button>
     </div>
 
@@ -297,7 +302,7 @@
                 <input
                   type="text"
                   v-model="newScene.name"
-                  class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#a855f7]"
+                  class="w-full p-3 bg-gray-800 border border-gray-700 rounded-8 text-white focus:outline-none focus:ring-2 focus:ring-[#14b8a6]"
                   placeholder="请输入场景名称"
                 />
               </div>
@@ -306,7 +311,7 @@
             <!-- 保存按钮 -->
             <div class="mt-6 flex-shrink-0">
               <button
-                class="save-btn w-full py-3 bg-gradient-to-r from-[#a855f7] to-[#8b5cf6] rounded-8 text-white font-semibold hover:shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-all"
+                class="save-btn w-full py-3 bg-gradient-to-r from-[#14b8a6] to-[#0d9488] rounded-8 text-white font-semibold hover:shadow-[0_0_15px_rgba(20,184,166,0.5)] transition-all"
                 @click="saveScene"
                 :disabled="!newScene.name || !selectedSceneImage"
               >
@@ -332,7 +337,7 @@
             <!-- 图片操作按钮 -->
             <div class="image-actions mb-4 flex gap-2">
               <button
-                class="upload-btn bg-gray-800 border-2 border-dashed border-gray-600 rounded-8 p-3 flex-1 text-center text-gray-400 hover:text-white hover:border-[#a855f7] transition-colors"
+                class="upload-btn bg-gray-800 border-2 border-dashed border-gray-600 rounded-8 p-3 flex-1 text-center text-gray-400 hover:text-white hover:border-[#14b8a6] transition-colors"
                 @click="handleSceneUploadClick"
               >
                 + 上传图片
@@ -356,7 +361,7 @@
                 :key="index"
                 class="image-item w-24 h-24 rounded-8 overflow-hidden cursor-pointer border-2 transition-all duration-300 hover:scale-105"
                 :class="{
-                  'border-[#a855f7]': selectedSceneImage === image,
+                  'border-[#14b8a6]': selectedSceneImage === image,
                   'border-gray-700': selectedSceneImage !== image,
                 }"
                 @click="selectedSceneImage = image"
@@ -377,6 +382,7 @@ import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
 
 const store = useProjectStore()
+const progress = computed(() => (store.currentStep / 5) * 100)
 // 角色数据类型
 interface Character {
   name: string
@@ -427,6 +433,12 @@ const router = useRouter()
 const canGoToNextStep = computed(() => {
   return characters.value.length > 0
 })
+
+// 跳转到第一步
+const goToStep1 = () => {
+  store.setStep(1)
+  router.push('/project/breakdown')
+}
 
 // 跳转到第三步
 const goToStep3 = () => {
@@ -552,26 +564,60 @@ const saveScene = () => {
 .progress-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
 }
 
 .progress-bar {
-  height: 8px;
-  background: rgba(59, 130, 246, 0.2);
-  border-radius: 4px;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 6px;
   overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #a855f7);
-  border-radius: 4px;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
+  border-radius: 5px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: progressFlow 2s infinite;
+}
+
+@keyframes progressFlow {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
 }
 
 .progress-text {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+  font-weight: 500;
   text-align: center;
   font-weight: 500;
 }
@@ -954,5 +1000,68 @@ const saveScene = () => {
 .operation-box:hover {
   transform: scale(1.05);
   box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+}
+
+/* 导航按钮 */
+.navigation-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(59, 130, 246, 0.3);
+  gap: 16px;
+}
+
+/* 导航按钮 */
+.nav-btn {
+  padding: 14px 28px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: rgba(255, 255, 255, 0.95);
+  min-width: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* 上一步按钮 */
+.prev-btn {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(20, 184, 166, 0.15));
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #3b82f6;
+}
+
+.prev-btn:hover {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(20, 184, 166, 0.25));
+  border-color: rgba(59, 130, 246, 0.7);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+}
+
+/* 下一步按钮 */
+.next-btn {
+  background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  color: white;
+}
+
+.next-btn:hover {
+  background: linear-gradient(135deg, #2563eb, #0d9488);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* 按钮点击效果 */
+.nav-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 </style>

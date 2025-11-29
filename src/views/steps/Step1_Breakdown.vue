@@ -170,7 +170,7 @@ const goToStep2 = () => {
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #ec4899;
+  color: #14b8a6;
   text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
   margin-bottom: 8px;
 }
@@ -229,45 +229,76 @@ const goToStep2 = () => {
 }
 
 .style-option:hover {
-  background: rgba(168, 85, 247, 0.2);
-  border-color: rgba(168, 85, 247, 0.5);
+  background: rgba(20, 184, 166, 0.2);
+  border-color: rgba(20, 184, 166, 0.5);
   transform: translateY(-2px);
-  box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 15px rgba(20, 184, 166, 0.3);
 }
 
 .style-option.active {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.2));
-  border-color: #a855f7;
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.3), rgba(13, 148, 136, 0.2));
+  border-color: #14b8a6;
+  box-shadow: 0 0 20px rgba(20, 184, 166, 0.5);
 }
 
 /* 进度条区域 */
 .progress-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
 }
 
 .progress-bar {
-  height: 8px;
-  background: rgba(59, 130, 246, 0.2);
-  border-radius: 4px;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 6px;
   overflow: hidden;
   position: relative;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #a855f7, #ec4899);
-  border-radius: 4px;
-  transition: width 0.3s ease;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
+  border-radius: 5px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: progressFlow 2s infinite;
+}
+
+@keyframes progressFlow {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
 }
 
 .progress-text {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.8);
   text-align: center;
+  font-weight: 500;
   font-weight: 500;
 }
 
@@ -303,7 +334,7 @@ const goToStep2 = () => {
 .script-breakdown-btn {
   width: 200px;
   height: 50px;
-  background: linear-gradient(135deg, #3b82f6, #a855f7);
+  background: linear-gradient(135deg, #3b82f6, #14b8a6);
   border: none;
   border-radius: 12px;
   color: white;

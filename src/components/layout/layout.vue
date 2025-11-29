@@ -165,17 +165,17 @@ watch(() => route.path, () => {
     radial-gradient(2px 2px at 300px 180px, #ffffff, rgba(0, 0, 0, 0)),
     radial-gradient(1px 1px at 330px 120px, #ffffff, rgba(0, 0, 0, 0)),
     /* 紫色星星 */
-    radial-gradient(1px 1px at 50px 100px, #a855f7, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 100px 150px, #a855f7, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 150px 200px, #a855f7, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 200px 250px, #a855f7, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 250px 300px, #a855f7, rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 50px 100px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 100px 150px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 150px 200px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 200px 250px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 250px 300px, #14b8a6, rgba(0, 0, 0, 0)),
     /* 粉色星星 */
-    radial-gradient(1px 1px at 30px 120px, #ec4899, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 80px 170px, #ec4899, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 130px 220px, #ec4899, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 180px 270px, #ec4899, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 230px 320px, #ec4899, rgba(0, 0, 0, 0));
+    radial-gradient(1px 1px at 30px 120px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 80px 170px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 130px 220px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 180px 270px, #14b8a6, rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 230px 320px, #14b8a6, rgba(0, 0, 0, 0));
   background-repeat: repeat;
   background-size: 400px 400px;
   animation: twinkle 5s infinite;
@@ -209,18 +209,9 @@ watch(() => route.path, () => {
   overflow: hidden;
 }
 
-/* 侧边栏故障效果 */
+/* 移除侧边栏故障效果 */
 .cyber-layout__sidebar::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(236, 72, 153, 0.1), transparent);
-  animation: glitch 3s infinite;
-  pointer-events: none;
-  z-index: 10;
+  display: none;
 }
 
 /* 导航栏头部 */
@@ -243,7 +234,7 @@ watch(() => route.path, () => {
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #3b82f6, #a855f7, #ec4899, #a855f7, #3b82f6);
+  background: linear-gradient(90deg, #3b82f6, #14b8a6, #0d9488, #14b8a6, #3b82f6);
   background-size: 200% 100%;
   animation: gradientShift 2s ease-in-out infinite;
   box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
@@ -259,23 +250,22 @@ watch(() => route.path, () => {
 
 .cyber-logo__icon {
   font-size: 2em;
-  filter: drop-shadow(0 0 15px rgba(236, 72, 153, 0.8));
-  animation: pulse 2s infinite, glitchIcon 4s infinite;
+  filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.8));
+  animation: pulse 2s infinite;
   position: relative;
 }
 
 .cyber-logo__text {
-  color: #ec4899;
+  color: #14b8a6;
   font-size: 1.4em;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
   text-shadow:
-    0 0 10px rgba(236, 72, 153, 0.8),
-    0 0 20px rgba(168, 85, 247, 0.5),
-    0 0 30px rgba(168, 85, 247, 0.3);
+    0 0 10px rgba(59, 130, 246, 0.8),
+    0 0 20px rgba(20, 184, 166, 0.5),
+    0 0 30px rgba(20, 184, 166, 0.3);
   position: relative;
-  animation: glitchText 5s infinite;
 }
 
 /* 渐变动画 */
@@ -308,77 +298,7 @@ watch(() => route.path, () => {
   }
 }
 
-/* 图标故障效果 */
-@keyframes glitchIcon {
-  0%, 100% {
-    transform: none;
-    filter: drop-shadow(0 0 15px rgba(236, 72, 153, 0.8));
-  }
-  10%, 15% {
-    transform: translateX(-5px);
-    filter: drop-shadow(0 0 15px rgba(255, 255, 0, 0.8));
-  }
-  30%, 35% {
-    transform: translateX(5px);
-    filter: drop-shadow(0 0 15px rgba(255, 0, 255, 0.8));
-  }
-  50%, 55% {
-    transform: translateY(-5px);
-    filter: drop-shadow(0 0 15px rgba(0, 255, 255, 0.8));
-  }
-  70%, 75% {
-    transform: translateY(5px);
-    filter: drop-shadow(0 0 15px rgba(0, 255, 0, 0.8));
-  }
-  90%, 95% {
-    transform: translateX(-5px) translateY(-5px);
-    filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.8));
-  }
-}
 
-/* 文字故障效果 */
-@keyframes glitchText {
-  0%, 100% {
-    transform: none;
-    color: #ec4899;
-  }
-  9%, 14% {
-    transform: translateX(-2px);
-    color: #a855f7;
-  }
-  19%, 24% {
-    transform: translateX(2px);
-    color: #ec4899;
-  }
-  29%, 34% {
-    transform: translateY(-2px);
-    color: #a855f7;
-  }
-  39%, 44% {
-    transform: translateY(2px);
-    color: #ec4899;
-  }
-  49%, 54% {
-    transform: translateX(-2px) translateY(-2px);
-    color: #ffd700;
-  }
-  59%, 64% {
-    transform: translateX(2px) translateY(2px);
-    color: #ec4899;
-  }
-  69%, 74% {
-    transform: translateX(-2px) translateY(2px);
-    color: #a855f7;
-  }
-  79%, 84% {
-    transform: translateX(2px) translateY(-2px);
-    color: #ec4899;
-  }
-  89%, 94% {
-    transform: translateX(-2px);
-    color: #ff0055;
-  }
-}
 
 /* 导航菜单 */
 .cyber-sidebar__nav {
@@ -419,7 +339,7 @@ watch(() => route.path, () => {
   top: 0;
   height: 100%;
   width: 4px;
-  background: linear-gradient(180deg, #3b82f6, #a855f7, #ec4899, #a855f7, #3b82f6);
+  background: linear-gradient(180deg, #3b82f6, #14b8a6, #0d9488, #14b8a6, #3b82f6);
   background-size: 100% 200%;
   transform: scaleY(0);
   transition: transform 0.3s ease;
@@ -441,11 +361,11 @@ watch(() => route.path, () => {
 }
 
 .cyber-nav__link:hover {
-  background: rgba(168, 85, 247, 0.15);
-  color: #a855f7;
+  background: rgba(20, 184, 166, 0.15);
+  color: #14b8a6;
   box-shadow:
-    0 0 15px rgba(168, 85, 247, 0.4),
-    0 0 30px rgba(236, 72, 153, 0.2);
+    0 0 15px rgba(20, 184, 166, 0.4),
+    0 0 30px rgba(13, 148, 136, 0.2);
   transform: translateX(2px);
 }
 
@@ -454,11 +374,11 @@ watch(() => route.path, () => {
 }
 
 .cyber-nav__link--active {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.1));
-  color: #ec4899;
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(13, 148, 136, 0.1));
+  color: #14b8a6;
   box-shadow:
-    0 0 20px rgba(168, 85, 247, 0.5),
-    0 0 40px rgba(236, 72, 153, 0.3);
+    0 0 20px rgba(20, 184, 166, 0.5),
+    0 0 40px rgba(13, 148, 136, 0.3);
 }
 
 .cyber-nav__link--active::before {
@@ -485,7 +405,7 @@ watch(() => route.path, () => {
 }
 
 .cyber-nav__badge {
-  background: #ec4899;
+  background: #14b8a6;
   color: white;
   font-size: 11px;
   font-weight: 700;
@@ -513,7 +433,7 @@ watch(() => route.path, () => {
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #3b82f6, #a855f7, #ec4899, #a855f7, #3b82f6);
+  background: linear-gradient(90deg, #3b82f6, #14b8a6, #0d9488, #14b8a6, #3b82f6);
   background-size: 200% 100%;
   animation: gradientShift 2s ease-in-out infinite;
   box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
@@ -524,11 +444,11 @@ watch(() => route.path, () => {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(236, 72, 153, 0.1));
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(13, 148, 136, 0.1));
   border-radius: 8px;
   box-shadow:
-    0 0 15px rgba(168, 85, 247, 0.3),
-    0 0 30px rgba(236, 72, 153, 0.2);
+    0 0 15px rgba(20, 184, 166, 0.3),
+    0 0 30px rgba(13, 148, 136, 0.2);
   position: relative;
   overflow: hidden;
   z-index: 2;
@@ -558,7 +478,7 @@ watch(() => route.path, () => {
 
 .cyber-user-info__avatar {
   font-size: 1.5em;
-  filter: drop-shadow(0 0 10px rgba(236, 72, 153, 0.8));
+  filter: drop-shadow(0 0 10px rgba(20, 184, 166, 0.8));
 }
 
 .cyber-user-info__details {
@@ -566,7 +486,7 @@ watch(() => route.path, () => {
 }
 
 .cyber-user-info__name {
-  color: #ec4899;
+  color: #14b8a6;
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 2px;
@@ -618,22 +538,22 @@ watch(() => route.path, () => {
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #3b82f6, #a855f7, #ec4899, #a855f7, #3b82f6);
+  background: linear-gradient(90deg, #3b82f6, #14b8a6, #0d9488, #14b8a6, #3b82f6);
   background-size: 200% 100%;
   animation: gradientShift 2s ease-in-out infinite;
   box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
 }
 
 .cyber-page-title {
-  color: #ec4899;
+  color: #14b8a6;
   font-size: 1.8em;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
   margin: 0;
   text-shadow:
-    0 0 15px rgba(236, 72, 153, 0.8),
-    0 0 30px rgba(168, 85, 247, 0.5),
+    0 0 15px rgba(20, 184, 166, 0.8),
+    0 0 30px rgba(13, 148, 136, 0.5),
     0 0 45px rgba(59, 130, 246, 0.3);
   position: relative;
 }

@@ -1,5 +1,1374 @@
 <template>
-  <div class="p-10 border border-dashed border-gray-600 rounded-xl">
-    <h2 class="text-3xl font-bold text-neon-blue">这是步骤 4 的占位页</h2>
+  <div class="step4-storyboard">
+    <!-- 顶部进度条 -->
+    <div class="progress-section">
+      <div class="progress-bar">
+        <div class="progress-fill" :style="{ width: progress + '%' }"></div>
+      </div>
+      <div class="progress-text">步骤 4/5: 分镜设计</div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+          <!-- 左侧分镜列表 -->
+      <div class="left-panel">
+        <h3 class="panel-title">场景列表</h3>
+        <div class="shots-list">
+          <!-- 按场景分组显示 -->
+          <div v-for="(sceneShots, sceneIndex) in groupedShots" :key="sceneIndex" class="scene-group">
+            <div class="scene-title">场景：{{ sceneIndex + 1 }}</div>
+            <div class="scene-shots">
+              <div
+                v-for="(shot, shotIndex) in sceneShots"
+                :key="shot.id"
+                class="shot-thumbnail"
+                :class="{ active: activeShotId === shot.id }"
+                @click="selectShot(shot.id)"
+              >
+                <div class="thumbnail-number">{{ shotIndex + 1 }}</div>
+                <div class="thumbnail-image">
+                  <img v-if="shot.image" :src="shot.image" alt="分镜图片" />
+                  <div v-else class="placeholder-image">
+                    <span class="placeholder-icon">🖼️</span>
+                    <span>生成图片</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中间主预览区 -->
+      <div class="center-panel">
+        <div class="preview-container">
+          <div class="preview-main" @click="openShotModal">
+            <img
+              v-if="currentShot.image"
+              :src="currentShot.image"
+              alt="当前分镜"
+              class="preview-image"
+            />
+            <div v-else class="preview-placeholder">
+              <span class="placeholder-icon">🖼️</span>
+              <p>点击重新生成按钮创建分镜图片</p>
+            </div>
+
+            <!-- 播放控制 -->
+            <div v-if="currentShot.image" class="play-controls">
+              <button class="play-btn">
+                <span class="play-icon">▶</span>
+              </button>
+            </div>
+
+            <!-- 点击编辑提示 -->
+            <div class="edit-hint">
+              <span>点击图片修改分镜</span>
+            </div>
+          </div>
+
+          <!-- 分镜描述 -->
+        <div class="shot-description">
+          {{ truncateText(currentShot.text, 200) }}
+        </div>
+        </div>
+      </div>
+
+      <!-- 右侧属性面板 -->
+      <div class="right-panel">
+        <!-- 出线角色 -->
+        <div class="panel-section">
+          <h3 class="panel-title">出线角色</h3>
+          <div class="character-item">
+            <img src="https://via.placeholder.com/40" alt="角色" class="character-avatar" />
+            <span class="character-name">时空猫</span>
+          </div>
+        </div>
+
+        <!-- 当前分镜 -->
+        <div class="panel-section">
+          <h3 class="panel-title">当前分镜</h3>
+          <div class="scene-preview">
+            <img src="https://via.placeholder.com/80" alt="当前分镜" class="scene-preview-image" />
+          </div>
+        </div>
+
+        <!-- 图生视频提示词 -->
+        <div class="panel-section">
+          <h3 class="panel-title">图生视频提示词</h3>
+          <div class="prompt-textarea">
+            <p>{{ currentShot.prompt || '请输入图生视频提示词...' }}</p>
+          </div>
+          <div class="word-count">{{ currentShot.prompt ? currentShot.prompt.length : 0 }}/1000</div>
+        </div>
+
+        <!-- 底部按钮 -->
+        <div class="navigation-buttons">
+          <button class="nav-btn prev-btn" @click="goToStep3">
+            上一步
+          </button>
+          <button class="nav-btn regenerate-btn">
+            <span class="refresh-icon">🔄</span>
+            重新生成
+          </button>
+          <button class="nav-btn next-btn" @click="goToStep5">
+            下一步
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分镜修改弹窗 -->
+    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeShotModal">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h2 class="modal-title">修改分镜</h2>
+          <button class="close-btn" @click="closeShotModal">&times;</button>
+        </div>
+
+        <div class="modal-content">
+          <!-- 当前分镜图片显示 -->
+          <div class="form-group">
+            <label class="form-label">当前分镜图片</label>
+            <div class="current-shot-image">
+              <img
+                v-if="currentShot.image"
+                :src="currentShot.image"
+                alt="当前分镜图片"
+                class="shot-preview-image"
+              />
+              <div v-else class="shot-preview-placeholder">
+                <span class="placeholder-icon">🖼️</span>
+                <span>暂无分镜图片</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 提示词输入 -->
+          <div class="form-group">
+            <label class="form-label">图生视频提示词</label>
+            <textarea
+              v-model="editForm.prompt"
+              class="form-textarea"
+              placeholder="请输入详细的提示词描述..."
+              rows="4"
+            ></textarea>
+          </div>
+
+          <!-- 生成风格和图片尺寸 -->
+          <div class="form-row">
+            <div class="form-col">
+              <div class="form-group">
+                <label class="form-label">生成风格</label>
+                <select v-model="editForm.style" class="form-select">
+                  <option value="cyberpunk">赛博朋克</option>
+                  <option value="realistic">写实风格</option>
+                  <option value="anime">动漫风格</option>
+                  <option value="watercolor">水彩画</option>
+                  <option value="oilpainting">油画风格</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-col">
+              <div class="form-group">
+                <label class="form-label">图片尺寸</label>
+                <select v-model="editForm.size" class="form-select">
+                  <option value="16:9">16:9 (宽屏)</option>
+                  <option value="9:16">9:16 (竖屏)</option>
+                  <option value="1:1">1:1 (方形)</option>
+                  <option value="4:3">4:3 (标准)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 参考图片上传 -->
+          <div class="form-group">
+            <label class="form-label">参考图片</label>
+            <label class="reference-image-upload">
+              <input type="file" class="hidden-input" accept="image/*" />
+              <span class="upload-icon">📁</span>
+              <div class="upload-text">
+                <strong>点击上传</strong> 或拖拽图片到此处<br>
+                支持 JPG、PNG 格式，最大 10MB
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-nav-buttons">
+            <button class="nav-btn prev-nav-btn" @click="navigateShot(-1)" :disabled="currentShotIndex === 0">
+              上一个分镜
+            </button>
+            <button class="nav-btn next-nav-btn" @click="navigateShot(1)" :disabled="currentShotIndex === store.shots.length - 1">
+              下一个分镜
+            </button>
+          </div>
+          <div class="modal-action-buttons">
+            <button class="cancel-btn" @click="closeShotModal">取消</button>
+            <button class="update-btn" @click="updateShot">更新</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useProjectStore } from '../../stores/project'
+
+const store = useProjectStore()
+const router = useRouter()
+
+// 计算进度条宽度
+const progress = computed(() => (4 / 5) * 100)
+
+// 当前选中的分镜ID
+const activeShotId = ref(store.activeShotId || (store.shots.length > 0 ? store.shots[0]?.id || '' : ''))
+
+// 按场景分组的分镜
+const groupedShots = computed(() => {
+  const groups: any[][] = []
+  const sceneMap = new Map<string, any[]>()
+
+  // 按场景标题分组
+  store.shots.forEach(shot => {
+    if (!sceneMap.has(shot.sceneTitle)) {
+      sceneMap.set(shot.sceneTitle, [])
+    }
+    sceneMap.get(shot.sceneTitle)?.push(shot)
+  })
+
+  // 转换为数组并按场景编号排序
+  sceneMap.forEach(sceneShots => {
+    groups.push(sceneShots)
+  })
+
+  // 按场景编号排序
+  groups.sort((a, b) => {
+    const aMatch = a[0].sceneTitle.match(/场景[：\s]*(\d+)/)
+    const bMatch = b[0].sceneTitle.match(/场景[：\s]*(\d+)/)
+    const aNum = aMatch ? parseInt(aMatch[1] || '0') : 0
+    const bNum = bMatch ? parseInt(bMatch[1] || '0') : 0
+    return aNum - bNum
+  })
+
+  return groups
+})
+
+// 当前选中的分镜
+const currentShot = computed(() => {
+  return store.shots.find(shot => shot.id === activeShotId.value) ||
+         store.shots[0] || {
+           id: '',
+           sceneId: '',
+           sceneTitle: '',
+           text: '',
+           prompt: '',
+           duration: 0,
+           gender: 'male',
+           shotScale: 'medium',
+           cameraMove: 'static',
+           tone: 'bright',
+           style: 'cyberpunk',
+           size: '16:9',
+           referenceImage: '',
+           image: '',
+           status: 'idle'
+         }
+})
+
+// 文本截断函数
+const truncateText = (text: string, maxLength: number) => {
+  if (text.length <= maxLength) {
+    return text
+  }
+  return text.substring(0, maxLength) + '...'
+}
+
+// 当前分镜索引
+const currentShotIndex = computed(() => {
+  return store.shots.findIndex(shot => shot.id === activeShotId.value)
+})
+
+// 弹窗状态
+const isModalOpen = ref(false)
+const editForm = ref({
+  text: '',
+  prompt: '',
+  style: 'cyberpunk',
+  size: '16:9',
+  referenceImage: ''
+})
+
+// 选择分镜
+const selectShot = (id: string) => {
+  activeShotId.value = id
+  store.setActiveShot(id)
+}
+
+// 打开分镜修改弹窗
+const openShotModal = () => {
+  if (currentShot.value) {
+    editForm.value = {
+      text: currentShot.value.text || '',
+      prompt: currentShot.value.prompt || '',
+      style: currentShot.value.style || 'cyberpunk',
+      size: '16:9',
+      referenceImage: currentShot.value.referenceImage || ''
+    }
+    isModalOpen.value = true
+  }
+}
+
+// 关闭弹窗
+const closeShotModal = () => {
+  isModalOpen.value = false
+}
+
+// 更新分镜
+const updateShot = () => {
+  // 这里实现分镜更新逻辑
+  console.log('更新分镜:', editForm.value)
+  closeShotModal()
+}
+
+// 上一个分镜
+const prevShot = () => {
+  const currentIndex = store.shots.findIndex(shot => shot.id === activeShotId.value)
+  if (currentIndex > 0) {
+    const prevShot = store.shots[currentIndex - 1]
+    if (prevShot) {
+      activeShotId.value = prevShot.id
+    }
+  }
+}
+
+// 弹窗内分镜导航
+const navigateShot = (direction: number) => {
+  const newIndex = currentShotIndex.value + direction
+  if (newIndex >= 0 && newIndex < store.shots.length) {
+    const newShot = store.shots[newIndex]
+    if (newShot) {
+      activeShotId.value = newShot.id
+      // 更新表单数据
+      editForm.value = {
+        text: newShot.text || '',
+        prompt: newShot.prompt || '',
+        style: newShot.style || 'cyberpunk',
+        size: newShot.size || '16:9',
+        referenceImage: newShot.referenceImage || ''
+      }
+    }
+  }
+}
+
+// 跳转到第三步
+const goToStep3 = () => {
+  store.setStep(3)
+  router.push('/project/edit')
+}
+
+// 跳转到第五步
+const goToStep5 = () => {
+  store.setStep(5)
+  router.push('/project/preview')
+}
+</script>
+
+<style scoped>
+.step4-storyboard {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
+  border-radius: 12px;
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+  overflow: hidden;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶部进度条 */
+.progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.progress-bar {
+  height: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
+  border-radius: 5px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: shimmer 2s infinite;
+}
+
+.progress-text {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.95);
+  text-align: center;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* 主内容区 */
+.main-content {
+  display: flex;
+  flex: 1;
+  gap: 24px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3);
+}
+
+/* 左侧分镜列表 */
+.left-panel {
+  width: 220px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.shots-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+}
+
+.scene-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scene-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(139, 92, 246, 0.9);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scene-shots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shot-thumbnail {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 2px solid rgba(139, 92, 246, 0.2);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.shot-thumbnail:hover {
+  border-color: rgba(139, 92, 246, 0.6);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4), 0 0 30px rgba(139, 92, 246, 0.2);
+}
+
+.shot-thumbnail.active {
+  border-color: rgba(139, 92, 246, 0.9);
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.6), inset 0 0 20px rgba(139, 92, 246, 0.1);
+  transform: translateY(-2px) scale(1.01);
+}
+
+.shot-thumbnail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0), rgba(139, 92, 246, 0.8), rgba(139, 92, 246, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.shot-thumbnail:hover::before,
+.shot-thumbnail.active::before {
+  opacity: 1;
+}
+
+.thumbnail-number {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 1;
+}
+
+.thumbnail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder-image {
+  width: 100%;
+  height: 100%;
+  background: rgba(50, 50, 50, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.placeholder-icon {
+  font-size: 24px;
+}
+
+/* 中间主预览区 */
+.center-panel {
+  flex: 1;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.preview-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: hidden;
+}
+
+.preview-main {
+  flex: 1;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(15, 23, 42, 0.9));
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+}
+
+.preview-main:hover {
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3), 0 0 30px rgba(139, 92, 246, 0.2);
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.preview-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 16px;
+}
+
+.play-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.play-btn {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(59, 130, 246, 0.9));
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.5), inset 0 1px 3px rgba(255, 255, 255, 0.3);
+  animation: pulse 2s infinite;
+}
+
+.play-btn:hover {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 1), rgba(59, 130, 246, 1));
+  transform: scale(1.15);
+  box-shadow: 0 12px 32px rgba(139, 92, 246, 0.7), inset 0 1px 5px rgba(255, 255, 255, 0.4);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.5), inset 0 1px 3px rgba(255, 255, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 12px 32px rgba(139, 92, 246, 0.7), inset 0 1px 3px rgba(255, 255, 255, 0.3);
+  }
+}
+
+.play-icon {
+  margin-left: 3px;
+}
+
+.shot-description {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 90px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(5px);
+}
+
+.shot-description::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(135deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
+  border-radius: 12px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.shot-description:hover::before {
+  opacity: 0.3;
+}
+
+/* 右侧属性面板 */
+.right-panel {
+  width: 450px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.panel-section {
+  margin-bottom: 24px;
+}
+
+.character-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 8px;
+}
+
+.character-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(59, 130, 246, 0.5);
+}
+
+.character-name {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.scene-preview {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.scene-preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.prompt-textarea {
+  width: 100%;
+  min-height: 120px;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+  overflow-y: auto;
+}
+
+.word-count {
+  text-align: right;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 底部导航按钮 */
+.navigation-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(59, 130, 246, 0.3);
+  gap: 16px;
+}
+
+/* 导航按钮 */
+.nav-btn {
+  padding: 14px 28px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: rgba(255, 255, 255, 0.95);
+  min-width: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* 上一步按钮 */
+.prev-btn {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(20, 184, 166, 0.15));
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #3b82f6;
+}
+
+.prev-btn:hover {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(20, 184, 166, 0.25));
+  border-color: rgba(59, 130, 246, 0.7);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+}
+
+/* 下一步按钮 */
+.next-btn {
+  background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  color: white;
+}
+
+.next-btn:hover {
+  background: linear-gradient(135deg, #2563eb, #0d9488);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* 重新生成按钮 */
+.regenerate-btn {
+  background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  color: white;
+}
+
+.regenerate-btn:hover {
+  background: linear-gradient(135deg, #2563eb, #0d9488);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* 按钮点击效果 */
+.nav-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* 底部导航栏 */
+.bottom-nav {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(30, 30, 30, 0.8);
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.shot-navigator {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.nav-shot {
+  width: 80px;
+  height: 45px;
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.nav-shot:hover {
+  border-color: rgba(59, 130, 246, 0.7);
+  transform: translateY(-2px);
+}
+
+.nav-shot.active {
+  border-color: rgba(59, 130, 246, 0.9);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+}
+
+.nav-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-placeholder {
+  width: 100%;
+  height: 100%;
+  background: rgba(50, 50, 50, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 分镜修改弹窗 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.modal-container {
+  width: 800px;
+  max-height: 90vh;
+  background: rgba(30, 30, 30, 0.95);
+  border: 2px solid rgba(59, 130, 246, 0.5);
+  border-radius: 16px;
+  padding: 24px;
+  overflow-y: auto;
+  animation: slideIn 0.3s ease;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  color: rgba(255, 255, 255, 0.9);
+  transform: rotate(90deg);
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(5px);
+}
+
+.form-textarea:focus {
+  outline: none;
+  border-color: rgba(139, 92, 246, 0.7);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), inset 0 2px 8px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.form-col {
+  flex: 1;
+}
+
+.form-select {
+  width: 100%;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(5px);
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: rgba(139, 92, 246, 0.7);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+  transform: translateY(-1px);
+}
+
+.reference-image-upload {
+  width: 100%;
+  height: 140px;
+  border: 2px dashed rgba(139, 92, 246, 0.4);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.5), rgba(30, 41, 59, 0.5));
+  backdrop-filter: blur(5px);
+  position: relative;
+  overflow: hidden;
+}
+
+.reference-image-upload::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(139, 92, 246, 0.1), transparent);
+  transform: rotate(45deg);
+  transition: all 0.3s ease;
+  opacity: 0;
+}
+
+.reference-image-upload:hover {
+  border-color: rgba(139, 92, 246, 0.8);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.7));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+}
+
+.reference-image-upload:hover::before {
+  opacity: 1;
+  animation: shine 1.5s infinite;
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-100%) translateY(-100%) rotate(45deg);
+  }
+  100% {
+    transform: translateX(100%) translateY(100%) rotate(45deg);
+  }
+}
+
+.upload-icon {
+  font-size: 24px;
+  color: rgba(59, 130, 246, 0.6);
+}
+
+.upload-text {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+.upload-text strong {
+  color: rgba(59, 130, 246, 0.9);
+}
+
+.hidden-input {
+  display: none;
+}
+
+.modal-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: rgba(20, 20, 20, 0.9);
+  border-top: 2px solid rgba(59, 130, 246, 0.3);
+  margin-top: 24px;
+  border-radius: 0 0 16px 16px;
+}
+
+.modal-nav-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.modal-action-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+/* 弹窗导航按钮 - 继承主要导航按钮样式 */
+.modal-nav-buttons .nav-btn {
+  flex: 1;
+  padding: 14px 20px;
+  font-size: 14px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  min-width: auto;
+}
+
+/* 弹窗内上一个分镜按钮 */
+.modal-nav-buttons .prev-nav-btn {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(20, 184, 166, 0.15));
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #3b82f6;
+}
+
+.modal-nav-buttons .prev-nav-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(20, 184, 166, 0.25));
+  border-color: rgba(59, 130, 246, 0.7);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+}
+
+/* 弹窗内下一个分镜按钮 */
+.modal-nav-buttons .next-nav-btn {
+  background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  color: white;
+}
+
+.modal-nav-buttons .next-nav-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2563eb, #0d9488);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* 弹窗按钮禁用状态 */
+.modal-nav-buttons .nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.prev-nav-btn {
+  order: 1;
+}
+
+.next-nav-btn {
+  order: 2;
+}
+
+.cancel-btn {
+  padding: 14px 28px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(20, 184, 166, 0.15));
+  border: 2px solid rgba(59, 130, 246, 0.4);
+  border-radius: 14px;
+  color: #3b82f6;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.cancel-btn:hover {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(20, 184, 166, 0.25));
+  border-color: rgba(59, 130, 246, 0.7);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+}
+
+.update-btn {
+  padding: 14px 28px;
+  background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.update-btn:hover {
+  background: linear-gradient(135deg, #2563eb, #0d9488);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* 点击编辑提示 */
+.edit-hint {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: rgba(59, 130, 246, 0.8);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.preview-main:hover .edit-hint {
+  opacity: 1;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(20, 20, 20, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.7);
+}
+
+/* 弹窗内图片预览 */
+.preview-image {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.preview-image:hover {
+  transform: scale(1.01);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+}
+
+/* 当前分镜图片显示 */
+.current-shot-image {
+  width: 100%;
+  height: 200px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(17, 24, 39, 0.5);
+}
+
+.shot-preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shot-preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #9ca3af;
+  font-size: 0.875rem;
+}
+
+.shot-preview-placeholder .placeholder-icon {
+  font-size: 2rem;
+}
+</style>

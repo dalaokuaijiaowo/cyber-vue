@@ -213,13 +213,13 @@ const handleOverlayClick = () => {
 
 .cyber-dialog__button--cancel {
   background: transparent;
-  color: #ff00ff;
-  border: 2px solid #ff00ff;
-  box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+  color: #00ffff;
+  border: 2px solid #00ffff;
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);  
 }
 
 .cyber-dialog__button--confirm {
-  background: linear-gradient(45deg, #00ffff, #ff00ff);
+  background: linear-gradient(45deg, #00ffff, #4c00ff);
   color: #000;
   box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
 }

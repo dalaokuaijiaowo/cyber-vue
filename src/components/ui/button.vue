@@ -54,13 +54,13 @@ defineEmits<{
 
 /* 按钮变体 */
 .cyber-button--primary {
-  background: linear-gradient(45deg, #00ffff, #ff00ff);
+  background: linear-gradient(45deg, #00ffff, #4c00ff);
   color: #000;
   box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
 }
 
 .cyber-button--secondary {
-  background: linear-gradient(45deg, #ff00ff, #00ffff);
+  background: linear-gradient(45deg, #4c00ff, #00ffff);
   color: #000;
   box-shadow: 0 0 20px rgba(255, 0, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
 }
@@ -74,7 +74,7 @@ defineEmits<{
 
 .cyber-button--ghost {
   background: transparent;
-  color: #ff00ff;
+  color: #00ffff;
   box-shadow: none;
 }
 
@@ -144,7 +144,7 @@ defineEmits<{
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, #00ffff, #ff00ff, #00ffff, #ff00ff);
+  background: linear-gradient(45deg, #00ffff, #4c00ff, #00ffff, #4c00ff);
   z-index: -1;
   border-radius: 4px;
   opacity: 0;

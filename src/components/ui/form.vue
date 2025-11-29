@@ -55,9 +55,9 @@ const handleReset = (event: Event) => {
   border-radius: 8px;
   padding: 24px;
   box-shadow:
-    0 0 20px rgba(168, 85, 247, 0.2),
+    0 0 20px rgba(20, 184, 166, 0.2),
     inset 0 0 30px rgba(255, 255, 255, 0.05),
-    0 0 40px rgba(236, 72, 153, 0.1);
+    0 0 40px rgba(13, 148, 136, 0.1);
   border: 1px solid transparent;
   position: relative;
   overflow: hidden;
@@ -76,7 +76,7 @@ const handleReset = (event: Event) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.05), transparent);
+  background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.05), transparent);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -96,7 +96,7 @@ const handleReset = (event: Event) => {
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, #a855f7, #ec4899, #a855f7, #ec4899);
+  background: linear-gradient(45deg, #14b8a6, #0d9488, #14b8a6, #0d9488);
   z-index: -1;
   border-radius: 8px;
   opacity: 0;
@@ -191,7 +191,7 @@ const handleReset = (event: Event) => {
 }
 
 .cyber-form-group__label {
-  color: #ec4899;
+  color: #14b8a6;
   font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
@@ -204,7 +204,7 @@ const handleReset = (event: Event) => {
 
 .cyber-form-group__label--required::after {
   content: '*';
-  color: #ec4899;
+  color: #14b8a6;
   margin-left: 4px;
 }
 
@@ -218,7 +218,7 @@ const handleReset = (event: Event) => {
 }
 
 .cyber-form-group__error {
-  color: #ec4899;
+  color: #14b8a6;
   font-size: 12px;
   line-height: 1.4;
   margin-top: 4px;
@@ -254,23 +254,23 @@ const handleReset = (event: Event) => {
 @keyframes glitchText {
   0%, 100% {
     transform: none;
-    color: #ec4899;
+    color: #14b8a6;
   }
   9%, 14% {
     transform: translateX(-2px);
-    color: #a855f7;
+    color: #14b8a6;
   }
   19%, 24% {
     transform: translateX(2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   29%, 34% {
     transform: translateY(-2px);
-    color: #a855f7;
+    color: #14b8a6;
   }
   39%, 44% {
     transform: translateY(2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   49%, 54% {
     transform: translateX(-2px) translateY(-2px);
@@ -278,15 +278,15 @@ const handleReset = (event: Event) => {
   }
   59%, 64% {
     transform: translateX(2px) translateY(2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   69%, 74% {
     transform: translateX(-2px) translateY(2px);
-    color: #a855f7;
+    color: #14b8a6;
   }
   79%, 84% {
     transform: translateX(2px) translateY(-2px);
-    color: #ec4899;
+    color: #14b8a6;
   }
   89%, 94% {
     transform: translateX(-2px);

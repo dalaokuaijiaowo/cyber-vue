@@ -27,11 +27,15 @@ export interface Shot {
   text: string
   prompt: string
   duration: number
+  gender: 'male' | 'female' // 角色选择
 
   // 视觉参数 (Step 3 下拉框)
   shotScale: 'close-up' | 'medium' | 'full' | 'long'
   cameraMove: 'static' | 'pan' | 'zoom-in' | 'zoom-out' | 'tilt'
   tone: 'cold' | 'warm' | 'dark' | 'bright'
+  style?: string // 生成风格 (cyberpunk, realistic, anime, etc.)
+  size?: string // 图片尺寸 (16:9, 9:16, 1:1, 4:3)
+  referenceImage?: string // 参考图片
 
   // 结果图与状态 (Step 4 & Day 5 AI模拟)
   image: string
@@ -71,8 +75,26 @@ export const useProjectStore = defineStore('project', () => {
   // 3. Step 2: 资产 (如果没有缓存，就加载 Mock 数据)
   const assets = ref<Asset[]>(initData?.assets || mockAssets)
 
-  // 4. Step 3 & 4: 分镜 (如果没有缓存，就加载 Mock 数据)
-  const shots = ref<Shot[]>(initData?.shots || mockShots)
+  // 4. Step 3 & 4: 分镜 (如果没有缓存且Mock数据为空，创建默认场景和镜头)
+  const initialShots = initData?.shots || mockShots
+  // 如果没有初始分镜，创建一个默认场景和镜头
+  if (initialShots.length === 0) {
+    initialShots.push({
+      id: 'shot-1-1',
+      sceneId: 'scene-1',
+      sceneTitle: '场景：1',
+      text: scriptRaw.value,
+      prompt: '默认场景描述',
+      duration: 5,
+      gender: 'male',
+      shotScale: 'medium',
+      cameraMove: 'static',
+      tone: 'bright',
+      image: '',
+      status: 'idle'
+    })
+  }
+  const shots = ref<Shot[]>(initialShots)
   const activeShotId = ref(shots.value[0]?.id || '')
 
   // 5. Step 5: 配置
@@ -86,6 +108,9 @@ export const useProjectStore = defineStore('project', () => {
       videoRatio: '16:9',
     },
   )
+
+  // 6. 视频生成结果
+  const generatedVideo = ref<string | null>(initData?.generatedVideo || null)
 
   // --------------------------------------------------
   // 历史记录栈 (Undo/Redo)
@@ -134,26 +159,94 @@ export const useProjectStore = defineStore('project', () => {
     activeShotId.value = id
   }
 
-  function addShot() {
-    const newId = `shot-${Date.now()}`
+  // 获取当前最大场景编号
+  function getMaxSceneNumber(): number {
+    const sceneNumbers = shots.value
+      .map(shot => {
+        // 匹配多种场景标题格式："场景：数字" 或 "场景数字"
+        const match = shot.sceneTitle.match(/场景[：\s]*(\d+)/)
+        return match ? parseInt(match[1] || '0') : 0
+      })
+    return Math.max(...sceneNumbers, 0)
+  }
+
+  // 获取指定场景下的最大镜头编号
+  function getMaxShotNumber(sceneNumber: number): number {
+    const shotNumbers = shots.value
+      .filter(shot => {
+        // 匹配多种场景标题格式："场景：数字" 或 "场景数字"
+        const match = shot.sceneTitle.match(/场景[：\s]*(\d+)/)
+        return match ? parseInt(match[1] || '0') === sceneNumber : false
+      })
+      .map(shot => {
+        const match = shot.id.match(/^shot-(\d+)-(\d+)$/)
+        return match ? parseInt(match[2] || '0') : 0
+      })
+    return Math.max(...shotNumbers, 0)
+  }
+
+  // 新增场景
+  function addScene() {
+    const sceneNumber = getMaxSceneNumber() + 1
+    const newId = `shot-${sceneNumber}-1`
     shots.value.push({
       id: newId,
-      sceneId: 's1',
-      sceneTitle: '新场景',
-      text: '请输入描述...',
+      sceneId: `scene-${sceneNumber}`,
+      sceneTitle: `场景：${sceneNumber}`,
+      text: scriptRaw.value,
       prompt: '',
       duration: 3,
-      shotScale: 'medium',
-      cameraMove: 'static',
-      tone: 'cold',
-      image: 'https://placehold.co/800x450/333/FFF?text=New+Shot',
-      status: 'idle',
+      gender: 'male' as const,
+      shotScale: 'medium' as const,
+      cameraMove: 'static' as const,
+      tone: 'cold' as const,
+      image: '',
+      status: 'idle' as const,
     })
     activeShotId.value = newId
   }
 
+  // 新增镜头（在当前场景下）
+  function addShot(sceneNumber: number) {
+    const shotNumber = getMaxShotNumber(sceneNumber) + 1
+    const newId = `shot-${sceneNumber}-${shotNumber}`
+
+    // 找到当前场景的位置，在该场景最后一个镜头后插入
+    const sceneShots = shots.value.filter(shot => {
+      const match = shot.sceneTitle.match(/^场景：(\d+)$/)
+      return match ? parseInt(match[1] || '0') === sceneNumber : false
+    })
+
+    const lastSceneShot = sceneShots[sceneShots.length - 1]
+    const lastSceneShotIndex = lastSceneShot
+      ? shots.value.findIndex(shot => shot.id === lastSceneShot.id)
+      : -1
+
+    const newShot = {
+      id: newId,
+      sceneId: `scene-${sceneNumber}`,
+      sceneTitle: `场景：${sceneNumber}`,
+      text: scriptRaw.value,
+      prompt: '',
+      duration: 3,
+      gender: 'male' as const,
+      shotScale: 'medium' as const,
+      cameraMove: 'static' as const,
+        tone: 'cold' as const,
+        image: '',
+        status: 'idle' as const,
+    }
+
+    if (lastSceneShotIndex !== -1) {
+      shots.value.splice(lastSceneShotIndex + 1, 0, newShot)
+    } else {
+      shots.value.push(newShot)
+    }
+
+    activeShotId.value = newId
+  }
+
   function deleteShot(id: string) {
-    if (shots.value.length <= 1) return // 至少保留一个
     shots.value = shots.value.filter((s) => s.id !== id)
     activeShotId.value = shots.value[0]?.id || ''
   }
@@ -163,11 +256,19 @@ export const useProjectStore = defineStore('project', () => {
     const index = shots.value.findIndex((s) => s.id === id)
     if (index === -1) return
 
+    const shot = shots.value[index] as Shot // 确保shot不为undefined
+    const sceneMatch = shot.sceneTitle.match(/^场景：(\d+)$/)
+    if (!sceneMatch) return
+
+    const sceneNumber = parseInt(sceneMatch[1] || '0')
+    const shotNumber = getMaxShotNumber(sceneNumber) + 1
+    const newId = `shot-${sceneNumber}-${shotNumber}`
+
     // 深拷贝
-    const newShot: Shot = JSON.parse(JSON.stringify(shots.value[index]))
-    newShot.id = `shot-${Date.now()}`
+    const newShot: Shot = JSON.parse(JSON.stringify(shot))
+    newShot.id = newId
     newShot.text += ' (副本)'
-    newShot.status = 'idle' // 重置生成状态
+    newShot.status = 'idle' as const // 重置生成状态并添加类型断言
 
     shots.value.splice(index + 1, 0, newShot)
   }
@@ -177,12 +278,11 @@ export const useProjectStore = defineStore('project', () => {
     // 安全检查：防止越界
     if (fromIndex < 0 || fromIndex >= shots.value.length) return
 
-    // 取出元素
-    const item = shots.value.splice(fromIndex, 1)[0]
-
-    // 只有当 item 真的存在时，才插入回去
-    if (item) {
-      shots.value.splice(toIndex, 0, item)
+    // 移动元素
+    const shot = shots.value[fromIndex]
+    if (shot) {
+      shots.value.splice(fromIndex, 1)
+      shots.value.splice(toIndex, 0, shot)
     }
   }
 
@@ -269,6 +369,21 @@ export const useProjectStore = defineStore('project', () => {
     return output
   }
 
+  // 生成视频
+  function generateVideo() {
+    // 导出项目数据（会进行校验）
+    const projectData = exportProjectJson()
+
+    // 模拟生成视频URL
+    // 实际项目中，这里会调用后端API生成视频，返回真实的视频URL
+    const videoUrl = `https://placehold.co/800x450/000000/FFFFFF?text=Generated+Video`
+
+    // 保存生成的视频URL
+    generatedVideo.value = videoUrl
+
+    return videoUrl
+  }
+
   // --------------------------------------------------
   // 历史记录实现 (Undo/Redo)
   // --------------------------------------------------
@@ -344,9 +459,30 @@ export const useProjectStore = defineStore('project', () => {
   // Watchers (监听器)
   // --------------------------------------------------
 
+  // 监听scriptRaw变化，自动更新所有场景的第一个镜头文本
+  watch(scriptRaw, (newScript) => {
+    if (newScript && shots.value.length > 0) {
+      // 按场景分组
+      const sceneMap = new Map<string, any[]>()
+      shots.value.forEach(shot => {
+        if (!sceneMap.has(shot.sceneTitle)) {
+          sceneMap.set(shot.sceneTitle, [])
+        }
+        sceneMap.get(shot.sceneTitle)?.push(shot)
+      })
+
+      // 更新每个场景的第一个镜头的文本
+      sceneMap.forEach(sceneShots => {
+        if (sceneShots.length > 0) {
+          sceneShots[0].text = newScript
+        }
+      })
+    }
+  })
+
   // Watch 1: 自动保存到 LocalStorage (Persistence)
   watch(
-    [currentStep, scriptRaw, assets, shots, config],
+    [currentStep, scriptRaw, assets, shots, config, generatedVideo],
     () => {
       const dump = {
         currentStep: currentStep.value,
@@ -355,6 +491,7 @@ export const useProjectStore = defineStore('project', () => {
         assets: assets.value,
         shots: shots.value,
         config: config.value,
+        generatedVideo: generatedVideo.value,
       }
       localStorage.setItem('cyber-project', JSON.stringify(dump))
     },
@@ -387,6 +524,7 @@ export const useProjectStore = defineStore('project', () => {
     shots,
     activeShotId,
     config,
+    generatedVideo,
 
     // Undo/Redo State
     canUndo,
@@ -400,6 +538,7 @@ export const useProjectStore = defineStore('project', () => {
     createAsset,
     deleteAsset,
     setActiveShot,
+    addScene,
     addShot,
     deleteShot,
     duplicateShot,
@@ -408,6 +547,7 @@ export const useProjectStore = defineStore('project', () => {
     playBGM,
     stopBGM,
     exportProjectJson,
+    generateVideo,
 
     // Undo/Redo Actions
     undo,

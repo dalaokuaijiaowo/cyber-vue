@@ -40,31 +40,4 @@ export const mockAssets: Asset[] = [
 ]
 
 // 2. 模拟初始分镜
-export const mockShots: Shot[] = [
-  {
-    id: 'shot-1',
-    sceneId: 'scene-1',
-    sceneTitle: '序幕：觉醒',
-    text: '镜头缓慢推进，黑暗中亮起一双蓝色的电子眼...',
-    prompt: 'Extreme close up, blue electronic eyes glowing in dark...',
-    duration: 3,
-    shotScale: 'close-up',
-    cameraMove: 'zoom-in',
-    tone: 'dark',
-    image: 'https://placehold.co/800x450/000/FFF?text=Shot+1',
-    status: 'idle',
-  },
-  {
-    id: 'shot-2',
-    sceneId: 'scene-1',
-    sceneTitle: '序幕：觉醒',
-    text: '主角站起身，看向窗外的霓虹城市。',
-    prompt: 'Wide shot, cyberpunk city skyline from window...',
-    duration: 5,
-    shotScale: 'full',
-    cameraMove: 'pan',
-    tone: 'cold',
-    image: 'https://placehold.co/800x450/112/FFF?text=Shot+2',
-    status: 'idle',
-  },
-]
+export const mockShots: Shot[] = []
