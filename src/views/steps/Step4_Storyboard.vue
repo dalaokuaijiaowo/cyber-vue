@@ -10,12 +10,16 @@
 
     <!-- 主内容区 -->
     <div class="main-content">
-          <!-- 左侧分镜列表 -->
+      <!-- 左侧分镜列表 -->
       <div class="left-panel">
         <h3 class="panel-title">场景列表</h3>
         <div class="shots-list">
           <!-- 按场景分组显示 -->
-          <div v-for="(sceneShots, sceneIndex) in groupedShots" :key="sceneIndex" class="scene-group">
+          <div
+            v-for="(sceneShots, sceneIndex) in groupedShots"
+            :key="sceneIndex"
+            class="scene-group"
+          >
             <div class="scene-title">场景：{{ sceneIndex + 1 }}</div>
             <div class="scene-shots">
               <div
@@ -68,9 +72,9 @@
           </div>
 
           <!-- 分镜描述 -->
-        <div class="shot-description">
-          {{ truncateText(currentShot.text, 200) }}
-        </div>
+          <div class="shot-description">
+            {{ truncateText(currentShot.text, 200) }}
+          </div>
         </div>
       </div>
 
@@ -99,21 +103,19 @@
           <div class="prompt-textarea">
             <p>{{ currentShot.prompt || '请输入图生视频提示词...' }}</p>
           </div>
-          <div class="word-count">{{ currentShot.prompt ? currentShot.prompt.length : 0 }}/1000</div>
+          <div class="word-count">
+            {{ currentShot.prompt ? currentShot.prompt.length : 0 }}/1000
+          </div>
         </div>
 
         <!-- 底部按钮 -->
         <div class="navigation-buttons">
-          <button class="nav-btn prev-btn" @click="goToStep3">
-            上一步
-          </button>
+          <button class="nav-btn prev-btn" @click="goToStep3">上一步</button>
           <button class="nav-btn regenerate-btn">
             <span class="refresh-icon">🔄</span>
             重新生成
           </button>
-          <button class="nav-btn next-btn" @click="goToStep5">
-            下一步
-          </button>
+          <button class="nav-btn next-btn" @click="goToStep5">下一步</button>
         </div>
       </div>
     </div>
@@ -190,7 +192,7 @@
               <input type="file" class="hidden-input" accept="image/*" />
               <span class="upload-icon">📁</span>
               <div class="upload-text">
-                <strong>点击上传</strong> 或拖拽图片到此处<br>
+                <strong>点击上传</strong> 或拖拽图片到此处<br />
                 支持 JPG、PNG 格式，最大 10MB
               </div>
             </label>
@@ -199,10 +201,18 @@
 
         <div class="modal-footer">
           <div class="modal-nav-buttons">
-            <button class="nav-btn prev-nav-btn" @click="navigateShot(-1)" :disabled="currentShotIndex === 0">
+            <button
+              class="nav-btn prev-nav-btn"
+              @click="navigateShot(-1)"
+              :disabled="currentShotIndex === 0"
+            >
               上一个分镜
             </button>
-            <button class="nav-btn next-nav-btn" @click="navigateShot(1)" :disabled="currentShotIndex === store.shots.length - 1">
+            <button
+              class="nav-btn next-nav-btn"
+              @click="navigateShot(1)"
+              :disabled="currentShotIndex === store.shots.length - 1"
+            >
               下一个分镜
             </button>
           </div>
@@ -220,6 +230,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
+import type { Shot } from '../../stores/project'
 
 const store = useProjectStore()
 const router = useRouter()
@@ -228,15 +239,17 @@ const router = useRouter()
 const progress = computed(() => (4 / 5) * 100)
 
 // 当前选中的分镜ID
-const activeShotId = ref(store.activeShotId || (store.shots.length > 0 ? store.shots[0]?.id || '' : ''))
+const activeShotId = ref(
+  store.activeShotId || (store.shots.length > 0 ? store.shots[0]?.id || '' : ''),
+)
 
 // 按场景分组的分镜
 const groupedShots = computed(() => {
-  const groups: any[][] = []
-  const sceneMap = new Map<string, any[]>()
+  const groups: Shot[][] = []
+  const sceneMap = new Map<string, Shot[]>()
 
   // 按场景标题分组
-  store.shots.forEach(shot => {
+  store.shots.forEach((shot) => {
     if (!sceneMap.has(shot.sceneTitle)) {
       sceneMap.set(shot.sceneTitle, [])
     }
@@ -244,14 +257,14 @@ const groupedShots = computed(() => {
   })
 
   // 转换为数组并按场景编号排序
-  sceneMap.forEach(sceneShots => {
+  sceneMap.forEach((sceneShots) => {
     groups.push(sceneShots)
   })
 
   // 按场景编号排序
   groups.sort((a, b) => {
-    const aMatch = a[0].sceneTitle.match(/场景[：\s]*(\d+)/)
-    const bMatch = b[0].sceneTitle.match(/场景[：\s]*(\d+)/)
+    const aMatch = (a[0]?.sceneTitle || '').match(/场景[：\s]*(\d+)/)
+    const bMatch = (b[0]?.sceneTitle || '').match(/场景[：\s]*(\d+)/)
     const aNum = aMatch ? parseInt(aMatch[1] || '0') : 0
     const bNum = bMatch ? parseInt(bMatch[1] || '0') : 0
     return aNum - bNum
@@ -262,24 +275,26 @@ const groupedShots = computed(() => {
 
 // 当前选中的分镜
 const currentShot = computed(() => {
-  return store.shots.find(shot => shot.id === activeShotId.value) ||
-         store.shots[0] || {
-           id: '',
-           sceneId: '',
-           sceneTitle: '',
-           text: '',
-           prompt: '',
-           duration: 0,
-           gender: 'male',
-           shotScale: 'medium',
-           cameraMove: 'static',
-           tone: 'bright',
-           style: 'cyberpunk',
-           size: '16:9',
-           referenceImage: '',
-           image: '',
-           status: 'idle'
-         }
+  return (
+    store.shots.find((shot) => shot.id === activeShotId.value) ||
+    store.shots[0] || {
+      id: '',
+      sceneId: '',
+      sceneTitle: '',
+      text: '',
+      prompt: '',
+      duration: 0,
+      gender: 'male',
+      shotScale: 'medium',
+      cameraMove: 'static',
+      tone: 'bright',
+      style: 'cyberpunk',
+      size: '16:9',
+      referenceImage: '',
+      image: '',
+      status: 'idle',
+    }
+  )
 })
 
 // 文本截断函数
@@ -292,7 +307,7 @@ const truncateText = (text: string, maxLength: number) => {
 
 // 当前分镜索引
 const currentShotIndex = computed(() => {
-  return store.shots.findIndex(shot => shot.id === activeShotId.value)
+  return store.shots.findIndex((shot) => shot.id === activeShotId.value)
 })
 
 // 弹窗状态
@@ -302,7 +317,7 @@ const editForm = ref({
   prompt: '',
   style: 'cyberpunk',
   size: '16:9',
-  referenceImage: ''
+  referenceImage: '',
 })
 
 // 选择分镜
@@ -319,7 +334,7 @@ const openShotModal = () => {
       prompt: currentShot.value.prompt || '',
       style: currentShot.value.style || 'cyberpunk',
       size: '16:9',
-      referenceImage: currentShot.value.referenceImage || ''
+      referenceImage: currentShot.value.referenceImage || '',
     }
     isModalOpen.value = true
   }
@@ -338,15 +353,15 @@ const updateShot = () => {
 }
 
 // 上一个分镜
-const prevShot = () => {
-  const currentIndex = store.shots.findIndex(shot => shot.id === activeShotId.value)
-  if (currentIndex > 0) {
-    const prevShot = store.shots[currentIndex - 1]
-    if (prevShot) {
-      activeShotId.value = prevShot.id
-    }
-  }
-}
+// const prevShot = () => {
+//   const currentIndex = store.shots.findIndex((shot) => shot.id === activeShotId.value)
+//   if (currentIndex > 0) {
+//     const prevShot = store.shots[currentIndex - 1]
+//     if (prevShot) {
+//       activeShotId.value = prevShot.id
+//     }
+//   }
+// }
 
 // 弹窗内分镜导航
 const navigateShot = (direction: number) => {
@@ -361,7 +376,7 @@ const navigateShot = (direction: number) => {
         prompt: newShot.prompt || '',
         style: newShot.style || 'cyberpunk',
         size: newShot.size || '16:9',
-        referenceImage: newShot.referenceImage || ''
+        referenceImage: newShot.referenceImage || '',
       }
     }
   }
@@ -422,7 +437,9 @@ const goToStep5 = () => {
   background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
   border-radius: 5px;
   transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+  box-shadow:
+    0 0 15px rgba(139, 92, 246, 0.6),
+    0 0 30px rgba(59, 130, 246, 0.4);
   position: relative;
   overflow: hidden;
 }
@@ -537,12 +554,16 @@ const goToStep5 = () => {
 .shot-thumbnail:hover {
   border-color: rgba(139, 92, 246, 0.6);
   transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4), 0 0 30px rgba(139, 92, 246, 0.2);
+  box-shadow:
+    0 8px 24px rgba(139, 92, 246, 0.4),
+    0 0 30px rgba(139, 92, 246, 0.2);
 }
 
 .shot-thumbnail.active {
   border-color: rgba(139, 92, 246, 0.9);
-  box-shadow: 0 0 25px rgba(139, 92, 246, 0.6), inset 0 0 20px rgba(139, 92, 246, 0.1);
+  box-shadow:
+    0 0 25px rgba(139, 92, 246, 0.6),
+    inset 0 0 20px rgba(139, 92, 246, 0.1);
   transform: translateY(-2px) scale(1.01);
 }
 
@@ -553,7 +574,12 @@ const goToStep5 = () => {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0), rgba(139, 92, 246, 0.8), rgba(139, 92, 246, 0));
+  background: linear-gradient(
+    90deg,
+    rgba(139, 92, 246, 0),
+    rgba(139, 92, 246, 0.8),
+    rgba(139, 92, 246, 0)
+  );
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -637,7 +663,9 @@ const goToStep5 = () => {
 
 .preview-main:hover {
   border-color: rgba(139, 92, 246, 0.5);
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3), 0 0 30px rgba(139, 92, 246, 0.2);
+  box-shadow:
+    inset 0 0 50px rgba(0, 0, 0, 0.3),
+    0 0 30px rgba(139, 92, 246, 0.2);
 }
 
 .preview-image {
@@ -679,22 +707,31 @@ const goToStep5 = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.5), inset 0 1px 3px rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 8px 24px rgba(139, 92, 246, 0.5),
+    inset 0 1px 3px rgba(255, 255, 255, 0.3);
   animation: pulse 2s infinite;
 }
 
 .play-btn:hover {
   background: linear-gradient(135deg, rgba(139, 92, 246, 1), rgba(59, 130, 246, 1));
   transform: scale(1.15);
-  box-shadow: 0 12px 32px rgba(139, 92, 246, 0.7), inset 0 1px 5px rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 12px 32px rgba(139, 92, 246, 0.7),
+    inset 0 1px 5px rgba(255, 255, 255, 0.4);
 }
 
 @keyframes pulse {
-  0%, 100% {
-    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.5), inset 0 1px 3px rgba(255, 255, 255, 0.3);
+  0%,
+  100% {
+    box-shadow:
+      0 8px 24px rgba(139, 92, 246, 0.5),
+      inset 0 1px 3px rgba(255, 255, 255, 0.3);
   }
   50% {
-    box-shadow: 0 12px 32px rgba(139, 92, 246, 0.7), inset 0 1px 3px rgba(255, 255, 255, 0.3);
+    box-shadow:
+      0 12px 32px rgba(139, 92, 246, 0.7),
+      inset 0 1px 3px rgba(255, 255, 255, 0.3);
   }
 }
 
@@ -1045,7 +1082,9 @@ const goToStep5 = () => {
 .form-textarea:focus {
   outline: none;
   border-color: rgba(139, 92, 246, 0.7);
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), inset 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    0 0 20px rgba(139, 92, 246, 0.4),
+    inset 0 2px 8px rgba(0, 0, 0, 0.3);
   transform: translateY(-1px);
 }
 

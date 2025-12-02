@@ -91,7 +91,7 @@ export const useProjectStore = defineStore('project', () => {
       cameraMove: 'static',
       tone: 'bright',
       image: '',
-      status: 'idle'
+      status: 'idle',
     })
   }
   const shots = ref<Shot[]>(initialShots)
@@ -161,24 +161,23 @@ export const useProjectStore = defineStore('project', () => {
 
   // 获取当前最大场景编号
   function getMaxSceneNumber(): number {
-    const sceneNumbers = shots.value
-      .map(shot => {
-        // 匹配多种场景标题格式："场景：数字" 或 "场景数字"
-        const match = shot.sceneTitle.match(/场景[：\s]*(\d+)/)
-        return match ? parseInt(match[1] || '0') : 0
-      })
+    const sceneNumbers = shots.value.map((shot) => {
+      // 匹配多种场景标题格式："场景：数字" 或 "场景数字"
+      const match = shot.sceneTitle.match(/场景[：\s]*(\d+)/)
+      return match ? parseInt(match[1] || '0') : 0
+    })
     return Math.max(...sceneNumbers, 0)
   }
 
   // 获取指定场景下的最大镜头编号
   function getMaxShotNumber(sceneNumber: number): number {
     const shotNumbers = shots.value
-      .filter(shot => {
+      .filter((shot) => {
         // 匹配多种场景标题格式："场景：数字" 或 "场景数字"
         const match = shot.sceneTitle.match(/场景[：\s]*(\d+)/)
         return match ? parseInt(match[1] || '0') === sceneNumber : false
       })
-      .map(shot => {
+      .map((shot) => {
         const match = shot.id.match(/^shot-(\d+)-(\d+)$/)
         return match ? parseInt(match[2] || '0') : 0
       })
@@ -212,14 +211,14 @@ export const useProjectStore = defineStore('project', () => {
     const newId = `shot-${sceneNumber}-${shotNumber}`
 
     // 找到当前场景的位置，在该场景最后一个镜头后插入
-    const sceneShots = shots.value.filter(shot => {
+    const sceneShots = shots.value.filter((shot) => {
       const match = shot.sceneTitle.match(/^场景：(\d+)$/)
       return match ? parseInt(match[1] || '0') === sceneNumber : false
     })
 
     const lastSceneShot = sceneShots[sceneShots.length - 1]
     const lastSceneShotIndex = lastSceneShot
-      ? shots.value.findIndex(shot => shot.id === lastSceneShot.id)
+      ? shots.value.findIndex((shot) => shot.id === lastSceneShot.id)
       : -1
 
     const newShot = {
@@ -232,9 +231,9 @@ export const useProjectStore = defineStore('project', () => {
       gender: 'male' as const,
       shotScale: 'medium' as const,
       cameraMove: 'static' as const,
-        tone: 'cold' as const,
-        image: '',
-        status: 'idle' as const,
+      tone: 'cold' as const,
+      image: '',
+      status: 'idle' as const,
     }
 
     if (lastSceneShotIndex !== -1) {
@@ -463,8 +462,8 @@ export const useProjectStore = defineStore('project', () => {
   watch(scriptRaw, (newScript) => {
     if (newScript && shots.value.length > 0) {
       // 按场景分组
-      const sceneMap = new Map<string, any[]>()
-      shots.value.forEach(shot => {
+      const sceneMap = new Map<string, Shot[]>()
+      shots.value.forEach((shot) => {
         if (!sceneMap.has(shot.sceneTitle)) {
           sceneMap.set(shot.sceneTitle, [])
         }
@@ -472,9 +471,11 @@ export const useProjectStore = defineStore('project', () => {
       })
 
       // 更新每个场景的第一个镜头的文本
-      sceneMap.forEach(sceneShots => {
-        if (sceneShots.length > 0) {
-          sceneShots[0].text = newScript
+      sceneMap.forEach((sceneShots) => {
+        const firstShot = sceneShots[0] // 先尝试取出第一个元素
+        if (firstShot) {
+          // 如果它确实存在（不是 undefined）
+          firstShot.text = newScript
         }
       })
     }
