@@ -11,17 +11,19 @@
     <!-- 分镜编辑区域 -->
     <div class="shots-container">
       <!-- 按场景分组显示 -->
-      <div v-for="(sceneShots, sceneIndex) in groupedShots" :key="sceneIndex" class="scene-container">
+      <div
+        v-for="(sceneShots, sceneIndex) in groupedShots"
+        :key="sceneIndex"
+        class="scene-container"
+      >
         <!-- 场景标题和操作 -->
         <div class="scene-header">
           <h2 class="scene-title">场景：{{ sceneIndex + 1 }}</h2>
           <div class="scene-actions">
-            <button class="action-btn add-scene-btn" @click="store.addScene">
-              + 新增场景
-            </button>
+            <button class="action-btn add-scene-btn" @click="store.addScene">+ 新增场景</button>
             <button
               class="action-btn delete-scene-btn"
-              @click="deleteScene(sceneShots[0].sceneTitle)"
+              @click="deleteScene(sceneShots[0]?.sceneTitle || '')"
               :disabled="groupedShots.length <= 1"
             >
               - 删除场景
@@ -30,7 +32,7 @@
         </div>
 
         <!-- 场景内的剧本内容 -->
-        <div class="scene-script-content">
+        <div class="scene-script-content" v-if="sceneShots[0]">
           <!-- 剧本表单 -->
           <div class="script-form">
             <div class="form-row">
@@ -80,11 +82,7 @@
 
         <!-- 场景内的镜头列表 -->
         <div class="scene-shots">
-          <div
-            v-for="(shot, shotIndex) in sceneShots"
-            :key="shot.id"
-            class="shot-card"
-          >
+          <div v-for="(shot, shotIndex) in sceneShots" :key="shot.id" class="shot-card">
             <!-- 镜头标题 -->
             <div class="shot-header">
               <div class="shot-title-section">
@@ -113,9 +111,7 @@
                   <div class="media-upload">
                     <!-- 镜头编号显示 -->
                     <div class="shot-number-container">
-                      <span class="shot-number">
-                        镜头 {{ shotIndex + 1 }}
-                      </span>
+                      <span class="shot-number"> 镜头 {{ shotIndex + 1 }} </span>
                     </div>
                     <label class="section-label">添加媒体</label>
                     <div class="upload-buttons">
@@ -128,7 +124,6 @@
                         添加图片
                       </button>
                     </div>
-
                   </div>
 
                   <!-- 镜头语言 -->
@@ -222,7 +217,7 @@
                             min="1"
                             max="10"
                             v-model="shot.duration"
-                          >
+                          />
                           <span class="duration-value">{{ shot.duration }}秒</span>
                         </div>
                       </div>
@@ -234,11 +229,7 @@
                     <label class="section-label">偏好视觉元素</label>
                     <div class="elements-container">
                       <div class="element-item">
-                        <input
-                          type="text"
-                          class="element-input"
-                          placeholder="添加元素..."
-                        >
+                        <input type="text" class="element-input" placeholder="添加元素..." />
                       </div>
                       <button class="add-element-btn">+ 添加</button>
                     </div>
@@ -263,6 +254,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
+import type { Shot } from '../../stores/project'
 
 const store = useProjectStore()
 const router = useRouter()
@@ -272,11 +264,11 @@ const progress = computed(() => (3 / 5) * 100)
 
 // 按场景分组分镜
 const groupedShots = computed(() => {
-  const groups: any[][] = []
-  const sceneMap = new Map<string, any[]>()
+  const groups: Shot[][] = []
+  const sceneMap = new Map<string, Shot[]>()
 
   // 按场景标题分组
-  store.shots.forEach(shot => {
+  store.shots.forEach((shot) => {
     if (!sceneMap.has(shot.sceneTitle)) {
       sceneMap.set(shot.sceneTitle, [])
     }
@@ -284,14 +276,14 @@ const groupedShots = computed(() => {
   })
 
   // 转换为数组并按场景编号排序
-  sceneMap.forEach(sceneShots => {
+  sceneMap.forEach((sceneShots) => {
     groups.push(sceneShots)
   })
 
   // 按场景编号排序
   groups.sort((a, b) => {
-    const aMatch = a[0].sceneTitle.match(/场景[：\s]*(\d+)/)
-    const bMatch = b[0].sceneTitle.match(/场景[：\s]*(\d+)/)
+    const aMatch = (a[0]?.sceneTitle || '').match(/场景[：\s]*(\d+)/)
+    const bMatch = (b[0]?.sceneTitle || '').match(/场景[：\s]*(\d+)/)
     const aNum = aMatch ? parseInt(aMatch[1] || '0') : 0
     const bNum = bMatch ? parseInt(bMatch[1] || '0') : 0
     return aNum - bNum
@@ -299,7 +291,6 @@ const groupedShots = computed(() => {
 
   return groups
 })
-
 
 // 导航到步骤2
 const goToStep2 = () => {
@@ -314,7 +305,7 @@ const goToStep4 = () => {
 }
 
 // 在当前场景下新增镜头
-const addShotToScene = (shot: any) => {
+const addShotToScene = (shot: Shot) => {
   const sceneNumber = parseInt(shot.sceneTitle.match(/^场景：(\d+)$/)?.[1] || '1')
   store.addShot(sceneNumber)
 }
@@ -322,8 +313,8 @@ const addShotToScene = (shot: any) => {
 // 删除场景
 const deleteScene = (sceneTitle: string) => {
   // 找到该场景下所有镜头并删除
-  const sceneShots = store.shots.filter(shot => shot.sceneTitle === sceneTitle)
-  sceneShots.forEach(shot => {
+  const sceneShots = store.shots.filter((shot) => shot.sceneTitle === sceneTitle)
+  sceneShots.forEach((shot) => {
     store.deleteShot(shot.id)
   })
 }
@@ -371,7 +362,9 @@ const deleteScene = (sceneTitle: string) => {
   background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
   border-radius: 5px;
   transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+  box-shadow:
+    0 0 15px rgba(139, 92, 246, 0.6),
+    0 0 30px rgba(59, 130, 246, 0.4);
   position: relative;
   overflow: hidden;
 }
@@ -1070,4 +1063,3 @@ const deleteScene = (sceneTitle: string) => {
   background: rgba(59, 130, 246, 0.5);
 }
 </style>
-
