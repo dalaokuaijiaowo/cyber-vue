@@ -1,3 +1,44 @@
+/* src/assets/main.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  /* 核心背景色 - 对应设计图的深邃蓝黑基调 */
+  --bg-deep: #0f1016;
+  /* 侧边栏/面板背景 - 带一点蓝调的黑 */
+  --bg-sidebar: #13141f;
+  --bg-panel: rgba(19, 20, 31, 0.7);
+
+  /* 霓虹主色 - 调整为设计图中的赛博渐变 */
+  --primary-gradient: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+  --primary-blue: #3b82f6;
+  --primary-purple: #8b5cf6;
+
+  /* 交互色 */
+  --hover-bg: rgba(59, 130, 246, 0.1);
+  --active-bg: rgba(59, 130, 246, 0.15);
+
+  /* 玻璃拟态 - 增强模糊度 */
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-blur: blur(20px);
+}
+
+body {
+  background-color: var(--bg-deep);
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif; /* 换掉 Courier New */
+  color: white;
+}
+
+/* 覆盖滚动条样式，让它更细更暗 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
