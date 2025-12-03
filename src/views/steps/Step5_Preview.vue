@@ -1,12 +1,14 @@
 <template>
   <div class="step5-preview">
     <!-- 顶部进度条 -->
-    <div class="progress-section">
-      <div class="progress-bar">
-        <div class="progress-fill" :style="{ width: progress + '%' }"></div>
-      </div>
-      <div class="progress-text">步骤 5/5: 视频预览</div>
-    </div>
+    <el-card class="progress-section">
+      <el-progress
+        :percentage="progress"
+        :stroke-width="12"
+        :format="() => '步骤 5/5: 视频生成'"
+        :color="['#88a2b9', '#6d8da6', '#557a95']"
+      />
+    </el-card>
 
     <!-- 主内容区 -->
     <div class="main-content">
@@ -25,9 +27,9 @@
 
           <!-- 播放控制 -->
           <div class="play-controls">
-            <button class="play-btn">
+            <el-button type="primary" circle>
               <span class="play-icon">▶</span>
-            </button>
+            </el-button>
           </div>
 
           <!-- 封面标题 -->
@@ -44,191 +46,158 @@
 
       <!-- 中间配置区 -->
       <div class="center-panel">
-        <div class="config-tabs">
+        <el-tabs v-model="activeTab" class="config-tabs">
           <!-- 封面设置 -->
-          <div
-            class="tab-btn"
-            :class="{ active: activeTab === 'cover' }"
-            @click="activeTab = 'cover'"
-          >
-            🎬 封面设置
-          </div>
-
-          <!-- 字幕设置 -->
-          <div
-            class="tab-btn"
-            :class="{ active: activeTab === 'subtitle' }"
-            @click="activeTab = 'subtitle'"
-          >
-            📝 字幕设置
-          </div>
-
-          <!-- 背景音乐 -->
-          <div
-            class="tab-btn"
-            :class="{ active: activeTab === 'music' }"
-            @click="activeTab = 'music'"
-          >
-            🎵 选择背景音乐
-          </div>
-
-          <!-- 视频编辑 -->
-          <div
-            class="tab-btn"
-            :class="{ active: activeTab === 'edit' }"
-            @click="activeTab = 'edit'"
-          >
-            ✂️ 视频编辑
-          </div>
-        </div>
-
-        <!-- 配置内容 -->
-        <div class="config-content">
-          <!-- 封面设置 -->
-          <div v-if="activeTab === 'cover'" class="cover-settings">
-            <div class="setting-group">
-              <label class="setting-label">视频比例</label>
-              <div class="ratio-options">
-                <button
-                  class="ratio-btn"
-                  :class="{ active: config.videoRatio === '16:9' }"
-                  @click="config.videoRatio = '16:9'"
-                >
-                  16:9
-                </button>
-                <button
-                  class="ratio-btn"
-                  :class="{ active: config.videoRatio === '9:16' }"
-                  @click="config.videoRatio = '9:16'"
-                >
-                  9:16
-                </button>
-                <button
-                  class="ratio-btn"
-                  :class="{ active: config.videoRatio === '1:1' }"
-                  @click="config.videoRatio = '1:1'"
-                >
-                  1:1
-                </button>
-              </div>
-            </div>
-
-            <div class="setting-group">
-              <label class="setting-label">封面标题</label>
-              <input
-                type="text"
-                v-model="config.coverTitle"
-                placeholder="输入封面标题"
-                class="setting-input"
-              />
-            </div>
-          </div>
-
-          <!-- 字幕设置 -->
-          <div v-if="activeTab === 'subtitle'" class="subtitle-settings">
-            <div class="setting-group">
-              <label class="setting-label">
-                <input
-                  type="checkbox"
-                  v-model="config.hasSubtitle"
-                  class="setting-checkbox"
-                />
-                启用字幕
-              </label>
-            </div>
-
-            <div v-if="config.hasSubtitle" class="subtitle-styles">
-              <h4 class="subtitle-style-title">字幕样式</h4>
-              <div class="style-options">
-                <div class="style-option">
-                  <div class="style-preview no-subtitle">无字幕</div>
-                  <span class="style-name">无字幕</span>
-                </div>
-                <div class="style-option">
-                  <div class="style-preview subtitle-style-1">标题样式</div>
-                  <span class="style-name">标题样式</span>
-                </div>
-                <div class="style-option">
-                  <div class="style-preview subtitle-style-2">标准样式</div>
-                  <span class="style-name">标准样式</span>
-                </div>
-                <div class="style-option">
-                  <div class="style-preview subtitle-style-3">新酷样式</div>
-                  <span class="style-name">新酷样式</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 背景音乐 -->
-          <div v-if="activeTab === 'music'" class="music-settings">
-            <div class="setting-group">
-              <label class="setting-label">音量调节</label>
-              <div class="volume-control">
-                <input
-                  type="range"
-                  v-model.number="config.bgmVolume"
-                  min="0"
-                  max="100"
-                  class="volume-slider"
-                />
-                <span class="volume-value">{{ config.bgmVolume }}%</span>
-              </div>
-            </div>
-
-            <div class="setting-group">
-              <label class="setting-label">背景音乐列表</label>
-              <div class="music-list">
-                <div
-                  v-for="music in bgmList"
-                  :key="music.id"
-                  class="music-item"
-                  :class="{ active: config.bgmId === music.id }"
-                  @click="selectMusic(music.id)"
-                >
-                  <div class="music-info">
-                    <span class="music-name">{{ music.name }}</span>
+          <el-tab-pane label="🎬 封面设置" name="cover">
+            <div class="config-content">
+              <div class="cover-settings">
+                <div class="setting-group">
+                  <label class="setting-label">视频比例</label>
+                  <div class="ratio-options">
+                    <button
+                      class="ratio-btn"
+                      :class="{ active: config.videoRatio === '16:9' }"
+                      @click="config.videoRatio = '16:9'"
+                    >
+                      16:9
+                    </button>
+                    <button
+                      class="ratio-btn"
+                      :class="{ active: config.videoRatio === '9:16' }"
+                      @click="config.videoRatio = '9:16'"
+                    >
+                      9:16
+                    </button>
+                    <button
+                      class="ratio-btn"
+                      :class="{ active: config.videoRatio === '1:1' }"
+                      @click="config.videoRatio = '1:1'"
+                    >
+                      1:1
+                    </button>
                   </div>
-                  <button class="play-music-btn">
-                    <span class="play-music-icon">▶</span>
-                  </button>
+                </div>
+
+                <div class="setting-group">
+                  <label class="setting-label">封面标题</label>
+                  <input
+                    type="text"
+                    v-model="config.coverTitle"
+                    placeholder="输入封面标题"
+                    class="setting-input"
+                  />
                 </div>
               </div>
             </div>
-          </div>
+          </el-tab-pane>
+
+          <!-- 字幕设置 -->
+          <el-tab-pane label="📝 字幕设置" name="subtitle">
+            <div class="config-content">
+              <div class="subtitle-settings">
+                <div class="setting-group">
+                  <label class="setting-label">
+                    <el-checkbox v-model="config.hasSubtitle"></el-checkbox>
+                    启用字幕
+                  </label>
+                </div>
+
+                <div v-if="config.hasSubtitle" class="subtitle-styles">
+                  <h4 class="subtitle-style-title">字幕样式</h4>
+                  <div class="style-options">
+                    <div class="style-option">
+                      <div class="style-preview no-subtitle">无字幕</div>
+                      <span class="style-name">无字幕</span>
+                    </div>
+                    <div class="style-option">
+                      <div class="style-preview subtitle-style-1">标题样式</div>
+                      <span class="style-name">标题样式</span>
+                    </div>
+                    <div class="style-option">
+                      <div class="style-preview subtitle-style-2">标准样式</div>
+                      <span class="style-name">标准样式</span>
+                    </div>
+                    <div class="style-option">
+                      <div class="style-preview subtitle-style-3">新酷样式</div>
+                      <span class="style-name">新酷样式</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
+
+          <!-- 背景音乐 -->
+          <el-tab-pane label="🎵 背景音乐" name="music">
+            <div class="config-content">
+              <div class="music-settings">
+                <div class="setting-group">
+                  <label class="setting-label">音量调节</label>
+                  <div class="volume-control">
+                    <el-slider v-model="config.bgmVolume" :min="0" :max="100" class="volume-slider"></el-slider>
+                    <span class="volume-value">{{ config.bgmVolume }}%</span>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <label class="setting-label">背景音乐列表</label>
+                  <div class="music-list">
+                    <div
+                      v-for="music in bgmList"
+                      :key="music.id"
+                      class="music-item"
+                      :class="{ active: config.bgmId === music.id }"
+                      @click="selectMusic(music.id)"
+                    >
+                      <div class="music-info">
+                        <span class="music-name">{{ music.name }}</span>
+                      </div>
+                      <el-button type="primary" circle>
+                        <span class="play-music-icon">▶</span>
+                      </el-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
 
           <!-- 视频编辑 -->
-          <div v-if="activeTab === 'edit'" class="video-edit-settings">
-            <div class="setting-group">
-              <h4 class="edit-section-title">视频效果</h4>
-              <div class="effect-options">
-                <div class="effect-option">
-                  <span class="effect-name">淡入淡出</span>
-                  <input type="checkbox" class="setting-checkbox" />
-                </div>
-                <div class="effect-option">
-                  <span class="effect-name">过渡动画</span>
-                  <input type="checkbox" class="setting-checkbox" />
-                </div>
-                <div class="effect-option">
-                  <span class="effect-name">色彩滤镜</span>
-                  <input type="checkbox" class="setting-checkbox" />
+          <el-tab-pane label="✂️ 视频编辑" name="edit">
+            <div class="config-content">
+              <div class="video-edit-settings">
+                <div class="setting-group">
+                  <h4 class="edit-section-title">视频效果</h4>
+                  <div class="effect-options">
+                    <div class="effect-option">
+                      <span class="effect-name">淡入淡出</span>
+                      <el-checkbox></el-checkbox>
+                    </div>
+                    <div class="effect-option">
+                        <span class="effect-name">过渡动画</span>
+                        <el-checkbox></el-checkbox>
+                      </div>
+                      <div class="effect-option">
+                        <span class="effect-name">色彩滤镜</span>
+                        <el-checkbox></el-checkbox>
+                      </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </el-tab-pane>
+        </el-tabs>
       </div>
     </div>
 
     <!-- 底部导航按钮 -->
     <div class="navigation-buttons">
-      <button class="nav-btn prev-btn" @click="goToStep(4)">
+      <el-button type="primary" plain @click="goToStep(4)">
         ← 上一步
-      </button>
-      <button class="nav-btn next-btn" @click="generateVideo">
+      </el-button>
+      <el-button type="primary" @click="generateVideo">
         生成视频
-      </button>
+      </el-button>
     </div>
 
     <!-- 封面图片选择器 -->
@@ -329,8 +298,7 @@ const generateVideo = () => {
 
 <style scoped>
 .step5-preview {
-  padding: 20px;
-  background: rgba(15, 23, 42, 0.9);
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
@@ -342,8 +310,8 @@ const generateVideo = () => {
   gap: 12px;
   margin-bottom: 24px;
   padding: 16px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
-  border: 1px solid rgba(139, 92, 246, 0.2);
+  background: linear-gradient(135deg, rgba(75, 85, 99, 0.1), rgba(107, 114, 128, 0.1));
+  border: 1px solid rgba(75, 85, 99, 0.2);
   border-radius: 12px;
   backdrop-filter: blur(10px);
 }
@@ -351,7 +319,7 @@ const generateVideo = () => {
 .progress-bar {
   height: 12px;
   background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(75, 85, 99, 0.3);
   border-radius: 6px;
   overflow: hidden;
   position: relative;
@@ -360,10 +328,10 @@ const generateVideo = () => {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
+  background: linear-gradient(90deg, #4b5563, #6b7280, #9ca3af, #d1d5db);
   border-radius: 5px;
   transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 0 15px rgba(75, 85, 99, 0.6), 0 0 30px rgba(107, 114, 128, 0.4);
   position: relative;
   overflow: hidden;
 }
@@ -406,9 +374,10 @@ const generateVideo = () => {
 .left-panel {
   flex: 1;
   background: rgba(30, 30, 30, 0.8);
-  border: 2px solid rgba(59, 130, 246, 0.3);
+  border: 2px solid rgba(75, 85, 99, 0.3);
   border-radius: 16px;
   padding: 20px;
+  overflow-wrap: anywhere;
 }
 
 .panel-title {
@@ -417,7 +386,7 @@ const generateVideo = () => {
   color: rgba(255, 255, 255, 0.95);
   margin-bottom: 16px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
 }
 
 /* 视频预览 */
@@ -425,8 +394,8 @@ const generateVideo = () => {
   position: relative;
   width: 100%;
   aspect-ratio: 16/9;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-  border: 2px solid rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, rgba(30, 30, 30, 0.9), rgba(45, 55, 72, 0.9));
+  border: 2px solid rgba(75, 85, 99, 0.3);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -509,6 +478,8 @@ const generateVideo = () => {
   text-align: center;
   outline: none;
   transition: all 0.3s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .cover-title-input:focus {
@@ -590,6 +561,8 @@ const generateVideo = () => {
   font-size: 14px;
   outline: none;
   transition: all 0.3s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .setting-input:focus {
@@ -758,6 +731,7 @@ const generateVideo = () => {
   border: 2px solid rgba(59, 130, 246, 0.3);
   border-radius: 12px;
   padding: 8px;
+  overflow-wrap: anywhere;
 }
 
 .music-item {
@@ -926,16 +900,16 @@ const generateVideo = () => {
 }
 
 .music-list::-webkit-scrollbar-track {
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(20, 20, 20, 0.7);
   border-radius: 3px;
 }
 
 .music-list::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.5);
+  background: rgba(136, 162, 185, 0.15);
   border-radius: 3px;
 }
 
 .music-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.7);
+  background: rgba(136, 162, 185, 0.25);
 }
 </style>

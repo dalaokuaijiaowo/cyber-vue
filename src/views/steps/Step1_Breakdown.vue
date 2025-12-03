@@ -1,65 +1,102 @@
 <template>
-  <div class="step1-breakdown">
+  <el-container class="step1-breakdown">
     <!-- 左侧控制面板 -->
-    <div class="left-panel">
+    <el-aside width="25%" class="left-panel">
       <!-- 视频比例选择 -->
-      <div class="panel-section">
-        <h3 class="section-title">视频比例</h3>
-        <div class="video-ratio-options">
-          <button
-            v-for="ratio in videoRatioOptions"
-            :key="ratio.value"
-            :class="['ratio-option', { active: selectedRatio === ratio.value }]"
-            @click="selectedRatio = ratio.value"
-          >
-            {{ ratio.label }}
-          </button>
-        </div>
-      </div>
+      <el-card class="panel-section">
+        <template #header>
+          <div class="section-title">
+            <el-icon><VideoCamera /></el-icon>
+            视频比例
+          </div>
+        </template>
+        <el-row :gutter="10">
+          <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
+            <el-button
+              type="primary"
+              :plain="selectedRatio !== ratio.value"
+              :round="true"
+              @click="selectedRatio = ratio.value"
+              class="w-full"
+              :size="'large'"
+            >
+              {{ ratio.label }}
+            </el-button>
+          </el-col>
+        </el-row>
+      </el-card>
 
       <!-- 风格选择 -->
-      <div class="panel-section">
-        <h3 class="section-title">风格选择</h3>
-        <div class="style-options">
-          <button
-            v-for="style in styleOptions"
-            :key="style.value"
-            :class="['style-option', { active: store.scriptStyle === style.value }]"
-            @click="store.scriptStyle = style.value"
-          >
-            {{ style.label }}
-          </button>
-        </div>
-      </div>
-    </div>
+      <el-card class="panel-section" style="margin-top: 20px;">
+        <template #header>
+          <div class="section-title">
+            <el-icon><Brush /></el-icon>
+            风格选择
+          </div>
+        </template>
+        <el-row :gutter="10">
+          <el-col :span="12" v-for="style in styleOptions" :key="style.value">
+            <el-button
+              type="primary"
+              :plain="store.scriptStyle !== style.value"
+              :round="true"
+              @click="store.scriptStyle = style.value"
+              class="w-full"
+              :size="'small'"
+            >
+              {{ style.label }}
+            </el-button>
+          </el-col>
+        </el-row>
+      </el-card>
+    </el-aside>
 
     <!-- 右侧内容区 -->
-    <div class="right-panel">
+    <el-main class="right-panel">
       <!-- 顶部进度条 -->
-      <div class="progress-section">
-        <div class="progress-bar">
-          <div class="progress-fill" :style="{ width: progress + '%' }"></div>
-        </div>
-        <div class="progress-text">步骤 1/5: 剧本拆解</div>
-      </div>
+      <el-card class="progress-section">
+        <el-progress
+          :percentage="progress"
+          :stroke-width="12"
+          :format="() => '步骤 1/5: 剧本拆解'"
+          :color="['#88a2b9', '#6d8da6', '#557a95']"
+        />
+      </el-card>
 
       <!-- 文本框 -->
-      <div class="text-input-section">
-        <textarea
-          class="script-textarea"
-          placeholder="请输入你的视频脚本内容..."
+      <el-card class="text-input-section" style="margin-top: 20px; flex: 1;">
+        <template #header>
+          <div class="section-title">
+            <el-icon><Document /></el-icon>
+            视频脚本
+          </div>
+        </template>
+        <el-input
           v-model="store.scriptRaw"
-        ></textarea>
-      </div>
+          type="textarea"
+          :rows="15"
+          placeholder="请输入你的视频脚本内容..."
+          class="script-textarea"
+          resize="none"
+        />
+      </el-card>
 
       <!-- 底部按钮 -->
       <div class="button-section">
-        <button class="script-breakdown-btn" @click="goToStep2" :disabled="!store.scriptRaw.trim()">
+        <el-button
+          type="primary"
+          :disabled="!store.scriptRaw.trim()"
+          @click="goToStep2"
+          :size="'large'"
+          round
+          class="w-48"
+        >
+          <el-icon><ArrowRight /></el-icon>
           剧本拆解
-        </button>
+        </el-button>
       </div>
-    </div>
-  </div>
+    </el-main>
+  </el-container>
 </template>
 
 <script setup lang="ts">
@@ -67,6 +104,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
 import { computed } from 'vue'
+import { VideoCamera, Brush, Document, ArrowRight } from '@element-plus/icons-vue'
 
 const progress = computed(() => (store.currentStep / 5) * 100)
 const store = useProjectStore()
@@ -121,207 +159,55 @@ const goToStep2 = () => {
 
 <style scoped>
 .step1-breakdown {
-  display: flex;
-  gap: 20px;
-  width: 100%;
-  height: calc(100% - 40px);
-  padding: 20px;
   background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
   border-radius: 12px;
-  box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 30px rgba(136, 162, 185, 0.2);
   overflow: hidden;
-  margin: 20px 0;
 }
 
 /* 左侧控制面板 */
 .left-panel {
-  width: 25%;
-  height: 100%;
   background: rgba(26, 26, 26, 0.9);
   border-radius: 12px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 20px rgba(136, 162, 185, 0.1);
   overflow-y: auto;
 }
 
 /* 右侧内容区 */
 .right-panel {
-  width: 75%;
-  height: 100%;
   background: rgba(26, 26, 26, 0.9);
   border-radius: 12px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 20px rgba(136, 162, 185, 0.1);
 }
 
 /* 面板标题 */
-.panel-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #14b8a6;
-  text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
-  margin-bottom: 8px;
-}
-
-/* 视频比例选项 */
-.video-ratio-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.ratio-option {
-  padding: 12px;
-  background: rgba(59, 130, 246, 0.1);
-  border: 2px solid transparent;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-align: center;
-}
-
-.ratio-option:hover {
-  background: rgba(59, 130, 246, 0.2);
-  border-color: rgba(59, 130, 246, 0.5);
-  transform: translateY(-2px);
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
-}
-
-.ratio-option.active {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(168, 85, 247, 0.2));
-  border-color: #3b82f6;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
-}
-
-/* 风格选项 */
-.style-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.style-option {
-  padding: 12px;
-  background: rgba(168, 85, 247, 0.1);
-  border: 2px solid transparent;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-align: center;
-}
-
-.style-option:hover {
-  background: rgba(20, 184, 166, 0.2);
-  border-color: rgba(20, 184, 166, 0.5);
-  transform: translateY(-2px);
-  box-shadow: 0 0 15px rgba(20, 184, 166, 0.3);
-}
-
-.style-option.active {
-  background: linear-gradient(135deg, rgba(20, 184, 166, 0.3), rgba(13, 148, 136, 0.2));
-  border-color: #14b8a6;
-  box-shadow: 0 0 20px rgba(20, 184, 166, 0.5);
-}
-
-/* 进度条区域 */
-.progress-section {
+  color: #88a2b9;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
-}
-
-.progress-bar {
-  height: 12px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(139, 92, 246, 0.3);
-  border-radius: 6px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
-  border-radius: 5px;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
-  position: relative;
-  overflow: hidden;
-}
-
-.progress-fill::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  animation: progressFlow 2s infinite;
-}
-
-@keyframes progressFlow {
-  0% {
-    left: -100%;
-  }
-  100% {
-    left: 100%;
-  }
-}
-
-.progress-text {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
-  text-align: center;
-  font-weight: 500;
-  font-weight: 500;
+  align-items: center;
+  gap: 8px;
 }
 
 /* 文本框区域 */
 .text-input-section {
   flex: 1;
   display: flex;
+  flex-direction: column;
 }
 
 .script-textarea {
-  width: 100%;
-  height: calc(100% - 80px);
-  padding: 20px;
-  background: rgba(59, 130, 246, 0.1);
-  border: 2px solid rgba(59, 130, 246, 0.3);
-  border-radius: 12px;
-  color: #fff;
-  font-size: 16px;
   font-family: 'Courier New', monospace;
-  resize: none;
-  transition: all 0.3s ease;
   line-height: 1.6;
-  outline: none;
 }
 
 /* 底部按钮 */
@@ -329,41 +215,6 @@ const goToStep2 = () => {
   display: flex;
   justify-content: center;
   margin-top: 16px;
-}
-
-.script-breakdown-btn {
-  width: 200px;
-  height: 50px;
-  background: linear-gradient(135deg, #3b82f6, #14b8a6);
-  border: none;
-  border-radius: 12px;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
-}
-
-.script-breakdown-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 0 25px rgba(59, 130, 246, 0.8);
-}
-
-.script-breakdown-btn:disabled {
-  background: rgba(59, 130, 246, 0.3);
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.script-textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
-  background: rgba(59, 130, 246, 0.15);
-}
-
-.script-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.4);
 }
 
 /* 滚动条样式 */
@@ -377,14 +228,14 @@ const goToStep2 = () => {
 }
 
 .left-panel::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.5);
+  background: rgba(136, 162, 185, 0.5);
   border-radius: 4px;
   transition: background 0.3s ease;
 }
 
 .left-panel::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.8);
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+  background: rgba(136, 162, 185, 0.8);
+  box-shadow: 0 0 10px rgba(136, 162, 185, 0.8);
 }
 
 /* 响应式设计 */
@@ -399,11 +250,6 @@ const goToStep2 = () => {
     width: 100%;
     height: auto;
   }
-
-  .video-ratio-options,
-  .style-options {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 @media (max-width: 768px) {
@@ -415,11 +261,6 @@ const goToStep2 = () => {
   .left-panel,
   .right-panel {
     padding: 16px;
-  }
-
-  .video-ratio-options,
-  .style-options {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>

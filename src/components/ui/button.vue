@@ -54,27 +54,27 @@ defineEmits<{
 
 /* 按钮变体 */
 .cyber-button--primary {
-  background: linear-gradient(45deg, #00ffff, #4c00ff);
-  color: #000;
-  box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
+  background: linear-gradient(45deg, #1a1a2e, #16213e);
+  color: #e6e6e6;
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.15), inset 0 0 8px rgba(255, 255, 255, 0.03);
 }
 
 .cyber-button--secondary {
-  background: linear-gradient(45deg, #4c00ff, #00ffff);
-  color: #000;
-  box-shadow: 0 0 20px rgba(255, 0, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
+  background: linear-gradient(45deg, #0f3460, #1a1a2e);
+  color: #e6e6e6;
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.15), inset 0 0 8px rgba(255, 255, 255, 0.03);
 }
 
 .cyber-button--outline {
   background: transparent;
-  color: #00ffff;
-  border: 2px solid #00ffff;
-  box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+  color: #e6e6e6;
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
 }
 
 .cyber-button--ghost {
   background: transparent;
-  color: #00ffff;
+  color: #e6e6e6;
   box-shadow: none;
 }
 
@@ -104,13 +104,13 @@ defineEmits<{
 /* 悬停效果 */
 .cyber-button:not(:disabled):not(.cyber-button--loading):hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 30px rgba(0, 255, 255, 0.7);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
 }
 
 /* 点击效果 */
 .cyber-button:not(:disabled):not(.cyber-button--loading):active {
   transform: translateY(0);
-  box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.15);
 }
 
 /* 加载动画 */
@@ -144,7 +144,7 @@ defineEmits<{
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, #00ffff, #4c00ff, #00ffff, #4c00ff);
+  background: linear-gradient(45deg, #2563eb, #6366f1, #2563eb, #6366f1);
   z-index: -1;
   border-radius: 4px;
   opacity: 0;
@@ -153,7 +153,7 @@ defineEmits<{
 
 .cyber-button--primary:hover::after,
 .cyber-button--secondary:hover::after {
-  opacity: 1;
+  opacity: 0.6;
   animation: glow 2s linear infinite;
 }
 

@@ -1,12 +1,14 @@
 <template>
   <div class="step4-storyboard">
     <!-- 顶部进度条 -->
-    <div class="progress-section">
-      <div class="progress-bar">
-        <div class="progress-fill" :style="{ width: progress + '%' }"></div>
-      </div>
-      <div class="progress-text">步骤 4/5: 分镜设计</div>
-    </div>
+    <el-card class="progress-section">
+      <el-progress
+        :percentage="progress"
+        :stroke-width="12"
+        :format="() => '步骤 4/5: 分镜与提示词'"
+        :color="['#88a2b9', '#6d8da6', '#557a95']"
+      />
+    </el-card>
 
     <!-- 主内容区 -->
     <div class="main-content">
@@ -60,10 +62,10 @@
 
             <!-- 播放控制 -->
             <div v-if="currentShot.image" class="play-controls">
-              <button class="play-btn">
-                <span class="play-icon">▶</span>
-              </button>
-            </div>
+                <el-button type="primary" circle>
+                  <span class="play-icon">▶</span>
+                </el-button>
+              </div>
 
             <!-- 点击编辑提示 -->
             <div class="edit-hint">
@@ -110,23 +112,24 @@
 
         <!-- 底部按钮 -->
         <div class="navigation-buttons">
-          <button class="nav-btn prev-btn" @click="goToStep3">上一步</button>
-          <button class="nav-btn regenerate-btn">
-            <span class="refresh-icon">🔄</span>
-            重新生成
-          </button>
-          <button class="nav-btn next-btn" @click="goToStep5">下一步</button>
+          <el-button type="primary" plain @click="goToStep3">上一步</el-button>
+          <el-button type="primary">
+              <span class="refresh-icon">🔄</span>
+              重新生成
+            </el-button>
+          <el-button type="primary" @click="goToStep5">下一步</el-button>
         </div>
       </div>
     </div>
 
     <!-- 分镜修改弹窗 -->
-    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeShotModal">
-      <div class="modal-container">
-        <div class="modal-header">
-          <h2 class="modal-title">修改分镜</h2>
-          <button class="close-btn" @click="closeShotModal">&times;</button>
-        </div>
+    <el-dialog
+      v-model="isModalOpen"
+      title="修改分镜"
+      width="60%"
+      class="shot-dialog"
+      :close-on-click-modal="false"
+    >
 
         <div class="modal-content">
           <!-- 当前分镜图片显示 -->
@@ -149,12 +152,14 @@
           <!-- 提示词输入 -->
           <div class="form-group">
             <label class="form-label">图生视频提示词</label>
-            <textarea
+            <el-input
               v-model="editForm.prompt"
-              class="form-textarea"
+              type="textarea"
               placeholder="请输入详细的提示词描述..."
-              rows="4"
-            ></textarea>
+              :rows="4"
+              size="large"
+              class="w-full"
+            ></el-input>
           </div>
 
           <!-- 生成风格和图片尺寸 -->
@@ -162,25 +167,25 @@
             <div class="form-col">
               <div class="form-group">
                 <label class="form-label">生成风格</label>
-                <select v-model="editForm.style" class="form-select">
-                  <option value="cyberpunk">赛博朋克</option>
-                  <option value="realistic">写实风格</option>
-                  <option value="anime">动漫风格</option>
-                  <option value="watercolor">水彩画</option>
-                  <option value="oilpainting">油画风格</option>
-                </select>
+                <el-select v-model="editForm.style" placeholder="请选择风格" size="large" class="w-full">
+                  <el-option value="cyberpunk" label="赛博朋克"></el-option>
+                  <el-option value="realistic" label="写实风格"></el-option>
+                  <el-option value="anime" label="动漫风格"></el-option>
+                  <el-option value="watercolor" label="水彩画"></el-option>
+                  <el-option value="oilpainting" label="油画风格"></el-option>
+                </el-select>
               </div>
             </div>
 
             <div class="form-col">
               <div class="form-group">
                 <label class="form-label">图片尺寸</label>
-                <select v-model="editForm.size" class="form-select">
-                  <option value="16:9">16:9 (宽屏)</option>
-                  <option value="9:16">9:16 (竖屏)</option>
-                  <option value="1:1">1:1 (方形)</option>
-                  <option value="4:3">4:3 (标准)</option>
-                </select>
+                <el-select v-model="editForm.size" placeholder="请选择尺寸" size="large" class="w-full">
+                  <el-option value="16:9" label="16:9 (宽屏)"></el-option>
+                  <el-option value="9:16" label="9:16 (竖屏)"></el-option>
+                  <el-option value="1:1" label="1:1 (方形)"></el-option>
+                  <el-option value="4:3" label="4:3 (标准)"></el-option>
+                </el-select>
               </div>
             </div>
           </div>
@@ -199,30 +204,23 @@
           </div>
         </div>
 
-        <div class="modal-footer">
-          <div class="modal-nav-buttons">
-            <button
-              class="nav-btn prev-nav-btn"
-              @click="navigateShot(-1)"
-              :disabled="currentShotIndex === 0"
-            >
-              上一个分镜
-            </button>
-            <button
-              class="nav-btn next-nav-btn"
-              @click="navigateShot(1)"
-              :disabled="currentShotIndex === store.shots.length - 1"
-            >
-              下一个分镜
-            </button>
+        <template #footer>
+          <div class="flex justify-between w-full">
+            <div class="modal-nav-buttons">
+              <el-button type="primary" plain @click="navigateShot(-1)" :disabled="currentShotIndex === 0">
+                上一个分镜
+              </el-button>
+              <el-button type="primary" plain @click="navigateShot(1)" :disabled="currentShotIndex === store.shots.length - 1">
+                下一个分镜
+              </el-button>
+            </div>
+            <div class="modal-action-buttons">
+              <el-button type="primary" plain @click="closeShotModal">取消</el-button>
+              <el-button type="primary" @click="updateShot">更新</el-button>
+            </div>
           </div>
-          <div class="modal-action-buttons">
-            <button class="cancel-btn" @click="closeShotModal">取消</button>
-            <button class="update-btn" @click="updateShot">更新</button>
-          </div>
-        </div>
-      </div>
-    </div>
+        </template>
+      </el-dialog>
   </div>
 </template>
 
@@ -397,14 +395,10 @@ const goToStep5 = () => {
 
 <style scoped>
 .step4-storyboard {
-  width: 100%;
-  height: 100%;
-  padding: 20px;
   background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
   border-radius: 12px;
-  box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 30px rgba(136, 162, 185, 0.2);
   overflow: hidden;
-  margin: 20px 0;
   display: flex;
   flex-direction: column;
 }
@@ -498,6 +492,7 @@ const goToStep5 = () => {
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(10px);
+  overflow-wrap: anywhere;
 }
 
 .panel-title {
@@ -750,6 +745,7 @@ const goToStep5 = () => {
   min-height: 90px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(5px);
+  overflow-wrap: anywhere;
 }
 
 .shot-description::before {
@@ -782,6 +778,7 @@ const goToStep5 = () => {
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(10px);
+  overflow-wrap: anywhere;
 }
 
 .panel-section {
@@ -898,9 +895,9 @@ const goToStep5 = () => {
 
 .next-btn:hover {
   background: linear-gradient(135deg, #2563eb, #0d9488);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
   transform: translateY(-2px);
-  border-color: rgba(59, 130, 246, 0.5);
+  border-color: rgba(75, 85, 99, 0.5);
 }
 
 /* 重新生成按钮 */
@@ -1310,7 +1307,7 @@ const goToStep5 = () => {
   position: absolute;
   bottom: 16px;
   right: 16px;
-  background: rgba(59, 130, 246, 0.8);
+  background: rgba(136, 162, 185, 0.8);
   color: white;
   padding: 8px 16px;
   border-radius: 20px;
@@ -1353,17 +1350,17 @@ const goToStep5 = () => {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(20, 20, 20, 0.5);
+  background: rgba(20, 20, 20, 0.7);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.5);
+  background: rgba(136, 162, 185, 0.15);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.7);
+  background: rgba(136, 162, 185, 0.25);
 }
 
 /* 弹窗内图片预览 */
@@ -1374,7 +1371,7 @@ const goToStep5 = () => {
 
 .preview-image:hover {
   transform: scale(1.01);
-  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 8px 24px rgba(75, 85, 99, 0.3);
 }
 
 /* 当前分镜图片显示 */
@@ -1383,12 +1380,12 @@ const goToStep5 = () => {
   height: 200px;
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(75, 85, 99, 0.3);
   margin-bottom: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(17, 24, 39, 0.5);
+  background-color: rgba(30, 30, 30, 0.8);
 }
 
 .shot-preview-image {

@@ -42,3 +42,28 @@ body {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 3px;
 }
+
+/* 覆盖Element Plus按钮样式，使其更暗 */
+.dark .el-button--primary {
+  background-color: #1a1a2e;
+  border-color: rgba(41, 98, 255, 0.4);
+  color: #e6e6e6;
+  box-shadow: 0 0 15px rgba(41, 98, 255, 0.15);
+}
+
+.dark .el-button--primary:hover {
+  background-color: #0f3460;
+  border-color: rgba(41, 98, 255, 0.6);
+  box-shadow: 0 0 20px rgba(41, 98, 255, 0.25);
+}
+
+.dark .el-button--primary.is-plain {
+  background-color: transparent;
+  border-color: rgba(41, 98, 255, 0.3);
+  color: #e6e6e6;
+}
+
+.dark .el-button--primary.is-plain:hover {
+  background-color: rgba(41, 98, 255, 0.08);
+  border-color: rgba(41, 98, 255, 0.6);
+}
