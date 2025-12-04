@@ -1,15 +1,14 @@
 <template>
   <div class="step2-assets">
-    <!-- 顶部进度条 -->
-    <el-card class="progress-section">
+    <!-- 顶部进度条 - 直接放在页面中 -->
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
       <el-progress
         :percentage="progress"
-        :stroke-width="12"
+        :stroke-width="10"
         :format="() => '步骤 2/5: 角色与场景设定'"
         :color="['#88a2b9', '#6d8da6', '#557a95']"
       />
     </el-card>
-
     <!-- 主容器 -->
     <div class="assets-container">
       <!-- 中间标题 -->
@@ -21,20 +20,22 @@
       <div class="operation-boxes flex justify-center gap-16">
         <!-- 新增角色框 -->
         <div
-          class="operation-box bg-[#1e293b] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
+          class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
           @click="showAddCharacterModal = true"
         >
-          <div class="operation-icon text-4xl mb-4 text-[#6b7280]">👤</div>
+          <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
+            <el-icon><User /></el-icon>
+          </div>
           <h3 class="text-xl font-semibold text-white text-center">新增角色</h3>
         </div>
 
         <!-- 新增场景框 -->
         <div
-          class="operation-box bg-[#1e293b] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
+          class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
           @click="showAddSceneModal = true"
         >
           <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
-            🎬
+            <el-icon><Picture /></el-icon>
           </div>
           <h3 class="text-xl font-semibold text-white text-center">新增场景</h3>
         </div>
@@ -47,7 +48,7 @@
           <div
             v-for="(character, index) in characters"
             :key="index"
-            class="character-card bg-[#1e293b] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
+            class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
           >
             <div
               class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
@@ -76,7 +77,7 @@
           <div
             v-for="(scene, index) in scenes"
             :key="index"
-            class="character-card bg-[#1e293b] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
+            class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
           >
             <div
               class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
@@ -104,6 +105,7 @@
         width="80%"
         class="character-dialog"
         :close-on-click-modal="false"
+        :custom-class="'modal-custom-bg'"
       >
         <div class="modal-body flex h-[calc(100%-60px)]">
           <!-- 左侧角色信息编辑区 -->
@@ -262,6 +264,7 @@
         width="80%"
         class="scene-dialog"
         :close-on-click-modal="false"
+        :custom-class="'modal-custom-bg'"
       >
 
         <!-- 弹窗主体内容 -->
@@ -552,7 +555,7 @@ const saveScene = () => {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   border-radius: 12px;
   box-shadow: 0 0 30px rgba(136, 162, 185, 0.2);
-  overflow: hidden;
+  overflow: auto;
 }
 
 /* 类似步骤三的主容器 */
@@ -646,7 +649,7 @@ const saveScene = () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgba(75, 85, 99, 0.4);
+  border: 2px solid rgba(136, 162, 185, 0.3);
   border-radius: 16px;
   background: rgba(30, 30, 30, 0.8);
   cursor: pointer;
@@ -671,7 +674,7 @@ const saveScene = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(30, 30, 30, 0.95);
+  background-color: rgba(29, 33, 45, 0.95);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -690,9 +693,14 @@ const saveScene = () => {
   max-height: 100%;
   margin: 0;
   position: relative;
-  background-color: rgba(30, 30, 30, 0.9);
-  border: 2px solid rgba(75, 85, 99, 0.4);
+  background-color: #1d212d;
+  border: 2px solid rgba(136, 162, 185, 0.3);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* 模态框自定义背景色 */
+.modal-custom-bg {
+  background-color: #1d212d !important;
 }
 
 .modal-header {
@@ -700,7 +708,7 @@ const saveScene = () => {
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  border-bottom: 2px solid rgba(75, 85, 99, 0.3);
+  border-bottom: 2px solid rgba(136, 162, 185, 0.3);
   background-color: rgba(30, 30, 30, 0.8);
 }
 
@@ -731,8 +739,8 @@ const saveScene = () => {
 
 /* 左侧面板 */
 .left-panel {
-  background-color: rgba(30, 30, 30, 0.9);
-  border-right: 2px solid rgba(75, 85, 99, 0.3);
+  background-color: #1d212d;
+  border-right: 2px solid rgba(136, 162, 185, 0.3);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -740,7 +748,7 @@ const saveScene = () => {
 
 /* 右侧面板 */
 .right-panel {
-  background-color: rgba(30, 30, 30, 0.9);
+  background-color: #1d212d;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -832,7 +840,7 @@ const saveScene = () => {
   width: 100%;
   padding: 16px 16px;
   border-radius: 12px;
-  border: 2px solid rgba(75, 85, 99, 0.4);
+  border: 2px solid rgba(136, 162, 185, 0.3);
   background: rgba(30, 30, 30, 0.9);
   color: rgba(255, 255, 255, 0.75);
   font-size: 14px;
@@ -916,9 +924,9 @@ const saveScene = () => {
   max-height: calc(100% - 100px);
   overflow-y: auto;
   padding: 0.5rem;
-  background: rgba(30, 30, 30, 0.9);
+  background: #1d212d;
   border-radius: 12px;
-  border: 2px solid rgba(75, 85, 99, 0.3);
+  border: 2px solid rgba(136, 162, 185, 0.3);
 }
 
 .image-item {
@@ -969,8 +977,8 @@ const saveScene = () => {
   position: relative;
   width: 100%;
   padding: 1rem;
-  background: rgba(30, 30, 30, 0.8);
-  border: 2px solid rgba(75, 85, 99, 0.3);
+  background: #1d212d;
+  border: 2px solid rgba(136, 162, 185, 0.3);
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1026,7 +1034,7 @@ const saveScene = () => {
 /* 导航按钮 */
 .nav-btn {
   padding: 14px 28px;
-  border: 2px solid transparent;
+  border: none;
   border-radius: 14px;
   font-size: 15px;
   font-weight: 600;
@@ -1044,13 +1052,13 @@ const saveScene = () => {
 /* 上一步按钮 */
 .prev-btn {
   background: linear-gradient(135deg, rgba(75, 85, 99, 0.2), rgba(75, 85, 99, 0.2));
-  border-color: rgba(75, 85, 99, 0.4);
+  border-color: transparent;
   color: rgba(156, 163, 175, 0.9);
 }
 
 .prev-btn:hover {
   background: linear-gradient(135deg, rgba(75, 85, 99, 0.3), rgba(75, 85, 99, 0.3));
-  border-color: rgba(75, 85, 99, 0.7);
+  border-color: transparent;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
 }
@@ -1066,7 +1074,7 @@ const saveScene = () => {
   background: linear-gradient(135deg, #5b6270, #374151);
   box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
   transform: translateY(-2px);
-  border-color: rgba(75, 85, 99, 0.5);
+  border-color: transparent;
 }
 
 /* 按钮点击效果 */

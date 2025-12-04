@@ -2,7 +2,7 @@
   <div class="cyber-input-wrapper">
     <!-- 前缀图标 -->
     <span v-if="prefixIcon" class="cyber-input__icon cyber-input__icon--prefix">{{ prefixIcon }}</span>
-    
+
     <input
       :type="type"
       :class="[
@@ -24,19 +24,19 @@
       @focus="$emit('focus')"
       @blur="$emit('blur')"
     >
-    
+
     <!-- 密码切换按钮 -->
     <button
-      v-if="showPasswordToggle"
-      class="cyber-input__password-toggle"
-      type="button"
-      @click="togglePasswordVisibility"
-      :disabled="disabled"
-      aria-label="Toggle password visibility"
-    >
-      {{ passwordVisible ? '👁️' : '👁️‍🗨️' }}
-    </button>
-    
+        v-if="showPasswordToggle"
+        class="cyber-input__password-toggle"
+        type="button"
+        @click="togglePasswordVisibility"
+        :disabled="disabled"
+        aria-label="Toggle password visibility"
+      >
+        {{ passwordVisible ? '👁️' : '👁️‍🗨️' }}
+      </button>
+
     <!-- 后缀图标 -->
     <span v-else-if="suffixIcon" class="cyber-input__icon cyber-input__icon--suffix">{{ suffixIcon }}</span>
   </div>
@@ -106,7 +106,7 @@ const togglePasswordVisibility = () => {
   color: #fff;
   transition: all 0.3s ease;
   outline: none;
-  box-shadow: 
+  box-shadow:
     0 0 10px rgba(20, 184, 166, 0.2),
     inset 0 0 20px rgba(255, 255, 255, 0.05);
   position: relative;
@@ -131,7 +131,7 @@ const togglePasswordVisibility = () => {
 /* 输入框状态 */
 .cyber-input:focus {
   border-color: transparent;
-  box-shadow: 
+  box-shadow:
     0 0 20px rgba(20, 184, 166, 0.6),
     0 0 40px rgba(13, 148, 136, 0.3),
     inset 0 0 10px rgba(20, 184, 166, 0.1);
@@ -145,7 +145,7 @@ const togglePasswordVisibility = () => {
 
 .cyber-input--error {
   border-color: transparent;
-  box-shadow: 
+  box-shadow:
     0 0 15px rgba(239, 68, 68, 0.4),
     0 0 30px rgba(239, 68, 68, 0.2),
     inset 0 0 10px rgba(239, 68, 68, 0.1);
@@ -154,7 +154,7 @@ const togglePasswordVisibility = () => {
 
 .cyber-input--success {
   border-color: transparent;
-  box-shadow: 
+  box-shadow:
     0 0 15px rgba(16, 185, 129, 0.4),
     0 0 30px rgba(16, 185, 129, 0.2),
     inset 0 0 10px rgba(16, 185, 129, 0.1);
@@ -201,7 +201,7 @@ const togglePasswordVisibility = () => {
 /* 输入框聚焦时的图标效果 */
 .cyber-input:focus ~ .cyber-input__icon {
   color: #14b8a6;
-  text-shadow: 
+  text-shadow:
     0 0 15px rgba(20, 184, 166, 0.8),
     0 0 30px rgba(13, 148, 136, 0.5);
   animation: glitchIcon 2s infinite;
@@ -239,12 +239,12 @@ const togglePasswordVisibility = () => {
 
 .cyber-input__password-toggle:hover:not(:disabled) {
   background: rgba(20, 184, 166, 0.1);
-  box-shadow: 
+  box-shadow:
     0 0 15px rgba(20, 184, 166, 0.5),
     0 0 30px rgba(13, 148, 136, 0.3);
   transform: translateY(-50%) scale(1.1);
   color: #14b8a6;
-  text-shadow: 
+  text-shadow:
     0 0 15px rgba(20, 184, 166, 0.8),
     0 0 30px rgba(13, 148, 136, 0.5);
   animation: glitchIcon 2s infinite;

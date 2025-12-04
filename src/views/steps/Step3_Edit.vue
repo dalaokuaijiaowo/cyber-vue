@@ -1,15 +1,14 @@
 <template>
   <div class="step3-edit">
-    <!-- 顶部进度条 -->
-    <el-card class="progress-section">
+    <!-- 顶部进度条 - 直接放在页面中 -->
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
       <el-progress
         :percentage="progress"
-        :stroke-width="12"
+        :stroke-width="10"
         :format="() => '步骤 3/5: 分镜编辑'"
         :color="['#88a2b9', '#6d8da6', '#557a95']"
       />
     </el-card>
-
     <!-- 分镜编辑区域 -->
     <div class="shots-container">
       <!-- 按场景分组显示 -->
@@ -22,9 +21,9 @@
         <div class="scene-header">
           <h2 class="scene-title">场景：{{ sceneIndex + 1 }}</h2>
           <div class="scene-actions">
-            <el-button type="primary" plain @click="store.addScene">+ 新增场景</el-button>
+            <el-button type="primary" plain @click="store.addScene">+</el-button>
             <el-button type="danger" plain @click="deleteScene(sceneShots[0]?.sceneTitle || '')" :disabled="groupedShots.length <= 1">
-              - 删除场景
+              -
             </el-button>
           </div>
         </div>
@@ -90,10 +89,10 @@
               </div>
               <div class="shot-actions">
                 <el-button type="primary" plain @click="addShotToScene(shot)">
-                  + 新增镜号
+                  +
                 </el-button>
                 <el-button type="danger" plain @click="store.deleteShot(shot.id)" :disabled="sceneShots.length <= 1">
-                  - 删除镜号
+                  -
                 </el-button>
               </div>
             </div>
@@ -112,11 +111,11 @@
                     <label class="section-label">添加媒体</label>
                     <div class="upload-buttons">
                       <el-button type="primary" plain>
-                        <span class="upload-icon">🎬</span>
+                        <el-icon class="upload-icon text-white"><VideoPlay /></el-icon>
                         添加视频
                       </el-button>
                       <el-button type="primary" plain>
-                        <span class="upload-icon">🖼️</span>
+                        <el-icon class="upload-icon text-white"><Picture /></el-icon>
                         添加图片
                       </el-button>
                     </div>
@@ -406,7 +405,7 @@ const deleteScene = (sceneTitle: string) => {
 /* 场景容器 */
 .scene-container {
   background: rgba(30, 30, 30, 0.8);
-  border: 2px solid rgba(59, 130, 246, 0.2);
+  border: 2px solid #1d212e;
   border-radius: 18px;
   padding: 24px;
   transition: all 0.3s ease;
@@ -414,7 +413,7 @@ const deleteScene = (sceneTitle: string) => {
 }
 
 .scene-container:hover {
-  border-color: rgba(59, 130, 246, 0.4);
+  border-color: #1d212e;
 }
 
 /* 场景头部 */
@@ -424,7 +423,7 @@ const deleteScene = (sceneTitle: string) => {
   align-items: center;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+  border-bottom: 2px solid #1d212e;
 }
 
 /* 场景标题 */
@@ -455,7 +454,7 @@ const deleteScene = (sceneTitle: string) => {
 /* 分镜卡片 */
 .shot-card {
   background: rgba(26, 26, 26, 0.95);
-  border: 2px solid rgba(59, 130, 246, 0.3);
+  border: 2px solid #1d212e;
   border-radius: 16px;
   padding: 24px;
   transition: all 0.3s ease;
@@ -465,8 +464,8 @@ const deleteScene = (sceneTitle: string) => {
 }
 
 .shot-card:hover {
-  border-color: rgba(59, 130, 246, 0.6);
-  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.2);
+  border-color: #1d212e;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   transform: translateY(-2px);
 }
 
@@ -477,7 +476,7 @@ const deleteScene = (sceneTitle: string) => {
   align-items: center;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+  border-bottom: 1px solid #1d212e;
   flex-wrap: wrap;
   gap: 12px;
 }
@@ -821,7 +820,7 @@ const deleteScene = (sceneTitle: string) => {
   width: 100%;
   padding: 16px 16px;
   background: rgba(30, 30, 30, 0.9);
-  border: 2px solid rgba(75, 85, 99, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.75);
   font-size: 14px;
@@ -839,8 +838,8 @@ const deleteScene = (sceneTitle: string) => {
 
 .select-input:focus {
   outline: none;
-  border-color: rgba(75, 85, 99, 0.7);
-  box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
 }
 
 .select-input option {
@@ -855,7 +854,7 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 新容器：镜号表单 */
 .shot-form-container {
-  border: 2px solid rgba(75, 85, 99, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
   padding: 24px;
   background: rgba(30, 30, 30, 0.8);
@@ -919,28 +918,28 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 视频按钮 */
 .video-btn {
-  border-color: rgba(75, 85, 99, 0.4);
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.15), rgba(55, 65, 81, 0.15));
+  border-color: #1d212e;
+  background: rgba(30, 30, 30, 0.8);
   color: rgba(156, 163, 175, 0.8);
 }
 
 .video-btn:hover {
-  border-color: rgba(75, 85, 99, 0.7);
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.25), rgba(55, 65, 81, 0.25));
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.3);
+  border-color: #1d212e;
+  background: rgba(30, 30, 30, 0.9);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 /* 图片按钮 */
 .image-btn {
-  border-color: rgba(75, 85, 99, 0.4);
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.15), rgba(55, 65, 81, 0.15));
+  border-color: #1d212e;
+  background: rgba(30, 30, 30, 0.8);
   color: rgba(156, 163, 175, 0.8);
 }
 
 .image-btn:hover {
-  border-color: rgba(75, 85, 99, 0.7);
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.25), rgba(55, 65, 81, 0.25));
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.3);
+  border-color: #1d212e;
+  background: rgba(30, 30, 30, 0.9);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 /* 上传图标 */
@@ -1035,16 +1034,16 @@ const deleteScene = (sceneTitle: string) => {
 }
 
 .duration-slider::-moz-range-thumb:hover {
-  background: #2563eb;
+  background: rgba(255, 255, 255, 0.8);
   transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
 }
 
 /* 时长值 */
 .duration-value {
   font-size: 14px;
   font-weight: 600;
-  color: #3b82f6;
+  color: rgba(255, 255, 255, 0.6);
   min-width: 50px;
 }
 
@@ -1071,7 +1070,7 @@ const deleteScene = (sceneTitle: string) => {
   width: 100%;
   padding: 12px 16px;
   background: rgba(30, 30, 30, 0.8);
-  border: 2px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
@@ -1080,8 +1079,8 @@ const deleteScene = (sceneTitle: string) => {
 
 .element-input:focus {
   outline: none;
-  border-color: rgba(59, 130, 246, 0.7);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
 }
 
 /* 添加元素按钮 */
@@ -1113,14 +1112,14 @@ const deleteScene = (sceneTitle: string) => {
   align-items: center;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid rgba(75, 85, 99, 0.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
   gap: 16px;
 }
 
 /* 导航按钮 */
 .nav-btn {
   padding: 14px 28px;
-  border: 2px solid transparent;
+  border: none;
   border-radius: 14px;
   font-size: 15px;
   font-weight: 600;
@@ -1138,13 +1137,13 @@ const deleteScene = (sceneTitle: string) => {
 /* 上一步按钮 */
 .prev-btn {
   background: linear-gradient(135deg, rgba(75, 85, 99, 0.2), rgba(75, 85, 99, 0.2));
-  border-color: rgba(75, 85, 99, 0.4);
+  border-color: transparent;
   color: rgba(156, 163, 175, 0.9);
 }
 
 .prev-btn:hover {
   background: linear-gradient(135deg, rgba(75, 85, 99, 0.3), rgba(75, 85, 99, 0.3));
-  border-color: rgba(75, 85, 99, 0.7);
+  border-color: transparent;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
 }
@@ -1160,7 +1159,7 @@ const deleteScene = (sceneTitle: string) => {
   background: linear-gradient(135deg, #5b6270, #374151);
   box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
   transform: translateY(-2px);
-  border-color: rgba(75, 85, 99, 0.5);
+  border-color: transparent;
 }
 
 /* 新增场景按钮 */

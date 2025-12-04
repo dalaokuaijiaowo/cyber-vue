@@ -1,67 +1,68 @@
 <template>
-  <el-container class="step1-breakdown">
-    <!-- 左侧控制面板 -->
-    <el-aside width="25%" class="left-panel">
-      <!-- 视频比例选择 -->
-      <el-card class="panel-section">
-        <template #header>
-          <div class="section-title">
-            <el-icon><VideoCamera /></el-icon>
-            视频比例
-          </div>
-        </template>
-        <el-row :gutter="10">
-          <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
-            <el-button
-              type="primary"
-              :plain="selectedRatio !== ratio.value"
-              :round="true"
-              @click="selectedRatio = ratio.value"
-              class="w-full"
-              :size="'large'"
-            >
-              {{ ratio.label }}
-            </el-button>
-          </el-col>
-        </el-row>
-      </el-card>
+  <div class="step1-breakdown">
+    <!-- 顶部进度条 - 直接放在页面中 -->
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
+      <el-progress
+        :percentage="progress"
+        :stroke-width="10"
+        :format="() => '步骤 1/5: 剧本拆解'"
+        :color="['#88a2b9', '#6d8da6', '#557a95']"
+      />
+    </el-card>
+    <el-container class="main-container">
+      <!-- 左侧控制面板 -->
+      <el-aside width="25%" class="left-panel">
+        <!-- 视频比例选择 -->
+        <el-card class="panel-section">
+          <template #header>
+            <div class="section-title">
+              <el-icon><VideoCamera /></el-icon>
+              视频比例
+            </div>
+          </template>
+          <el-row :gutter="10">
+            <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
+              <el-button
+                type="primary"
+                :plain="selectedRatio !== ratio.value"
+                :round="true"
+                @click="selectedRatio = ratio.value"
+                class="w-full"
+                :size="'large'"
+              >
+                {{ ratio.label }}
+              </el-button>
+            </el-col>
+          </el-row>
+        </el-card>
 
-      <!-- 风格选择 -->
-      <el-card class="panel-section" style="margin-top: 20px;">
-        <template #header>
-          <div class="section-title">
-            <el-icon><Brush /></el-icon>
-            风格选择
-          </div>
-        </template>
-        <el-row :gutter="10">
-          <el-col :span="12" v-for="style in styleOptions" :key="style.value">
-            <el-button
-              type="primary"
-              :plain="store.scriptStyle !== style.value"
-              :round="true"
-              @click="store.scriptStyle = style.value"
-              class="w-full"
-              :size="'small'"
-            >
-              {{ style.label }}
-            </el-button>
-          </el-col>
-        </el-row>
-      </el-card>
-    </el-aside>
+        <!-- 风格选择 -->
+        <el-card class="panel-section" style="margin-top: 20px;">
+          <template #header>
+            <div class="section-title">
+              <el-icon><Brush /></el-icon>
+              风格选择
+            </div>
+          </template>
+          <el-row :gutter="10">
+            <el-col :span="12" v-for="style in styleOptions" :key="style.value">
+              <el-button
+                type="primary"
+                :plain="store.scriptStyle !== style.value"
+                :round="true"
+                @click="store.scriptStyle = style.value"
+                class="w-full"
+                :size="'small'"
+              >
+                {{ style.label }}
+              </el-button>
+            </el-col>
+          </el-row>
+        </el-card>
+      </el-aside>
 
-    <!-- 右侧内容区 -->
-    <el-main class="right-panel">
-      <!-- 顶部进度条 -->
-      <el-card class="progress-section">
-        <el-progress
-          :percentage="progress"
-          :stroke-width="12"
-          :format="() => '步骤 1/5: 剧本拆解'"
-          :color="['#88a2b9', '#6d8da6', '#557a95']"
-        />
-      </el-card>
+      <!-- 右侧内容区 -->
+      <el-main class="right-panel">
 
       <!-- 文本框 -->
       <el-card class="text-input-section" style="margin-top: 20px; flex: 1;">
@@ -96,7 +97,8 @@
         </el-button>
       </div>
     </el-main>
-  </el-container>
+    </el-container>
+</div>
 </template>
 
 <script setup lang="ts">
@@ -163,6 +165,25 @@ const goToStep2 = () => {
   border-radius: 12px;
   box-shadow: 0 0 30px rgba(136, 162, 185, 0.2);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: none;
+}
+
+/* 主容器 */
+.main-container {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* 进度条区域 */
+.progress-section {
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 
 /* 左侧控制面板 */
@@ -175,6 +196,7 @@ const goToStep2 = () => {
   gap: 24px;
   box-shadow: 0 0 20px rgba(136, 162, 185, 0.1);
   overflow-y: auto;
+  border: none;
 }
 
 /* 右侧内容区 */
@@ -186,6 +208,7 @@ const goToStep2 = () => {
   flex-direction: column;
   gap: 20px;
   box-shadow: 0 0 20px rgba(136, 162, 185, 0.1);
+  border: none;
 }
 
 /* 面板标题 */
@@ -208,6 +231,25 @@ const goToStep2 = () => {
 .script-textarea {
   font-family: 'Courier New', monospace;
   line-height: 1.6;
+  background-color: #292f3f;
+  border: none;
+}
+
+/* 自定义按钮样式 */
+:deep(.el-button--primary) {
+  border: none;
+}
+
+/* 未选中状态的按钮样式 */
+:deep(.el-button--primary.is-plain) {
+  background-color: #292f3f;
+  border: none;
+  color: #c9d1d9;
+}
+
+/* 选中状态的按钮样式（保持不变） */
+:deep(.el-button--primary:not(.is-plain)) {
+  border: none;
 }
 
 /* 底部按钮 */

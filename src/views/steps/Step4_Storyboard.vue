@@ -1,21 +1,20 @@
 <template>
-  <div class="step4-storyboard">
-    <!-- 顶部进度条 -->
-    <el-card class="progress-section">
+  <el-container class="step4-storyboard">
+    <!-- 顶部进度条 - 直接放在页面中 -->
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
       <el-progress
         :percentage="progress"
-        :stroke-width="12"
+        :stroke-width="10"
         :format="() => '步骤 4/5: 分镜与提示词'"
         :color="['#88a2b9', '#6d8da6', '#557a95']"
       />
     </el-card>
-
     <!-- 主内容区 -->
-    <div class="main-content">
+    <el-container class="main-content">
       <!-- 左侧分镜列表 -->
-      <div class="left-panel">
+      <el-aside width="220px" class="left-panel">
         <h3 class="panel-title">场景列表</h3>
-        <div class="shots-list">
+        <el-scrollbar class="shots-list">
           <!-- 按场景分组显示 -->
           <div
             v-for="(sceneShots, sceneIndex) in groupedShots"
@@ -35,19 +34,19 @@
                 <div class="thumbnail-image">
                   <img v-if="shot.image" :src="shot.image" alt="分镜图片" />
                   <div v-else class="placeholder-image">
-                    <span class="placeholder-icon">🖼️</span>
+                    <el-icon class="placeholder-icon text-white"><Picture /></el-icon>
                     <span>生成图片</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </el-scrollbar>
+      </el-aside>
 
       <!-- 中间主预览区 -->
-      <div class="center-panel">
-        <div class="preview-container">
+      <el-main class="center-panel">
+        <el-card class="preview-container" shadow="never" :body-style="{ padding: '24px' }">
           <div class="preview-main" @click="openShotModal">
             <img
               v-if="currentShot.image"
@@ -56,14 +55,14 @@
               class="preview-image"
             />
             <div v-else class="preview-placeholder">
-              <span class="placeholder-icon">🖼️</span>
+              <el-icon class="placeholder-icon text-white"><Picture /></el-icon>
               <p>点击重新生成按钮创建分镜图片</p>
             </div>
 
             <!-- 播放控制 -->
             <div v-if="currentShot.image" class="play-controls">
                 <el-button type="primary" circle>
-                  <span class="play-icon">▶</span>
+                  <el-icon class="play-icon text-white"><VideoPlay /></el-icon>
                 </el-button>
               </div>
 
@@ -74,53 +73,59 @@
           </div>
 
           <!-- 分镜描述 -->
-          <div class="shot-description">
+          <el-card class="shot-description" shadow="never" :body-style="{ marginTop: '20px' }">
             {{ truncateText(currentShot.text, 200) }}
-          </div>
-        </div>
-      </div>
+          </el-card>
+        </el-card>
+      </el-main>
 
       <!-- 右侧属性面板 -->
-      <div class="right-panel">
+      <el-aside width="450px" class="right-panel">
         <!-- 出线角色 -->
-        <div class="panel-section">
-          <h3 class="panel-title">出线角色</h3>
+        <el-card class="panel-section" shadow="never">
+          <template #header>
+            <h3 class="panel-title">出线角色</h3>
+          </template>
           <div class="character-item">
             <img src="https://via.placeholder.com/40" alt="角色" class="character-avatar" />
             <span class="character-name">时空猫</span>
           </div>
-        </div>
+        </el-card>
 
         <!-- 当前分镜 -->
-        <div class="panel-section">
-          <h3 class="panel-title">当前分镜</h3>
+        <el-card class="panel-section" shadow="never">
+          <template #header>
+            <h3 class="panel-title">当前分镜</h3>
+          </template>
           <div class="scene-preview">
             <img src="https://via.placeholder.com/80" alt="当前分镜" class="scene-preview-image" />
           </div>
-        </div>
+        </el-card>
 
         <!-- 图生视频提示词 -->
-        <div class="panel-section">
-          <h3 class="panel-title">图生视频提示词</h3>
+        <el-card class="panel-section" shadow="never">
+          <template #header>
+            <h3 class="panel-title">图生视频提示词</h3>
+          </template>
           <div class="prompt-textarea">
             <p>{{ currentShot.prompt || '请输入图生视频提示词...' }}</p>
           </div>
           <div class="word-count">
             {{ currentShot.prompt ? currentShot.prompt.length : 0 }}/1000
           </div>
-        </div>
+        </el-card>
 
         <!-- 底部按钮 -->
         <div class="navigation-buttons">
           <el-button type="primary" plain @click="goToStep3">上一步</el-button>
           <el-button type="primary">
-              <span class="refresh-icon">🔄</span>
+              <el-icon class="refresh-icon text-white"><Refresh /></el-icon>
               重新生成
             </el-button>
           <el-button type="primary" @click="goToStep5">下一步</el-button>
         </div>
-      </div>
-    </div>
+      </el-aside>
+    </el-container>
 
     <!-- 分镜修改弹窗 -->
     <el-dialog
@@ -131,10 +136,9 @@
       :close-on-click-modal="false"
     >
 
-        <div class="modal-content">
+        <el-form class="modal-content">
           <!-- 当前分镜图片显示 -->
-          <div class="form-group">
-            <label class="form-label">当前分镜图片</label>
+          <el-form-item label="当前分镜图片">
             <div class="current-shot-image">
               <img
                 v-if="currentShot.image"
@@ -143,15 +147,14 @@
                 class="shot-preview-image"
               />
               <div v-else class="shot-preview-placeholder">
-                <span class="placeholder-icon">🖼️</span>
+                <el-icon class="placeholder-icon text-white"><Picture /></el-icon>
                 <span>暂无分镜图片</span>
               </div>
             </div>
-          </div>
+          </el-form-item>
 
           <!-- 提示词输入 -->
-          <div class="form-group">
-            <label class="form-label">图生视频提示词</label>
+          <el-form-item label="图生视频提示词">
             <el-input
               v-model="editForm.prompt"
               type="textarea"
@@ -160,13 +163,12 @@
               size="large"
               class="w-full"
             ></el-input>
-          </div>
+          </el-form-item>
 
           <!-- 生成风格和图片尺寸 -->
-          <div class="form-row">
-            <div class="form-col">
-              <div class="form-group">
-                <label class="form-label">生成风格</label>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="生成风格">
                 <el-select v-model="editForm.style" placeholder="请选择风格" size="large" class="w-full">
                   <el-option value="cyberpunk" label="赛博朋克"></el-option>
                   <el-option value="realistic" label="写实风格"></el-option>
@@ -174,35 +176,40 @@
                   <el-option value="watercolor" label="水彩画"></el-option>
                   <el-option value="oilpainting" label="油画风格"></el-option>
                 </el-select>
-              </div>
-            </div>
+              </el-form-item>
+            </el-col>
 
-            <div class="form-col">
-              <div class="form-group">
-                <label class="form-label">图片尺寸</label>
+            <el-col :span="12">
+              <el-form-item label="图片尺寸">
                 <el-select v-model="editForm.size" placeholder="请选择尺寸" size="large" class="w-full">
                   <el-option value="16:9" label="16:9 (宽屏)"></el-option>
                   <el-option value="9:16" label="9:16 (竖屏)"></el-option>
                   <el-option value="1:1" label="1:1 (方形)"></el-option>
                   <el-option value="4:3" label="4:3 (标准)"></el-option>
                 </el-select>
-              </div>
-            </div>
-          </div>
+              </el-form-item>
+            </el-col>
+          </el-row>
 
           <!-- 参考图片上传 -->
-          <div class="form-group">
-            <label class="form-label">参考图片</label>
-            <label class="reference-image-upload">
-              <input type="file" class="hidden-input" accept="image/*" />
-              <span class="upload-icon">📁</span>
-              <div class="upload-text">
-                <strong>点击上传</strong> 或拖拽图片到此处<br />
-                支持 JPG、PNG 格式，最大 10MB
-              </div>
-            </label>
-          </div>
-        </div>
+          <el-form-item label="参考图片">
+            <el-upload
+              class="reference-image-upload"
+              accept="image/*"
+              :show-file-list="false"
+            >
+              <template #trigger>
+                <div class="upload-area">
+                  <el-icon class="upload-icon text-white"><Upload /></el-icon>
+                  <div class="upload-text">
+                    <strong>点击上传</strong> 或拖拽图片到此处<br />
+                    支持 JPG、PNG 格式，最大 10MB
+                  </div>
+                </div>
+              </template>
+            </el-upload>
+          </el-form-item>
+        </el-form>
 
         <template #footer>
           <div class="flex justify-between w-full">
@@ -221,7 +228,7 @@
           </div>
         </template>
       </el-dialog>
-  </div>
+  </el-container>
 </template>
 
 <script setup lang="ts">
@@ -474,7 +481,7 @@ const goToStep5 = () => {
   flex: 1;
   gap: 24px;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+  background: rgba(26, 26, 26, 0.9);
   border-radius: 16px;
   padding: 20px;
   box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3);
@@ -483,8 +490,8 @@ const goToStep5 = () => {
 /* 左侧分镜列表 */
 .left-panel {
   width: 220px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(26, 26, 26, 0.9);
+  border: 1px solid rgba(136, 162, 185, 0.3);
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -510,7 +517,7 @@ const goToStep5 = () => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  background: rgba(26, 26, 26, 0.9);
 }
 
 .scene-group {
@@ -623,8 +630,8 @@ const goToStep5 = () => {
 /* 中间主预览区 */
 .center-panel {
   flex: 1;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(26, 26, 26, 0.9);
+  border: 1px solid rgba(136, 162, 185, 0.3);
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -645,7 +652,7 @@ const goToStep5 = () => {
 .preview-main {
   flex: 1;
   background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(15, 23, 42, 0.9));
-  border: 2px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
   overflow: hidden;
   position: relative;
@@ -657,10 +664,10 @@ const goToStep5 = () => {
 }
 
 .preview-main:hover {
-  border-color: rgba(139, 92, 246, 0.5);
+  border-color: rgba(255, 255, 255, 0.4);
   box-shadow:
     inset 0 0 50px rgba(0, 0, 0, 0.3),
-    0 0 30px rgba(139, 92, 246, 0.2);
+    0 0 30px rgba(255, 255, 255, 0.05);
 }
 
 .preview-image {
@@ -693,7 +700,7 @@ const goToStep5 = () => {
   width: 70px;
   height: 70px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(59, 130, 246, 0.9));
+  background: linear-gradient(135deg, rgba(136, 162, 185, 0.9), rgba(106, 134, 160, 0.9));
   border: 2px solid rgba(255, 255, 255, 0.2);
   color: white;
   font-size: 28px;
@@ -703,16 +710,16 @@ const goToStep5 = () => {
   align-items: center;
   justify-content: center;
   box-shadow:
-    0 8px 24px rgba(139, 92, 246, 0.5),
+    0 8px 24px rgba(136, 162, 185, 0.5),
     inset 0 1px 3px rgba(255, 255, 255, 0.3);
   animation: pulse 2s infinite;
 }
 
 .play-btn:hover {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 1), rgba(59, 130, 246, 1));
+  background: linear-gradient(135deg, rgba(136, 162, 185, 1), rgba(106, 134, 160, 1));
   transform: scale(1.15);
   box-shadow:
-    0 12px 32px rgba(139, 92, 246, 0.7),
+    0 12px 32px rgba(136, 162, 185, 0.7),
     inset 0 1px 5px rgba(255, 255, 255, 0.4);
 }
 
@@ -720,12 +727,12 @@ const goToStep5 = () => {
   0%,
   100% {
     box-shadow:
-      0 8px 24px rgba(139, 92, 246, 0.5),
+      0 8px 24px rgba(136, 162, 185, 0.5),
       inset 0 1px 3px rgba(255, 255, 255, 0.3);
   }
   50% {
     box-shadow:
-      0 12px 32px rgba(139, 92, 246, 0.7),
+      0 12px 32px rgba(136, 162, 185, 0.7),
       inset 0 1px 3px rgba(255, 255, 255, 0.3);
   }
 }
@@ -736,7 +743,7 @@ const goToStep5 = () => {
 
 .shot-description {
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   padding: 20px;
   color: rgba(255, 255, 255, 0.9);
@@ -755,7 +762,7 @@ const goToStep5 = () => {
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(135deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
+  background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4), rgba(255,255,255,0.3), rgba(255,255,255,0.2));
   border-radius: 12px;
   z-index: -1;
   opacity: 0;
@@ -769,8 +776,8 @@ const goToStep5 = () => {
 /* 右侧属性面板 */
 .right-panel {
   width: 450px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(26, 26, 26, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -791,7 +798,7 @@ const goToStep5 = () => {
   gap: 12px;
   padding: 12px;
   background: rgba(20, 20, 20, 0.9);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 8px;
 }
 
@@ -800,7 +807,7 @@ const goToStep5 = () => {
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(59, 130, 246, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .character-name {
@@ -812,7 +819,7 @@ const goToStep5 = () => {
   width: 100%;
   aspect-ratio: 16/9;
   background: rgba(20, 20, 20, 0.9);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -827,7 +834,7 @@ const goToStep5 = () => {
   width: 100%;
   min-height: 120px;
   background: rgba(20, 20, 20, 0.9);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 8px;
   padding: 12px;
   color: rgba(255, 255, 255, 0.8);
@@ -850,14 +857,14 @@ const goToStep5 = () => {
   align-items: center;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid rgba(59, 130, 246, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
   gap: 16px;
 }
 
 /* 导航按钮 */
 .nav-btn {
   padding: 14px 28px;
-  border: 2px solid transparent;
+  border: none;
   border-radius: 14px;
   font-size: 15px;
   font-weight: 600;
@@ -874,44 +881,46 @@ const goToStep5 = () => {
 
 /* 上一步按钮 */
 .prev-btn {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(20, 184, 166, 0.15));
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #3b82f6;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05));
+  border-color: transparent;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .prev-btn:hover {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(20, 184, 166, 0.25));
-  border-color: rgba(59, 130, 246, 0.7);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
+  border-color: transparent;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.1);
 }
 
 /* 下一步按钮 */
 .next-btn {
-  background: linear-gradient(135deg, #3b82f6, #14b8a6);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.1));
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+  border-color: transparent;
   color: white;
 }
 
 .next-btn:hover {
-  background: linear-gradient(135deg, #2563eb, #0d9488);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.15));
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15);
   transform: translateY(-2px);
-  border-color: rgba(75, 85, 99, 0.5);
+  border-color: transparent;
 }
 
 /* 重新生成按钮 */
 .regenerate-btn {
-  background: linear-gradient(135deg, #3b82f6, #14b8a6);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.1));
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+  border-color: transparent;
   color: white;
 }
 
 .regenerate-btn:hover {
-  background: linear-gradient(135deg, #2563eb, #0d9488);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.15));
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15);
   transform: translateY(-2px);
-  border-color: rgba(59, 130, 246, 0.5);
+  border-color: transparent;
 }
 
 /* 按钮点击效果 */
@@ -925,7 +934,7 @@ const goToStep5 = () => {
   margin-top: 20px;
   padding: 16px;
   background: rgba(30, 30, 30, 0.8);
-  border: 2px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -948,7 +957,7 @@ const goToStep5 = () => {
 .nav-shot {
   width: 80px;
   height: 45px;
-  border: 2px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
@@ -957,13 +966,13 @@ const goToStep5 = () => {
 }
 
 .nav-shot:hover {
-  border-color: rgba(59, 130, 246, 0.7);
+  border-color: rgba(255, 255, 255, 0.5);
   transform: translateY(-2px);
 }
 
 .nav-shot.active {
-  border-color: rgba(59, 130, 246, 0.9);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
 }
 
 .nav-shot img {
@@ -1004,7 +1013,7 @@ const goToStep5 = () => {
   width: 800px;
   max-height: 90vh;
   background: rgba(30, 30, 30, 0.95);
-  border: 2px solid rgba(59, 130, 246, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 16px;
   padding: 24px;
   overflow-y: auto;
@@ -1017,7 +1026,7 @@ const goToStep5 = () => {
   align-items: center;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .modal-title {
@@ -1065,7 +1074,7 @@ const goToStep5 = () => {
   min-height: 120px;
   padding: 16px;
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-  border: 2px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
@@ -1078,9 +1087,9 @@ const goToStep5 = () => {
 
 .form-textarea:focus {
   outline: none;
-  border-color: rgba(139, 92, 246, 0.7);
+  border-color: rgba(255, 255, 255, 0.5);
   box-shadow:
-    0 0 20px rgba(139, 92, 246, 0.4),
+    0 0 20px rgba(255, 255, 255, 0.1),
     inset 0 2px 8px rgba(0, 0, 0, 0.3);
   transform: translateY(-1px);
 }
@@ -1099,7 +1108,7 @@ const goToStep5 = () => {
   width: 100%;
   padding: 14px 16px;
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-  border: 2px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
@@ -1111,15 +1120,15 @@ const goToStep5 = () => {
 
 .form-select:focus {
   outline: none;
-  border-color: rgba(139, 92, 246, 0.7);
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
   transform: translateY(-1px);
 }
 
 .reference-image-upload {
   width: 100%;
   height: 140px;
-  border: 2px dashed rgba(139, 92, 246, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -1140,17 +1149,17 @@ const goToStep5 = () => {
   left: -50%;
   width: 200%;
   height: 200%;
-  background: linear-gradient(45deg, transparent, rgba(139, 92, 246, 0.1), transparent);
+  background: linear-gradient(45deg, transparent, rgba(136, 162, 185, 0.1), transparent);
   transform: rotate(45deg);
   transition: all 0.3s ease;
   opacity: 0;
 }
 
 .reference-image-upload:hover {
-  border-color: rgba(139, 92, 246, 0.8);
+  border-color: rgba(136, 162, 185, 0.8);
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.7));
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 8px 24px rgba(136, 162, 185, 0.3);
 }
 
 .reference-image-upload:hover::before {
@@ -1169,7 +1178,7 @@ const goToStep5 = () => {
 
 .upload-icon {
   font-size: 24px;
-  color: rgba(59, 130, 246, 0.6);
+  color: rgba(136, 162, 185, 0.6);
 }
 
 .upload-text {
@@ -1178,7 +1187,7 @@ const goToStep5 = () => {
 }
 
 .upload-text strong {
-  color: rgba(59, 130, 246, 0.9);
+  color: rgba(136, 162, 185, 0.9);
 }
 
 .hidden-input {
@@ -1191,7 +1200,7 @@ const goToStep5 = () => {
   gap: 1rem;
   padding: 1rem;
   background-color: rgba(20, 20, 20, 0.9);
-  border-top: 2px solid rgba(59, 130, 246, 0.3);
+  border-top: 2px solid rgba(136, 162, 185, 0.3);
   margin-top: 24px;
   border-radius: 0 0 16px 16px;
 }
@@ -1220,30 +1229,30 @@ const goToStep5 = () => {
 
 /* 弹窗内上一个分镜按钮 */
 .modal-nav-buttons .prev-nav-btn {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(20, 184, 166, 0.15));
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #3b82f6;
+  background: linear-gradient(135deg, rgba(136, 162, 185, 0.15), rgba(106, 134, 160, 0.15));
+  border-color: rgba(136, 162, 185, 0.4);
+  color: #88a2b9;
 }
 
 .modal-nav-buttons .prev-nav-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(20, 184, 166, 0.25));
-  border-color: rgba(59, 130, 246, 0.7);
+  background: linear-gradient(135deg, rgba(136, 162, 185, 0.25), rgba(106, 134, 160, 0.25));
+  border-color: rgba(136, 162, 185, 0.7);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.3);
 }
 
 /* 弹窗内下一个分镜按钮 */
 .modal-nav-buttons .next-nav-btn {
-  background: linear-gradient(135deg, #3b82f6, #14b8a6);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, #88a2b9, #6a86a0);
+  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
   color: white;
 }
 
 .modal-nav-buttons .next-nav-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2563eb, #0d9488);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, #7a94aa, #5a748c);
+  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.4);
   transform: translateY(-2px);
-  border-color: rgba(59, 130, 246, 0.5);
+  border-color: rgba(136, 162, 185, 0.5);
 }
 
 /* 弹窗按钮禁用状态 */
@@ -1264,10 +1273,10 @@ const goToStep5 = () => {
 
 .cancel-btn {
   padding: 14px 28px;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(20, 184, 166, 0.15));
-  border: 2px solid rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, rgba(136, 162, 185, 0.15), rgba(106, 134, 160, 0.15));
+  border: 2px solid rgba(136, 162, 185, 0.4);
   border-radius: 14px;
-  color: #3b82f6;
+  color: #88a2b9;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -1276,15 +1285,15 @@ const goToStep5 = () => {
 }
 
 .cancel-btn:hover {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(20, 184, 166, 0.25));
-  border-color: rgba(59, 130, 246, 0.7);
+  background: linear-gradient(135deg, rgba(136, 162, 185, 0.25), rgba(106, 134, 160, 0.25));
+  border-color: rgba(136, 162, 185, 0.7);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.3);
 }
 
 .update-btn {
   padding: 14px 28px;
-  background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  background: linear-gradient(135deg, #88a2b9, #6a86a0);
   border: 2px solid transparent;
   border-radius: 14px;
   color: white;
@@ -1292,14 +1301,14 @@ const goToStep5 = () => {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
 }
 
 .update-btn:hover {
-  background: linear-gradient(135deg, #2563eb, #0d9488);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, #7a94aa, #5a748c);
+  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.4);
   transform: translateY(-2px);
-  border-color: rgba(59, 130, 246, 0.5);
+  border-color: rgba(136, 162, 185, 0.5);
 }
 
 /* 点击编辑提示 */

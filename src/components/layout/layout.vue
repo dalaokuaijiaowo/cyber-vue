@@ -5,7 +5,7 @@
       <!-- 导航栏头部 -->
       <div class="cyber-sidebar__header">
         <div class="cyber-sidebar__logo">
-          <span class="cyber-logo__icon">🎬</span>
+          <el-icon class="cyber-logo__icon text-white"><VideoCamera /></el-icon>
           <span class="cyber-logo__text">传智镜语</span>
         </div>
       </div>
@@ -27,11 +27,11 @@
         >
           <template #title>
             <el-icon>
-              <HomeFilled v-if="item.icon === '🏠'" />
-              <VideoCamera v-else-if="item.icon === '🎥'" />
-              <Picture v-else-if="item.icon === '🖼️'" />
-              <Message v-else-if="item.icon === '💬'" />
-              <HomeFilled v-else />
+              <HomeFilled v-if="item.icon === '🏠'" class="text-white" />
+              <VideoCamera v-else-if="item.icon === '🎥'" class="text-white" />
+              <Picture v-else-if="item.icon === '🖼️'" class="text-white" />
+              <Message v-else-if="item.icon === '💬'" class="text-white" />
+              <HomeFilled v-else class="text-white" />
             </el-icon>
             <span>{{ item.label }}</span>
             <el-badge v-if="item.badge" :value="item.badge" type="danger" class="ml-2" />
@@ -179,7 +179,7 @@ const activeNav = computed(() => {
 .cyber-layout__sidebar {
   width: 200px;
   height: 100vh;
-  background: #1a1a1a;
+  background: #0d0e12;
   border-right: none;
   display: flex;
   flex-direction: column;
@@ -199,55 +199,31 @@ const activeNav = computed(() => {
 
 /* 导航栏头部 */
 .cyber-sidebar__header {
-  padding: 24px 20px;
-  border-bottom: 2px solid transparent;
-  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
-  background-size: 200% 100%;
-  animation: gradientShift 3s ease-in-out infinite;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+  background: rgba(13, 14, 18, 0.9);
   margin-bottom: 20px;
   position: relative;
-  overflow: hidden;
-}
-
-/* 导航栏头部故障效果 */
-.cyber-sidebar__header::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, #3b82f6, #14b8a6, #0d9488, #14b8a6, #3b82f6);
-  background-size: 200% 100%;
-  animation: gradientShift 2s ease-in-out infinite;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
 }
 
 .cyber-sidebar__logo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   position: relative;
-  z-index: 2;
 }
 
 .cyber-logo__icon {
-  font-size: 2em;
-  filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.8));
-  animation: pulse 2s infinite;
+  font-size: 1.5em;
   position: relative;
 }
 
 .cyber-logo__text {
-  color: #14b8a6;
-  font-size: 1.4em;
+  color: #ffffff;
+  font-size: 1.2em;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 2px;
-  text-shadow:
-    0 0 10px rgba(59, 130, 246, 0.8),
-    0 0 20px rgba(20, 184, 166, 0.5),
-    0 0 30px rgba(20, 184, 166, 0.3);
+  letter-spacing: 1px;
   position: relative;
 }
 
@@ -356,7 +332,7 @@ const activeNav = computed(() => {
 .cyber-sidebar__footer {
   padding: 20px;
   border-top: 1px solid rgba(59, 130, 246, 0.3);
-  background: rgba(26, 26, 26, 0.8);
+  background: rgba(13, 14, 18, 0.8);
   position: relative;
   overflow: hidden;
   margin-top: auto;
@@ -422,11 +398,14 @@ const activeNav = computed(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #2a2a2a;
-  position: relative;
+  background: #292f3f;
+  position: fixed;
+  top: 0;
+  left: 200px;
+  right: 0;
+  bottom: 0;
   z-index: 2;
   overflow: hidden;
-  margin-left: 200px;
 }
 
 /* 主内容容器 */
@@ -436,6 +415,7 @@ const activeNav = computed(() => {
   flex-direction: column;
   overflow: hidden;
   position: relative;
+  height: 100%;
 }
 
 /* 页面头部 */
@@ -444,24 +424,10 @@ const activeNav = computed(() => {
   justify-content: space-between;
   align-items: center;
   padding: 20px 32px;
-  border-bottom: 2px solid transparent;
-  background: linear-gradient(135deg, rgba(26, 26, 26, 0.9), rgba(42, 42, 42, 0.8));
+  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+  background: linear-gradient(135deg, rgba(13, 14, 18, 0.9), rgba(29, 33, 45, 0.8));
   position: relative;
   overflow: hidden;
-  box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
-}
-
-.cyber-page-header::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, #3b82f6, #14b8a6, #0d9488, #14b8a6, #3b82f6);
-  background-size: 200% 100%;
-  animation: gradientShift 2s ease-in-out infinite;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
 }
 
 .cyber-page-title {
@@ -486,11 +452,12 @@ const activeNav = computed(() => {
 /* 主要内容区域 */
 .cyber-content__body {
   flex: 1;
-  padding: 32px;
+  padding: 0px 32px 32px 32px;
   overflow-y: auto;
-  background: rgba(26, 26, 26, 0.8);
+  background: #292f3f;
   position: relative;
   z-index: 2;
+  height: calc(100vh - 88px);
 }
 
 /* 滚动条样式 */
@@ -524,6 +491,42 @@ const activeNav = computed(() => {
     opacity: 0.7;
     transform: scale(1.1);
   }
+}
+
+/* 全局选择组件样式 */
+:deep(.el-select) {
+  width: 100%;
+}
+
+:deep(.el-select .el-input__wrapper) {
+  background-color: #292f3f !important;
+  border-color: rgba(75, 85, 99, 0.4) !important;
+}
+
+:deep(.el-select .el-input__inner) {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+:deep(.el-select .el-select__trigger) {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+:deep(.el-select-dropdown) {
+  background-color: #292f3f !important;
+  border-color: rgba(75, 85, 99, 0.4) !important;
+}
+
+:deep(.el-select-dropdown__item) {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+:deep(.el-select-dropdown__item:hover) {
+  background-color: rgba(75, 85, 99, 0.2) !important;
+}
+
+:deep(.el-select-dropdown__item.selected) {
+  background-color: rgba(75, 85, 99, 0.3) !important;
+  color: #14b8a6 !important;
 }
 
 /* 响应式设计 */
