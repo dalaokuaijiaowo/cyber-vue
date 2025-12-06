@@ -1,124 +1,188 @@
 <template>
   <div class="step5-preview-wrapper">
     <!-- 顶部进度条 - 放在最外层，使用绝对定位覆盖整个容器顶部 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
-      <el-progress
-        :percentage="progress"
-        :stroke-width="10"
-        :format="() => '步骤 5/5: 视频生成'"
-        :color="['#88a2b9', '#6d8da6', '#557a95']"
-      />
-    </el-card>
+    <div class="progress-section">
+      <div class="progress-container">
+        <progress
+          class="custom-progress"
+          :value="progress"
+          max="100"
+        />
+        <div class="progress-text">步骤 5/5: 视频生成</div>
+      </div>
+    </div>
 
-    <el-container class="step5-preview">
+    <div class="step5-preview">
     <!-- 主内容区 -->
-    <el-container class="main-content main-container">
-      <!-- 左侧预览区 -->
-      <el-aside width="400px" class="left-panel">
-        <el-card shadow="never" class="video-preview-card">
-          <template #header>
-            <h3 class="panel-title">视频预览</h3>
-          </template>
-          <div class="video-preview">
-            <!-- 封面图片 -->
-            <div class="preview-cover" @click="selectCoverImage">
-              <img v-if="config.coverImage" :src="config.coverImage" alt="封面图片" class="cover-image" />
-              <div v-else class="cover-placeholder">
-                <el-icon class="placeholder-icon text-white"><Picture /></el-icon>
-                <span>点击选择封面</span>
-              </div>
-            </div>
+    <div class="main-content main-container">
 
-            <!-- 播放控制 -->
-            <div class="play-controls">
-              <el-button type="primary" circle>
-                <el-icon class="play-icon text-white"><VideoPlay /></el-icon>
-              </el-button>
-            </div>
-
-            <!-- 封面标题 -->
-            <div class="cover-title-container">
-              <el-input
-                v-model="config.coverTitle"
-                placeholder="输入封面标题"
-                class="cover-title-input"
-              />
-            </div>
-          </div>
-        </el-card>
-      </el-aside>
 
       <!-- 中间配置区 -->
-      <el-main class="center-panel">
+      <div class="center-panel">
         <div class="main-content-inner">
-          <el-tabs v-model="activeTab" class="config-tabs">
-            <!-- 封面设置 -->
-            <el-tab-pane name="cover">
-              <template #label>
+          <div class="config-tabs">
+            <!-- 标签页导航 -->
+            <div class="tabs-nav">
+              <button
+                class="tab-btn"
+                :class="{ active: activeTab === 'cover' }"
+                @click="activeTab = 'cover'"
+              >
                 <div class="tab-label">
-                  <el-icon class="text-white"><VideoPlay /></el-icon>
+                  <span class="tab-icon">🎬</span>
                   <span>封面设置</span>
                 </div>
-              </template>
-              <div class="config-content">
-                <el-form class="cover-settings">
-                  <el-form-item label="视频比例">
+              </button>
+              <button
+                class="tab-btn"
+                :class="{ active: activeTab === 'subtitle' }"
+                @click="activeTab = 'subtitle'"
+              >
+                <div class="tab-label">
+                  <span class="tab-icon">📄</span>
+                  <span>字幕设置</span>
+                </div>
+              </button>
+              <button
+                class="tab-btn"
+                :class="{ active: activeTab === 'music' }"
+                @click="activeTab = 'music'"
+              >
+                <div class="tab-label">
+                  <span class="tab-icon">🎵</span>
+                  <span>背景音乐</span>
+                </div>
+              </button>
+              <button
+                class="tab-btn"
+                :class="{ active: activeTab === 'edit' }"
+                @click="activeTab = 'edit'"
+              >
+                <div class="tab-label">
+                  <span class="tab-icon">✂️</span>
+                  <span>视频编辑</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- 标签页内容 -->
+            <div class="tabs-content">
+              <!-- 封面设置 -->
+              <div v-if="activeTab === 'cover'" class="config-content">
+                <div class="cover-settings">
+                  <div class="form-item">
+                    <label class="form-label">视频比例</label>
                     <div class="ratio-options">
-                      <el-button
+                      <button
                         class="ratio-btn"
-                        :type="config.videoRatio === '16:9' ? 'primary' : 'default'"
+                        :class="{ active: config.videoRatio === '16:9' }"
                         @click="config.videoRatio = '16:9'"
                       >
                         16:9
-                      </el-button>
-                      <el-button
+                      </button>
+                      <button
                         class="ratio-btn"
-                        :type="config.videoRatio === '9:16' ? 'primary' : 'default'"
+                        :class="{ active: config.videoRatio === '9:16' }"
                         @click="config.videoRatio = '9:16'"
                       >
                         9:16
-                      </el-button>
-                      <el-button
+                      </button>
+                      <button
                         class="ratio-btn"
-                        :type="config.videoRatio === '1:1' ? 'primary' : 'default'"
+                        :class="{ active: config.videoRatio === '1:1' }"
                         @click="config.videoRatio = '1:1'"
                       >
                         1:1
-                      </el-button>
+                      </button>
+                      <button
+                        class="ratio-btn"
+                        :class="{ active: config.videoRatio === '4:3' }"
+                        @click="config.videoRatio = '4:3'"
+                      >
+                        4:3
+                      </button>
                     </div>
-                  </el-form-item>
+                  </div>
 
-                  <el-form-item label="封面标题">
-                    <el-input
+                  <div class="form-item">
+                    <label class="form-label">封面图片</label>
+                    <div class="cover-image-section">
+                      <input
+                        type="file"
+                        id="coverImage"
+                        accept="image/*"
+                        @change="handleCoverImageUpload"
+                        class="hidden-input"
+                      />
+                      <label for="coverImage" class="cover-upload-btn">
+                        <span class="upload-icon">📷</span>
+                        <span>{{ config.coverImage ? '更换图片' : '上传图片' }}</span>
+                      </label>
+                      <div v-if="config.coverImage" class="cover-preview">
+                        <img :src="config.coverImage" alt="封面预览" class="cover-preview-img">
+                        <button class="remove-image-btn" @click="removeCoverImage">
+                          <span>×</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-item">
+                    <label class="form-label">封面标题</label>
+                    <input
+                      type="text"
                       v-model="config.coverTitle"
                       placeholder="输入封面标题"
                       class="setting-input"
                     />
-                  </el-form-item>
-                </el-form>
+                  </div>
+
+                  <div class="form-item">
+                    <label class="form-label">标题位置</label>
+                    <div class="position-options">
+                      <button
+                        class="position-btn"
+                        :class="{ active: config.titlePosition === 'top' }"
+                        @click="config.titlePosition = 'top'"
+                      >
+                        顶部
+                      </button>
+                      <button
+                        class="position-btn"
+                        :class="{ active: config.titlePosition === 'center' }"
+                        @click="config.titlePosition = 'center'"
+                      >
+                        居中
+                      </button>
+                      <button
+                        class="position-btn"
+                        :class="{ active: config.titlePosition === 'bottom' }"
+                        @click="config.titlePosition = 'bottom'"
+                      >
+                        底部
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </el-tab-pane>
 
             <!-- 字幕设置 -->
-            <el-tab-pane name="subtitle">
-              <template #label>
-                <div class="tab-label">
-                  <el-icon class="text-white"><Document /></el-icon>
-                  <span>字幕设置</span>
-                </div>
-              </template>
-              <div class="config-content">
-                <el-form class="subtitle-settings">
-                  <el-form-item>
+              <div v-if="activeTab === 'subtitle'" class="config-content">
+                <div class="subtitle-settings">
+                  <div class="form-item">
                     <label class="setting-label">
-                      <el-checkbox v-model="config.hasSubtitle"></el-checkbox>
+                      <input
+                        type="checkbox"
+                        v-model="config.hasSubtitle"
+                        class="custom-checkbox"
+                      />
                       启用字幕
                     </label>
-                  </el-form-item>
+                  </div>
 
                   <div v-if="config.hasSubtitle" class="subtitle-styles">
                     <h4 class="subtitle-style-title">字幕样式</h4>
-                    <el-card shadow="never" class="style-options-card">
+                    <div class="style-options-card">
                       <div class="style-options">
                         <div class="style-option">
                           <div class="style-preview no-subtitle">无字幕</div>
@@ -136,32 +200,114 @@
                           <div class="style-preview subtitle-style-3">新酷样式</div>
                           <span class="style-name">新酷样式</span>
                         </div>
+                        <div class="style-option">
+                          <div class="style-preview subtitle-style-4">科技感</div>
+                          <span class="style-name">科技感</span>
+                        </div>
+                        <div class="style-option">
+                          <div class="style-preview subtitle-style-5">电影风格</div>
+                          <span class="style-name">电影风格</span>
+                        </div>
                       </div>
-                    </el-card>
+                    </div>
+
+                    <div class="subtitle-advanced">
+                      <h4 class="subtitle-style-title">高级设置</h4>
+                      
+                      <div class="style-options-card">
+                        <div class="form-item">
+                          <label class="form-label">字体选择</label>
+                          <select v-model="config.subtitleFont" class="setting-input">
+                            <option value="Arial">Arial</option>
+                            <option value="Helvetica">Helvetica</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Verdana">Verdana</option>
+                          </select>
+                        </div>
+
+                        <div class="form-item">
+                          <label class="form-label">字体大小: {{ config.subtitleSize }}px</label>
+                          <input
+                            type="range"
+                            v-model.number="config.subtitleSize"
+                            min="12"
+                            max="36"
+                            class="slider-input"
+                          />
+                        </div>
+
+                        <div class="form-item">
+                          <label class="form-label">字体颜色</label>
+                          <input
+                            type="color"
+                            v-model="config.subtitleColor"
+                            class="color-input"
+                          />
+                        </div>
+
+                        <div class="form-item">
+                          <label class="form-label">背景颜色</label>
+                          <input
+                            type="color"
+                            v-model="config.subtitleBgColor"
+                            class="color-input"
+                          />
+                        </div>
+
+                        <div class="form-item">
+                          <label class="form-label">位置</label>
+                          <div class="position-options">
+                            <button
+                              class="position-btn"
+                              :class="{ active: config.subtitlePosition === 'top' }"
+                              @click="config.subtitlePosition = 'top'"
+                            >
+                              顶部
+                            </button>
+                            <button
+                              class="position-btn"
+                              :class="{ active: config.subtitlePosition === 'bottom' }"
+                              @click="config.subtitlePosition = 'bottom'"
+                            >
+                              底部
+                            </button>
+                            <button
+                              class="position-btn"
+                              :class="{ active: config.subtitlePosition === 'custom' }"
+                              @click="config.subtitlePosition = 'custom'"
+                            >
+                              自定义
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </el-form>
+                </div>
               </div>
-            </el-tab-pane>
 
             <!-- 背景音乐 -->
-            <el-tab-pane name="music">
-              <template #label>
-                <div class="tab-label">
-                  <el-icon class="text-white"><Music /></el-icon>
-                  <span>背景音乐</span>
-                </div>
-              </template>
-              <div class="config-content">
-                <el-form class="music-settings">
-                  <el-form-item label="音量调节">
+              <div v-if="activeTab === 'music'" class="config-content">
+                <div class="music-settings">
+                  <div class="form-item">
+                    <label class="form-label">音量调节</label>
                     <div class="volume-control">
-                      <el-slider v-model="config.bgmVolume" :min="0" :max="100" class="volume-slider"></el-slider>
+                      <input
+                        type="range"
+                        v-model="config.bgmVolume"
+                        min="0"
+                        max="100"
+                        class="volume-slider"
+                      >
                       <span class="volume-value">{{ config.bgmVolume }}%</span>
                     </div>
-                  </el-form-item>
+                  </div>
 
-                  <el-form-item label="背景音乐列表">
-                    <el-card shadow="never" class="music-list-card">
+                  <div class="form-item">
+                    <label class="form-label">背景音乐列表</label>
+                    <div class="music-list-card">
                       <div
                         v-for="music in bgmList"
                         :key="music.id"
@@ -172,63 +318,180 @@
                         <div class="music-info">
                           <span class="music-name">{{ music.name }}</span>
                         </div>
-                        <el-button type="primary" circle>
-                    <el-icon class="play-music-icon text-white"><VideoPlay /></el-icon>
-                  </el-button>
+                        <button type="button" class="btn-primary btn-circle">
+                          <span class="play-music-icon">▶</span>
+                        </button>
                       </div>
-                    </el-card>
-                  </el-form-item>
-                </el-form>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </el-tab-pane>
 
             <!-- 视频编辑 -->
-            <el-tab-pane name="edit">
-              <template #label>
-                <div class="tab-label">
-                  <el-icon class="text-white"><Crop /></el-icon>
-                  <span>视频编辑</span>
-                </div>
-              </template>
-              <div class="config-content">
-                <el-form class="video-edit-settings">
-                  <el-form-item label="视频效果">
-                    <el-card shadow="never" class="effect-options-card">
-                      <div class="effect-options">
-                        <el-checkbox-group>
-                          <div class="effect-option">
-                            <el-checkbox label="淡入淡出"></el-checkbox>
-                          </div>
-                          <div class="effect-option">
-                            <el-checkbox label="过渡动画"></el-checkbox>
-                          </div>
-                          <div class="effect-option">
-                            <el-checkbox label="色彩滤镜"></el-checkbox>
-                          </div>
-                        </el-checkbox-group>
+              <div v-if="activeTab === 'edit'" class="config-content">
+                <div class="video-edit-settings">
+                  <div class="form-item">
+                    <label class="form-label">基础效果</label>
+                    <div class="effect-options-card">
+                      <div class="checkbox-group">
+                        <div class="effect-option">
+                          <input type="checkbox" id="fade" v-model="config.effects.fade" class="custom-checkbox" />
+                          <label for="fade">淡入淡出</label>
+                        </div>
+                        <div class="effect-option">
+                          <input type="checkbox" id="transition" v-model="config.effects.transition" class="custom-checkbox" />
+                          <label for="transition">过渡动画</label>
+                        </div>
+                        <div class="effect-option">
+                          <input type="checkbox" id="filter" v-model="config.effects.filter" class="custom-checkbox" />
+                          <label for="filter">色彩滤镜</label>
+                        </div>
+                        <div class="effect-option">
+                          <input type="checkbox" id="motionBlur" v-model="config.effects.motionBlur" class="custom-checkbox" />
+                          <label for="motionBlur">动态模糊</label>
+                        </div>
+                        <div class="effect-option">
+                          <input type="checkbox" id="vignette" v-model="config.effects.vignette" class="custom-checkbox" />
+                          <label for="vignette">暗角效果</label>
+                        </div>
                       </div>
-                    </el-card>
-                  </el-form-item>
-                </el-form>
+                    </div>
+                  </div>
+
+                  <div v-if="config.effects.transition" class="form-item">
+                    <label class="form-label">过渡效果</label>
+                    <div class="effect-options-card">
+                      <div class="transition-options">
+                        <button
+                          class="transition-btn"
+                          :class="{ active: config.transitionType === 'crossfade' }"
+                          @click="config.transitionType = 'crossfade'"
+                        >
+                          交叉淡入
+                        </button>
+                        <button
+                          class="transition-btn"
+                          :class="{ active: config.transitionType === 'slide' }"
+                          @click="config.transitionType = 'slide'"
+                        >
+                          滑动
+                        </button>
+                        <button
+                          class="transition-btn"
+                          :class="{ active: config.transitionType === 'zoom' }"
+                          @click="config.transitionType = 'zoom'"
+                        >
+                          缩放
+                        </button>
+                        <button
+                          class="transition-btn"
+                          :class="{ active: config.transitionType === 'wipe' }"
+                          @click="config.transitionType = 'wipe'"
+                        >
+                          擦除
+                        </button>
+                        <button
+                          class="transition-btn"
+                          :class="{ active: config.transitionType === 'cube' }"
+                          @click="config.transitionType = 'cube'"
+                        >
+                          立方体
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div v-if="config.effects.filter" class="form-item">
+                    <label class="form-label">色彩滤镜</label>
+                    <div class="effect-options-card">
+                      <div class="filter-options">
+                        <div class="filter-option">
+                          <div class="filter-preview normal">正常</div>
+                          <span class="filter-name">正常</span>
+                        </div>
+                        <div class="filter-option">
+                          <div class="filter-preview vintage">复古</div>
+                          <span class="filter-name">复古</span>
+                        </div>
+                        <div class="filter-option">
+                          <div class="filter-preview sepia">褐色</div>
+                          <span class="filter-name">褐色</span>
+                        </div>
+                        <div class="filter-option">
+                          <div class="filter-preview blackWhite">黑白</div>
+                          <span class="filter-name">黑白</span>
+                        </div>
+                        <div class="filter-option">
+                          <div class="filter-preview cool">冷色调</div>
+                          <span class="filter-name">冷色调</span>
+                        </div>
+                        <div class="filter-option">
+                          <div class="filter-preview warm">暖色调</div>
+                          <span class="filter-name">暖色调</span>
+                        </div>
+                        <div class="filter-option">
+                          <div class="filter-preview vibrant">鲜艳</div>
+                          <span class="filter-name">鲜艳</span>
+                        </div>
+                        <div class="filter-option">
+                          <div class="filter-preview cinematic">电影感</div>
+                          <span class="filter-name">电影感</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-item">
+                    <label class="form-label">视频速度</label>
+                    <div class="effect-options-card">
+                      <div class="speed-control">
+                        <span class="speed-label">慢</span>
+                        <input
+                          type="range"
+                          v-model.number="config.videoSpeed"
+                          min="0.5"
+                          max="2"
+                          step="0.1"
+                          class="slider-input"
+                        />
+                        <span class="speed-value">{{ config.videoSpeed }}x</span>
+                        <span class="speed-label">快</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-item">
+                    <label class="form-label">旋转</label>
+                    <div class="effect-options-card">
+                      <div class="rotation-control">
+                        <button class="rotation-btn" @click="rotateVideo(-90)">
+                          ↺
+                        </button>
+                        <span class="rotation-value">{{ config.rotation }}°</span>
+                        <button class="rotation-btn" @click="rotateVideo(90)">
+                          ↻
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </el-tab-pane>
-          </el-tabs>
+            </div>
+          </div>
 
           <!-- 底部导航按钮 -->
           <div class="navigation-buttons">
-            <el-button type="primary" plain @click="goToStep(4)">
+            <button type="button" class="btn-primary btn-outline" @click="goToStep(4)">
               ← 上一步
-            </el-button>
-            <el-button type="primary" @click="generateVideo">
+            </button>
+            <button type="button" class="btn-primary" @click="generateVideo">
               生成视频
-            </el-button>
+            </button>
           </div>
         </div>
-      </el-main>
-    </el-container>
-    <!-- 封面图片选择器 -->
-    <input type="file" ref="coverInput" accept="image/*" class="hidden-input" @change="handleCoverImageChange" />
-  </el-container>
+    </div>
+  </div>
+  </div>
 </div>
 </template>
 
@@ -246,11 +509,53 @@ const progress = computed(() => (5 / 5) * 100)
 // 活跃标签页
 const activeTab = ref('cover')
 
-// 封面图片选择器
-const coverInput = ref<HTMLInputElement | null>(null)
-
 // 配置项
 const config = store.config
+
+// 如果配置中没有effects属性，初始化它
+if (!config.effects) {
+  config.effects = {
+    fade: false,
+    transition: false,
+    filter: false,
+    motionBlur: false,
+    vignette: false
+  }
+}
+
+// 如果配置中没有字幕高级设置，初始化它们
+if (!config.subtitleFont) config.subtitleFont = 'Arial'
+if (!config.subtitleSize) config.subtitleSize = 18
+if (!config.subtitleColor) config.subtitleColor = '#ffffff'
+if (!config.subtitleBgColor) config.subtitleBgColor = 'rgba(0, 0, 0, 0.7)'
+if (!config.subtitlePosition) config.subtitlePosition = 'bottom'
+
+// 如果配置中没有视频编辑扩展设置，初始化它们
+if (!config.transitionType) config.transitionType = 'crossfade'
+if (!config.videoSpeed) config.videoSpeed = 1
+if (!config.rotation) config.rotation = 0
+
+// 封面图片处理
+const handleCoverImageUpload = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  if (input.files && input.files[0]) {
+    const file = input.files[0]
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      config.coverImage = e.target?.result as string
+    }
+    reader.readAsDataURL(file)
+  }
+}
+
+const removeCoverImage = () => {
+  config.coverImage = ''
+}
+
+// 视频旋转
+const rotateVideo = (degrees: number) => {
+  config.rotation = (config.rotation + degrees) % 360
+}
 
 // 背景音乐列表
 const bgmList = ref([
@@ -265,24 +570,6 @@ const bgmList = ref([
   { id: 'bgm-09', name: '背景音乐9' },
   { id: 'bgm-10', name: '背景音乐10' },
 ])
-
-// 选择封面图片
-const selectCoverImage = () => {
-  coverInput.value?.click()
-}
-
-// 处理封面图片变化
-const handleCoverImageChange = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    const file = target.files[0]
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      store.config.coverImage = e.target?.result as string
-    }
-    reader.readAsDataURL(file)
-  }
-}
 
 // 选择背景音乐
 const selectMusic = (musicId: string) => {
@@ -326,7 +613,7 @@ const generateVideo = () => {
 }
 
 .step5-preview {
-  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
+  background: #1d212d;
   padding-top: 70px; /* 为顶部进度条留出空间 */
   height: 100%;
   overflow: hidden;
@@ -340,6 +627,7 @@ const generateVideo = () => {
   width: 100%;
   z-index: 100;
   border-radius: 0;
+  background: #1d212d;
 }
 
 /* 顶部进度条 */
@@ -349,7 +637,7 @@ const generateVideo = () => {
   gap: 12px;
   margin-bottom: 24px;
   padding: 16px;
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.1), rgba(107, 114, 128, 0.1));
+  background: #1d212d;
   border: 1px solid rgba(75, 85, 99, 0.2);
   border-radius: 12px;
   backdrop-filter: blur(10px);
@@ -423,23 +711,15 @@ const generateVideo = () => {
   width: 100%;
 }
 
-/* 左侧预览区 */
-.left-panel {
-  width: 100%;
-  max-width: 400px;
-  background: rgba(30, 30, 30, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  padding: 20px;
-  overflow-wrap: anywhere;
-}
-
 /* 中间配置区 */
 .center-panel {
   flex: 1;
+  background: #1d212d;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  width: 100%;
 }
 
 /* 配置标签页 */
@@ -469,113 +749,6 @@ const generateVideo = () => {
   border-bottom: 1px solid rgba(75, 85, 99, 0.3);
 }
 
-/* 视频预览 */
-.video-preview {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16/9;
-  background: linear-gradient(135deg, rgba(30, 30, 30, 0.9), rgba(45, 55, 72, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-/* 封面图片 */
-.preview-cover {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.cover-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cover-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.placeholder-icon {
-  font-size: 48px;
-}
-
-/* 播放控制 */
-.play-controls {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.play-btn {
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.1));
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  color: white;
-  font-size: 24px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.1);
-}
-
-.play-btn:hover {
-  transform: scale(1.1);
-  box-shadow: 0 12px 32px rgba(255, 255, 255, 0.15);
-}
-
-/* 封面标题 */
-.cover-title-container {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-}
-
-.cover-title-input {
-  width: 100%;
-  padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 8px;
-  color: white;
-  font-size: 18px;
-  font-weight: 600;
-  text-align: center;
-  outline: none;
-  transition: all 0.3s ease;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-
-.cover-title-input:focus {
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
-}
-
-/* 中间配置区 */
-.center-panel {
-  flex: 1;
-  background: rgba(26, 26, 26, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  padding: 20px;
-}
-
 /* 配置标签页 */
 .config-tabs {
   display: flex;
@@ -588,7 +761,7 @@ const generateVideo = () => {
 
 .tab-btn {
   padding: 12px 20px;
-  background: rgba(255, 255, 255, 0.05);
+  background: #292f3f;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.7);
@@ -600,13 +773,13 @@ const generateVideo = () => {
 }
 
 .tab-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #3a4356;
   border-color: rgba(255, 255, 255, 0.5);
   color: rgba(255, 255, 255, 0.9);
 }
 
 .tab-btn.active {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.15));
+  background: #3a4356;
   border-color: rgba(255, 255, 255, 0.5);
   color: white;
   box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
@@ -634,7 +807,7 @@ const generateVideo = () => {
 .setting-input {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(26, 26, 26, 0.9);
+  background: #292f3f;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 12px;
   color: white;
@@ -662,10 +835,347 @@ const generateVideo = () => {
   gap: 8px;
 }
 
+/* 位置选项 */
+.position-options {
+  display: flex;
+  gap: 8px;
+}
+
+.position-btn {
+  flex: 1;
+  padding: 12px;
+  background: #292f3f;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.position-btn:hover {
+  background: #3a4356;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.position-btn.active {
+  background: #292f3f;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+}
+
+/* 封面图片上传 */
+.cover-image-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cover-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #88a2b9, #6a86a0);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cover-upload-btn:hover {
+  background: linear-gradient(135deg, #7a94aa, #5a748c);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
+}
+
+.upload-icon {
+  font-size: 18px;
+}
+
+.cover-preview {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 0, 0, 0.7);
+  border: none;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.remove-image-btn:hover {
+  background: rgba(255, 0, 0, 0.9);
+  transform: scale(1.1);
+}
+
+/* 滑块输入 */
+.slider-input {
+  width: 100%;
+  height: 6px;
+  background: rgba(59, 130, 246, 0.2);
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #88a2b9, #6a86a0);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
+  transition: all 0.3s ease;
+}
+
+.slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 6px 16px rgba(136, 162, 185, 0.5);
+}
+
+/* 颜色输入 */
+.color-input {
+  width: 100%;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  cursor: pointer;
+  background: transparent;
+}
+
+/* 字幕高级设置 */
+.subtitle-advanced {
+  margin-top: 24px;
+}
+
+/* 过渡效果选项 */
+.transition-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.transition-btn {
+  padding: 12px;
+  background: #292f3f;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.transition-btn:hover {
+  background: #3a4356;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.transition-btn.active {
+  background: #292f3f;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+}
+
+/* 滤镜选项 */
+.filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.filter-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.filter-preview {
+  width: 100%;
+  height: 80px;
+  border: 2px solid rgba(136, 162, 185, 0.3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  color: white;
+}
+
+.filter-preview:hover {
+  border-color: rgba(136, 162, 185, 0.8);
+  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
+}
+
+.filter-name {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.filter-preview.normal {
+  background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+}
+
+.filter-preview.vintage {
+  background: linear-gradient(45deg, #d4a76a, #a87c50);
+  filter: sepia(50%) contrast(80%);
+}
+
+.filter-preview.sepia {
+  background: linear-gradient(45deg, #704214, #d2b48c);
+  filter: sepia(100%);
+}
+
+.filter-preview.blackWhite {
+  background: linear-gradient(45deg, #333333, #999999);
+  filter: grayscale(100%);
+}
+
+.filter-preview.cool {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  filter: hue-rotate(180deg) saturate(150%);
+}
+
+.filter-preview.warm {
+  background: linear-gradient(45deg, #f093fb, #f5576c);
+  filter: hue-rotate(-30deg) saturate(150%);
+}
+
+.filter-preview.vibrant {
+  background: linear-gradient(45deg, #4facfe, #00f2fe);
+  filter: saturate(200%) contrast(120%);
+}
+
+.filter-preview.cinematic {
+  background: linear-gradient(45deg, #141e30, #243b55);
+  filter: contrast(130%) brightness(90%);
+}
+
+/* 速度控制 */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.speed-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+}
+
+.speed-value {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: center;
+}
+
+/* 旋转控制 */
+.rotation-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.rotation-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #292f3f;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rotation-btn:hover {
+  background: #3a4356;
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: rotate(15deg);
+}
+
+.rotation-value {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* 新增字幕样式 */
+.subtitle-style-4 {
+  background: rgba(0, 200, 255, 0.2);
+  color: #00d4ff;
+  border-color: rgba(0, 200, 255, 0.5);
+  font-family: 'Courier New', monospace;
+  text-shadow: 0 0 5px rgba(0, 200, 255, 0.8);
+}
+
+.subtitle-style-5 {
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  border-color: rgba(255, 215, 0, 0.5);
+  font-family: 'Times New Roman', serif;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+
 .ratio-btn {
   flex: 1;
   padding: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: #292f3f;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.7);
@@ -677,16 +1187,16 @@ const generateVideo = () => {
 }
 
 .ratio-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #3a4356;
   border-color: rgba(255, 255, 255, 0.5);
   color: rgba(255, 255, 255, 0.9);
 }
 
 .ratio-btn.active {
-  background: linear-gradient(135deg, rgba(136, 162, 185, 0.8), rgba(109, 141, 166, 0.8));
-  border-color: rgba(136, 162, 185, 0.8);
+  background: #292f3f;
+  border-color: rgba(255, 255, 255, 0.5);
   color: white;
-  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
 }
 
 /* 字幕样式 */
@@ -699,6 +1209,14 @@ const generateVideo = () => {
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 12px;
+}
+
+.style-options-card {
+  background: #292f3f;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .style-options {
@@ -807,11 +1325,19 @@ const generateVideo = () => {
 .music-list {
   max-height: 300px;
   overflow-y: auto;
-  background: rgba(15, 23, 42, 0.8);
+  background: #292f3f;
   border: 2px solid rgba(136, 162, 185, 0.3);
   border-radius: 12px;
   padding: 8px;
   overflow-wrap: anywhere;
+}
+
+.music-list-card {
+  background: #292f3f;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .music-item {
@@ -834,7 +1360,7 @@ const generateVideo = () => {
 }
 
 .music-item.active {
-  background: linear-gradient(135deg, rgba(136, 162, 185, 0.2), rgba(136, 162, 185, 0.2));
+  background: #292f3f;
   border: 2px solid rgba(136, 162, 185, 0.5);
 }
 
@@ -885,12 +1411,20 @@ const generateVideo = () => {
   gap: 12px;
 }
 
+.effect-options-card {
+  background: #292f3f;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
 .effect-option {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 12px 16px;
-  background: rgba(15, 23, 42, 0.8);
+  background: #292f3f;
   border: 2px solid rgba(136, 162, 185, 0.3);
   border-radius: 8px;
   transition: all 0.3s ease;
@@ -913,7 +1447,7 @@ const generateVideo = () => {
   align-items: center;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid rgba(136, 162, 185, 0.3);
+  border-top: 1px solid transparent;
   gap: 16px;
 }
 
@@ -938,13 +1472,13 @@ const generateVideo = () => {
 /* 上一步按钮 */
 .prev-btn {
   background: linear-gradient(135deg, rgba(136, 162, 185, 0.15), rgba(106, 134, 160, 0.15));
-  border-color: rgba(136, 162, 185, 0.4);
+  border-color: transparent;
   color: #88a2b9;
 }
 
 .prev-btn:hover {
   background: linear-gradient(135deg, rgba(136, 162, 185, 0.25), rgba(106, 134, 160, 0.25));
-  border-color: rgba(136, 162, 185, 0.7);
+  border-color: transparent;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(136, 162, 185, 0.3);
 }
@@ -960,7 +1494,7 @@ const generateVideo = () => {
   background: linear-gradient(135deg, #7a94aa, #5a748c);
   box-shadow: 0 6px 20px rgba(136, 162, 185, 0.4);
   transform: translateY(-2px);
-  border-color: rgba(136, 162, 185, 0.5);
+  border-color: transparent;
 }
 
 /* 按钮点击效果 */
@@ -969,9 +1503,172 @@ const generateVideo = () => {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
+/* 自定义进度条样式 */
+.progress-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.custom-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  background-color: rgba(136, 162, 185, 0.2);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.custom-progress::-webkit-progress-bar {
+  background-color: rgba(136, 162, 185, 0.2);
+  border-radius: 5px;
+}
+
+.custom-progress::-webkit-progress-value {
+  background: linear-gradient(135deg, #88a2b9, #6d8da6, #557a95);
+  border-radius: 5px;
+}
+
+.progress-text {
+  margin-top: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+}
+
+/* 按钮样式 */
+.btn-primary {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #88a2b9, #6d8da6);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #7a94aa, #5d7a92);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(136, 162, 185, 0.3);
+}
+
+.btn-primary.btn-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.btn-primary.btn-outline {
+  background: transparent;
+  border: 2px solid #88a2b9;
+  color: #88a2b9;
+}
+
+.btn-primary.btn-outline:hover {
+  background: linear-gradient(135deg, #88a2b9, #6d8da6);
+  color: white;
+}
+
+/* 标签页样式 */
+.tabs-nav {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.tabs-content {
+  min-height: 300px;
+}
+
+/* 表单元素样式 */
+.form-item {
+  margin-bottom: 24px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 复选框样式 */
+.custom-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(136, 162, 185, 0.5);
+  border-radius: 4px;
+  background-color: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+  margin-right: 8px;
+}
+
+.custom-checkbox:checked {
+  background-color: #88a2b9;
+  border-color: #88a2b9;
+}
+
+.custom-checkbox:checked::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 面板头部样式 */
+.panel-header {
+  padding: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 /* 隐藏输入框 */
 .hidden-input {
   display: none;
+}
+
+/* Element UI卡片组件样式覆盖 */
+:deep(.el-card) {
+  background: #292f3f;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+:deep(.el-card__header) {
+  background: #292f3f;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+:deep(.el-card__body) {
+  background: #292f3f;
 }
 
 /* 滚动条样式 */

@@ -1,67 +1,54 @@
 <template>
   <div class="cyber-layout">
-    <!-- 左侧导航栏 -->
-    <aside class="cyber-layout__sidebar">
-      <!-- 导航栏头部 -->
-      <div class="cyber-sidebar__header">
-        <div class="cyber-sidebar__logo">
-          <el-icon class="cyber-logo__icon text-white"><VideoCamera /></el-icon>
-          <span class="cyber-logo__text">传智镜语</span>
+    <aside class="cyber-sidebar">
+      <div class="sidebar-logo-area">
+        <div class="logo-icon-wrapper">
+          <el-icon class="logo-icon"><VideoCamera /></el-icon>
+        </div>
+        <span class="logo-text">传智镜语</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div
+          v-for="item in navItems"
+          :key="item.id"
+          @click="navigateTo(item.path)"
+          class="nav-item group"
+          :class="{ 'is-active': isActive(item.path) }"
+        >
+          <div v-if="isActive(item.path)" class="nav-item-bg"></div>
+
+          <div class="nav-content">
+            <el-icon class="nav-icon">
+              <component :is="getIconComponent(item.icon)" />
+            </el-icon>
+            <span class="nav-label">{{ item.label }}</span>
+            <span v-if="item.badge" class="nav-badge">{{ item.badge }}</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-history">
+        <div class="history-header">
+          <el-icon><Clock /></el-icon>
+          <span>最近对话</span>
+        </div>
+
+        <div class="history-list custom-scrollbar">
+          <div v-for="(chat, index) in recentChats" :key="index" class="history-item">
+            <p class="history-text">{{ chat }}</p>
+          </div>
         </div>
       </div>
 
-      <!-- Element Plus 导航菜单 -->
-      <el-menu
-        class="cyber-nav__menu"
-        :default-active="activeNav"
-        background-color="transparent"
-        text-color="rgba(255, 255, 255, 0.7)"
-        active-text-color="#88a2b9"
-        router
-      >
-        <el-menu-item
-          v-for="item in navItems"
-          :key="item.id"
-          :index="item.path"
-          :router="true"
-        >
-          <template #title>
-            <el-icon>
-              <HomeFilled v-if="item.icon === '🏠'" class="text-white" />
-              <VideoCamera v-else-if="item.icon === '🎥'" class="text-white" />
-              <Picture v-else-if="item.icon === '🖼️'" class="text-white" />
-              <Message v-else-if="item.icon === '💬'" class="text-white" />
-              <HomeFilled v-else class="text-white" />
-            </el-icon>
-            <span>{{ item.label }}</span>
-            <el-badge v-if="item.badge" :value="item.badge" type="danger" class="ml-2" />
-          </template>
-        </el-menu-item>
-      </el-menu>
-
-      <!-- 导航栏底部 -->
-      <div class="cyber-sidebar__footer">
-      </div>
     </aside>
 
-    <!-- 右侧主内容区 -->
     <main class="cyber-layout__content">
-      <!-- 顶部进度条（如果有需要，可以集成之前的ProgressBar组件） -->
       <slot name="progress"></slot>
 
-      <!-- 主内容 -->
       <div class="cyber-content__main">
-        <!-- 页面标题 -->
-        <slot name="header">
-          <div class="cyber-page-header">
-            <h1 class="cyber-page-title">{{ pageTitle }}</h1>
-            <div class="cyber-page-actions">
-              <slot name="actions"></slot>
-            </div>
-          </div>
-        </slot>
-
-        <!-- 主要内容 -->
         <div class="cyber-content__body">
           <slot></slot>
           <router-view></router-view>
@@ -72,340 +59,313 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, h } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
-import { HomeFilled, VideoCamera, Picture, Message } from '@element-plus/icons-vue';
+import { ref, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import {
+  HomeFilled,
+  VideoCamera,
+  Picture,
+  Message,
+  Clock, // 新增
+  Setting, // 新增
+} from '@element-plus/icons-vue'
 
 const props = defineProps<{
-  pageTitle?: string;
-}>();
+  pageTitle?: string
+}>()
 
-const router = useRouter();
+const router = useRouter()
+const route = useRoute()
 
-// 导航项类型定义
+// 导航项定义
 interface NavItem {
-  id: string;
-  label: string;
-  icon: string;
-  badge?: number;
-  path?: string;
+  id: string
+  label: string
+  icon: string // 存储图标标识符
+  badge?: number
+  path?: string
 }
 
-// 导航数据
 const navItems = ref<NavItem[]>([
-  { id: 'home', label: '首页', icon: '🏠', path: '/' },
-  { id: 'video-generate', label: '视频生成', icon: '🎥', path: '/project/breakdown' },
-  { id: 'image-generate', label: '图片生成', icon: '🖼️', path: '/image-generate' },
-  { id: 'recent-chats', label: '最近对话', icon: '💬', path: '/recent-chats' },
-]);
+  { id: 'home', label: '首页', icon: 'home', path: '/' },
+  { id: 'video-generate', label: '视频生成', icon: 'video', path: '/project/breakdown' },
+  { id: 'image-generate', label: '图片生成', icon: 'image', path: '/image-generate' },
+  { id: 'recent-chats', label: '最近对话', icon: 'message', path: '/recent-chats' },
+])
 
-// 路由信息
-const route = useRoute();
+// 模拟最近对话数据
+const recentChats = ref([
+  '一只可爱胖嘟嘟的猫把切好的...',
+  '侠客骑马在雨中驰骋，背景...',
+  '空间飞船壮观起飞',
+  '电影级运镜-赛车拍摄镜头',
+  '美食广告篇',
+  '赛博朋克风格的城市夜景',
+  '中国水墨画风格的山水之间',
+  '未命名的对话草稿 2023-10-27',
+])
 
-// 计算当前激活的导航项
-const activeNav = computed(() => {
-  const path = route.path;
-  for (const item of navItems.value) {
-    if (item.path === '/') {
-      if (path === '/') return item.path;
-    } else if (item.path === '/project/breakdown') {
-      if (path.startsWith('/project/')) return item.path;
-    } else if (path === item.path) {
-      return item.path;
-    }
+// 图标映射辅助函数
+const getIconComponent = (iconName: string) => {
+  switch (iconName) {
+    case 'home':
+      return HomeFilled
+    case 'video':
+      return VideoCamera
+    case 'image':
+      return Picture
+    case 'message':
+      return Message
+    default:
+      return HomeFilled
   }
-  return navItems.value[0]?.path || '/';
-});
+}
 
-// 不再需要getIcon函数，直接在模板中使用图标组件
+// 判断激活状态
+const isActive = (path?: string) => {
+  if (!path) return false
+  if (path === '/') {
+    return route.path === '/'
+  }
+  return route.path.startsWith(path)
+}
+
+// 路由跳转
+const navigateTo = (path?: string) => {
+  if (path) router.push(path)
+}
 </script>
 
 <style scoped>
+/* 全局布局容器
+*/
 .cyber-layout {
   display: flex;
   min-height: 100vh;
-  background: #1a1a1a;
-  font-family: 'Courier New', monospace;
+  background: #0a0b14; /* 整体深色背景 */
+  font-family: 'Inter', system-ui, sans-serif; /* 优化字体 */
   overflow: hidden;
 }
 
-/* 星空背景 */
-.cyber-layout::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 90px 40px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 130px 80px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 200px 60px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 230px 150px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 270px 90px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 300px 180px, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 330px 120px, #ffffff, rgba(0, 0, 0, 0)),
-    /* 紫色星星 */
-    radial-gradient(1px 1px at 50px 100px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(2px 2px at 100px 150px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(1px 1px at 150px 200px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(2px 2px at 200px 250px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(1px 1px at 250px 300px, #14b8a6, rgba(0, 0, 0, 0)),
-    /* 粉色星星 */
-    radial-gradient(1px 1px at 30px 120px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(2px 2px at 80px 170px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(1px 1px at 130px 220px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(2px 2px at 180px 270px, #14b8a6, rgba(0, 0, 0, 0)),
-      radial-gradient(1px 1px at 230px 320px, #14b8a6, rgba(0, 0, 0, 0));
-  background-repeat: repeat;
-  background-size: 400px 400px;
-  animation: twinkle 5s infinite;
-  z-index: 1;
-}
-
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 0.8;
-  }
-}
-
-/* 左侧导航栏 */
-.cyber-layout__sidebar {
-  width: 200px;
+/* 侧边栏样式
+*/
+.cyber-sidebar {
+  width: 260px; /* 舒适的宽度 */
   height: 100vh;
-  background: #0d0e12;
-  border-right: none;
+  background-color: #0d0e12; /* 极深蓝灰色背景 */
+  /* border-right: 1px solid rgba(255, 255, 255, 0.05); 极细分割线 */
   display: flex;
   flex-direction: column;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 10;
-  transition: all 0.3s ease;
-  overflow: hidden;
-  box-shadow: 5px 0 20px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+  z-index: 50;
+  box-sizing: border-box;
 }
 
-/* 移除侧边栏故障效果 */
-.cyber-layout__sidebar::before {
-  display: none;
-}
-
-/* 导航栏头部 */
-.cyber-sidebar__header {
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
-  background: rgba(13, 14, 18, 0.9);
-  margin-bottom: 20px;
-  position: relative;
-}
-
-.cyber-sidebar__logo {
+/* 1. Logo 区域 */
+.sidebar-logo-area {
+  height: 80px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  position: relative;
-}
-
-.cyber-logo__icon {
-  font-size: 1.5em;
-  position: relative;
-}
-
-.cyber-logo__text {
-  color: #ffffff;
-  font-size: 1.2em;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  position: relative;
-}
-
-/* 渐变动画 */
-@keyframes gradientShift {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-/* 故障效果 */
-@keyframes glitch {
-  0%, 100% {
-    left: -100%;
-    opacity: 0;
-  }
-  10%, 15%, 30%, 35%, 50%, 55%, 70%, 75%, 90%, 95% {
-    left: 100%;
-    opacity: 0;
-  }
-  12%, 32%, 52%, 72%, 92% {
-    left: 0;
-    opacity: 1;
-  }
-  13%, 33%, 53%, 73%, 93% {
-    left: 0;
-    opacity: 0;
-  }
-}
-
-
-
-/* Element Plus 导航菜单样式 */
-.cyber-nav__menu {
-  flex: 1;
-  background: transparent;
-  border-right: none;
-}
-
-:deep(.el-menu-item) {
-  padding: 14px 16px !important;
-  color: rgba(255, 255, 255, 0.7);
-  border-radius: 6px;
-  margin: 4px 12px;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-:deep(.el-menu-item:hover) {
-  background: rgba(136, 162, 185, 0.15) !important;
-  color: #88a2b9 !important;
-  box-shadow:
-    0 0 15px rgba(136, 162, 185, 0.4),
-    0 0 30px rgba(109, 141, 166, 0.2);
-  transform: translateX(2px);
-}
-
-:deep(.el-menu-item.is-active) {
-  background: linear-gradient(135deg, rgba(136, 162, 185, 0.2), rgba(85, 122, 149, 0.1)) !important;
-  color: #88a2b9 !important;
-  box-shadow:
-    0 0 20px rgba(136, 162, 185, 0.5),
-    0 0 40px rgba(85, 122, 149, 0.3);
-}
-
-:deep(.el-menu-item.is-active::before) {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  width: 4px;
-  background: linear-gradient(180deg, #88a2b9, #6d8da6, #557a95, #6d8da6, #88a2b9);
-  background-size: 100% 200%;
-  box-shadow: 0 0 15px rgba(136, 162, 185, 0.8);
-  animation: gradientShift 2s ease-in-out infinite;
-}
-
-:deep(.el-menu-item__icon) {
-  margin-right: 12px;
-  font-size: 1.2em;
-}
-
-:deep(.el-badge) {
-  margin-left: 8px;
-}
-
-:deep(.el-badge__content.is-fixed.is-danger) {
-  background: #88a2b9;
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 10px;
-  box-shadow: 0 0 10px rgba(136, 162, 185, 0.8);
-  animation: pulse 1.5s infinite;
-}
-
-/* 导航栏底部 */
-.cyber-sidebar__footer {
-  padding: 20px;
-  border-top: 1px solid rgba(59, 130, 246, 0.3);
-  background: rgba(13, 14, 18, 0.8);
-  position: relative;
-  overflow: hidden;
-  margin-top: auto;
-}
-
-.cyber-app-info {
-  display: flex;
-  align-items: center;
+  padding: 0 24px;
+  flex-shrink: 0;
   gap: 12px;
+}
+
+.logo-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.logo-icon {
+    font-size: 18px;
+    color: #ffffff;
+    stroke-width: 2;
+  }
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+/* 2. 导航菜单 */
+.sidebar-nav {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-item {
   position: relative;
-  z-index: 2;
-  padding: 12px 16px;
-  background: rgba(42, 42, 42, 0.8);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
+  height: 48px;
+  border-radius: 12px; /* 圆角胶囊 */
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #9ca3af; /* 默认灰色文字 */
+}
+
+/* 默认态 Hover */
+.nav-item:hover:not(.is-active) {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #f3f4f6;
+}
+
+/* 选中态样式 */
+.nav-item.is-active {
+  color: #ffffff; /* 纯白文字 */
+}
+
+.nav-item.is-active .nav-icon {
+  color: #8b5cf6;
+  filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.9));
   transition: all 0.3s ease;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
-  border: 1px solid rgba(59, 130, 246, 0.3);
 }
 
-.cyber-app-info::before {
-  content: '';
+/* 选中态背景 (复刻图2效果：左侧高亮条 + 幽蓝渐变背景) */
+.nav-item-bg {
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
+  inset: 0;
+  background-color: rgb(40, 47, 63);
+
+  border-radius: 30px;
+  /* 3. 调整阴影为柔和的蓝光，增加立体感 */
+  /* box-shadow:
+    inset 0 0 15px rgba(59, 130, 246, 0.1),
+    0 0 10px rgba(59, 130, 246, 0.1); */
+  /* 4. 添加微弱的边框光晕 */
+  /* border: 1px solid rgba(59, 130, 246, 0.15); */
+  z-index: 0;
+}
+
+.nav-content {
+  position: relative;
+  z-index: 1;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-  animation: scanLine 2s infinite;
-  z-index: -1;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
 }
 
-/* 扫描线效果 */
-@keyframes scanLine {
-  0% {
-    left: -100%;
-  }
-  100% {
-    left: 100%;
-  }
+.nav-icon {
+  font-size: 18px;
 }
 
-.cyber-app-icon {
-  font-size: 1.5em;
-  filter: drop-shadow(0 0 10px rgba(20, 184, 166, 0.8));
+.nav-label {
+  font-size: 15px;
+  font-weight: 500;
 }
 
-.cyber-app-details {
-  flex: 1;
+/* 3. 历史记录 */
+.sidebar-divider {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.08);
+  margin: 8px 24px;
 }
 
-.cyber-app-name {
-  color: #14b8a6;
-  font-size: 16px;
+.sidebar-history {
+  flex: 1; /* 占据剩余空间 */
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  min-height: 0; /* 关键：允许Flex子项滚动 */
+}
+
+.history-header {
+  padding: 0 24px 12px;
+  font-size: 12px;
+  color: #6b7280;
   font-weight: 600;
-  text-shadow: 0 0 10px rgba(20, 184, 166, 0.5);
-  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* 右侧主内容区 */
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.history-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.history-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.history-text {
+  font-size: 13px;
+  color: #9ca3af;
+  margin: 0;
+  /* 单行省略 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+}
+
+.history-item:hover .history-text {
+  color: #d1d5db;
+}
+
+/* 4. 底部用户信息 */
+
+
+/* 滚动条美化
+*/
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
 .cyber-layout__content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+
+  /* 关键修改 1: 添加左侧圆角，消除生硬的直线边界 */
+  border-top-left-radius: 30px;
+  border-bottom-left-radius: 30px;
+
+  /* 关键修改 2: 确保圆角内的子元素（如Header）也被裁切 */
   overflow: hidden;
-  background: #292f3f;
-  position: fixed;
-  top: 0;
-  left: 200px;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  overflow: hidden;
+
+  position: relative;
+  z-index: 10;
+
+  /* 关键修改 3: 设置一个略微不同的背景色，体现“卡片悬浮”的层次感 */
+  /* 如果和侧边栏颜色完全一样，圆角是看不出来的 */
+  background: #0d0e12;
+
+  /* 可选：添加左侧阴影增强立体感 */
+  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.5);
 }
 
 /* 主内容容器 */
@@ -418,43 +378,14 @@ const activeNav = computed(() => {
   height: 100%;
 }
 
-/* 页面头部 */
-.cyber-page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 32px;
-  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
-  background: linear-gradient(135deg, rgba(13, 14, 18, 0.9), rgba(29, 33, 45, 0.8));
-  position: relative;
-  overflow: hidden;
-}
 
-.cyber-page-title {
-  color: #14b8a6;
-  font-size: 1.8em;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  margin: 0;
-  text-shadow:
-    0 0 15px rgba(20, 184, 166, 0.8),
-    0 0 30px rgba(13, 148, 136, 0.5),
-    0 0 45px rgba(59, 130, 246, 0.3);
-  position: relative;
-}
-
-.cyber-page-actions {
-  display: flex;
-  gap: 12px;
-}
 
 /* 主要内容区域 */
 .cyber-content__body {
   flex: 1;
   padding: 0px 32px 32px 32px;
   overflow-y: auto;
-  background: #292f3f;
+  background: #0d0e12;
   position: relative;
   z-index: 2;
   height: calc(100vh - 88px);
@@ -470,20 +401,10 @@ const activeNav = computed(() => {
   border-radius: 4px;
 }
 
-.cyber-content__body::-webkit-scrollbar-thumb {
-  background: rgba(0, 255, 255, 0.5);
-  border-radius: 4px;
-  transition: background 0.3s ease;
-}
-
-.cyber-content__body::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 255, 255, 0.8);
-  box-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
-}
-
 /* 动画效果 */
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
@@ -499,7 +420,7 @@ const activeNav = computed(() => {
 }
 
 :deep(.el-select .el-input__wrapper) {
-  background-color: #292f3f !important;
+  background-color: #1d212d !important;
   border-color: rgba(75, 85, 99, 0.4) !important;
 }
 
@@ -512,7 +433,7 @@ const activeNav = computed(() => {
 }
 
 :deep(.el-select-dropdown) {
-  background-color: #292f3f !important;
+  background-color: #1d212d !important;
   border-color: rgba(75, 85, 99, 0.4) !important;
 }
 
@@ -522,11 +443,6 @@ const activeNav = computed(() => {
 
 :deep(.el-select-dropdown__item:hover) {
   background-color: rgba(75, 85, 99, 0.2) !important;
-}
-
-:deep(.el-select-dropdown__item.selected) {
-  background-color: rgba(75, 85, 99, 0.3) !important;
-  color: #14b8a6 !important;
 }
 
 /* 响应式设计 */

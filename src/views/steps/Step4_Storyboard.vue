@@ -107,9 +107,12 @@
           <template #header>
             <h3 class="panel-title">图生视频提示词</h3>
           </template>
-          <div class="prompt-textarea">
-            <p>{{ currentShot.prompt || '请输入图生视频提示词...' }}</p>
-          </div>
+          <textarea
+            v-model="currentShot.prompt"
+            placeholder="请输入详细的提示词描述..."
+            rows="4"
+            class="prompt-textarea"
+          ></textarea>
           <div class="word-count">
             {{ currentShot.prompt ? currentShot.prompt.length : 0 }}/1000
           </div>
@@ -402,7 +405,7 @@ const goToStep5 = () => {
 
 <style scoped>
 .step4-storyboard {
-  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
+  background: #0d0e12;
   border-radius: 12px;
   box-shadow: 0 0 30px rgba(136, 162, 185, 0.2);
   overflow: hidden;
@@ -415,10 +418,10 @@ const goToStep5 = () => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   padding: 16px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
-  border: 1px solid rgba(139, 92, 246, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 12px;
   backdrop-filter: blur(10px);
 }
@@ -481,7 +484,7 @@ const goToStep5 = () => {
   flex: 1;
   gap: 24px;
   overflow: hidden;
-  background: rgba(26, 26, 26, 0.9);
+  background: #1d212d;
   border-radius: 16px;
   padding: 20px;
   box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3);
@@ -490,8 +493,8 @@ const goToStep5 = () => {
 /* 左侧分镜列表 */
 .left-panel {
   width: 220px;
-  background: rgba(26, 26, 26, 0.9);
-  border: 1px solid rgba(136, 162, 185, 0.3);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -517,7 +520,7 @@ const goToStep5 = () => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: rgba(26, 26, 26, 0.9);
+  background: #1d212d;
 }
 
 .scene-group {
@@ -529,7 +532,7 @@ const goToStep5 = () => {
 .scene-title {
   font-size: 14px;
   font-weight: 600;
-  color: rgba(139, 92, 246, 0.9);
+  color: rgba(255, 255, 255, 0.9);
   margin-bottom: 4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -542,9 +545,10 @@ const goToStep5 = () => {
 }
 
 .shot-thumbnail {
-  width: 100%;
+  width: 80%;
+  margin: 0 auto;
   aspect-ratio: 16/9;
-  border: 2px solid rgba(139, 92, 246, 0.2);
+  border: 2px solid transparent;
   border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
@@ -554,42 +558,16 @@ const goToStep5 = () => {
 }
 
 .shot-thumbnail:hover {
-  border-color: rgba(139, 92, 246, 0.6);
+  border-color: transparent;
   transform: translateY(-3px) scale(1.02);
-  box-shadow:
-    0 8px 24px rgba(139, 92, 246, 0.4),
-    0 0 30px rgba(139, 92, 246, 0.2);
 }
 
 .shot-thumbnail.active {
-  border-color: rgba(139, 92, 246, 0.9);
-  box-shadow:
-    0 0 25px rgba(139, 92, 246, 0.6),
-    inset 0 0 20px rgba(139, 92, 246, 0.1);
+  border-color: transparent;
   transform: translateY(-2px) scale(1.01);
 }
 
-.shot-thumbnail::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    rgba(139, 92, 246, 0),
-    rgba(139, 92, 246, 0.8),
-    rgba(139, 92, 246, 0)
-  );
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
 
-.shot-thumbnail:hover::before,
-.shot-thumbnail.active::before {
-  opacity: 1;
-}
 
 .thumbnail-number {
   position: absolute;
@@ -613,7 +591,7 @@ const goToStep5 = () => {
 .placeholder-image {
   width: 100%;
   height: 100%;
-  background: rgba(50, 50, 50, 0.8);
+  background: #1d212d;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -630,8 +608,8 @@ const goToStep5 = () => {
 /* 中间主预览区 */
 .center-panel {
   flex: 1;
-  background: rgba(26, 26, 26, 0.9);
-  border: 1px solid rgba(136, 162, 185, 0.3);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -651,8 +629,8 @@ const goToStep5 = () => {
 
 .preview-main {
   flex: 1;
-  background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(15, 23, 42, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 16px;
   overflow: hidden;
   position: relative;
@@ -664,7 +642,7 @@ const goToStep5 = () => {
 }
 
 .preview-main:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: transparent;
   box-shadow:
     inset 0 0 50px rgba(0, 0, 0, 0.3),
     0 0 30px rgba(255, 255, 255, 0.05);
@@ -686,6 +664,7 @@ const goToStep5 = () => {
   gap: 16px;
   color: rgba(255, 255, 255, 0.6);
   font-size: 16px;
+  background: #1d212d;
 }
 
 .play-controls {
@@ -742,8 +721,8 @@ const goToStep5 = () => {
 }
 
 .shot-description {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 12px;
   padding: 20px;
   color: rgba(255, 255, 255, 0.9);
@@ -776,8 +755,8 @@ const goToStep5 = () => {
 /* 右侧属性面板 */
 .right-panel {
   width: 450px;
-  background: rgba(26, 26, 26, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -797,8 +776,8 @@ const goToStep5 = () => {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: rgba(20, 20, 20, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 8px;
 }
 
@@ -818,8 +797,8 @@ const goToStep5 = () => {
 .scene-preview {
   width: 100%;
   aspect-ratio: 16/9;
-  background: rgba(20, 20, 20, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -833,8 +812,8 @@ const goToStep5 = () => {
 .prompt-textarea {
   width: 100%;
   min-height: 120px;
-  background: rgba(20, 20, 20, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 8px;
   padding: 12px;
   color: rgba(255, 255, 255, 0.8);
@@ -842,6 +821,15 @@ const goToStep5 = () => {
   line-height: 1.5;
   margin-bottom: 8px;
   overflow-y: auto;
+  box-sizing: border-box;
+  resize: none;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.prompt-textarea:focus {
+  border-color: rgba(75, 85, 99, 0.7);
 }
 
 .word-count {
@@ -933,8 +921,8 @@ const goToStep5 = () => {
 .bottom-nav {
   margin-top: 20px;
   padding: 16px;
-  background: rgba(30, 30, 30, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -984,7 +972,7 @@ const goToStep5 = () => {
 .nav-placeholder {
   width: 100%;
   height: 100%;
-  background: rgba(50, 50, 50, 0.8);
+  background: #1d212d;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1012,8 +1000,8 @@ const goToStep5 = () => {
 .modal-container {
   width: 800px;
   max-height: 90vh;
-  background: rgba(30, 30, 30, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #1d212d;
+  border: 1px solid transparent;
   border-radius: 16px;
   padding: 24px;
   overflow-y: auto;

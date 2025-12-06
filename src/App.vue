@@ -11,7 +11,7 @@ import { RouterView } from 'vue-router'
 <style>
 /* 确保整个页面包括容器外部都有背景色 */
 html, body {
-  background-color: #0a0b14;
+  background-color: #0d0e12;
   margin: 0;
   padding: 0;
   width: 100%;

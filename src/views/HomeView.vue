@@ -18,7 +18,7 @@ onMounted(() => {
 
 <template>
   <div class="home-view">
-    <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-purple">
+    <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-blue">
       Cyber Video Studio
     </h1>
     

@@ -1,7 +1,7 @@
 <template>
   <div class="step1-breakdown">
     <!-- 顶部进度条 - 直接放在页面中 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: '#1d212d', border: 'none' }">
       <el-progress
         :percentage="progress"
         :stroke-width="10"
@@ -13,74 +13,63 @@
       <!-- 左侧控制面板 -->
       <el-aside width="25%" class="left-panel">
         <!-- 视频比例选择 -->
-        <el-card class="panel-section">
-          <template #header>
-            <div class="section-title">
-              <el-icon><VideoCamera /></el-icon>
-              视频比例
-            </div>
-          </template>
-          <el-row :gutter="10">
-            <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
-              <el-button
-                type="primary"
-                :plain="selectedRatio !== ratio.value"
-                :round="true"
-                @click="selectedRatio = ratio.value"
-                class="w-full"
-                :size="'large'"
-              >
-                {{ ratio.label }}
-              </el-button>
-            </el-col>
-          </el-row>
-        </el-card>
+        <div class="section-title mb-4">
+          <el-icon><VideoCamera /></el-icon>
+          视频比例
+        </div>
+        <el-row :gutter="10" class="mb-6">
+          <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
+            <el-button
+              type="primary"
+              :plain="selectedRatio !== ratio.value"
+              :round="true"
+              @click="selectedRatio = ratio.value"
+              class="w-full"
+              :size="'large'"
+            >
+              {{ ratio.label }}
+            </el-button>
+          </el-col>
+        </el-row>
 
         <!-- 风格选择 -->
-        <el-card class="panel-section" style="margin-top: 20px;">
-          <template #header>
-            <div class="section-title">
-              <el-icon><Brush /></el-icon>
-              风格选择
+        <div class="section-title mb-4">
+          <el-icon><Brush /></el-icon>
+          风格选择
+        </div>
+        <el-row :gutter="10">
+          <el-col :span="8" v-for="style in styleOptions" :key="style.value">
+            <div
+              @click="store.scriptStyle = style.value"
+              class="style-card"
+              :class="{ 'selected': store.scriptStyle === style.value }"
+            >
+              <div class="style-image">
+                <img src="@/assets/img/1.png" alt="风格图片" class="w-full h-full object-cover">
+              </div>
+              <div class="style-label">{{ style.label }}</div>
             </div>
-          </template>
-          <el-row :gutter="10">
-            <el-col :span="12" v-for="style in styleOptions" :key="style.value">
-              <el-button
-                type="primary"
-                :plain="store.scriptStyle !== style.value"
-                :round="true"
-                @click="store.scriptStyle = style.value"
-                class="w-full"
-                :size="'small'"
-              >
-                {{ style.label }}
-              </el-button>
-            </el-col>
-          </el-row>
-        </el-card>
+          </el-col>
+        </el-row>
       </el-aside>
 
       <!-- 右侧内容区 -->
       <el-main class="right-panel">
 
       <!-- 文本框 -->
-      <el-card class="text-input-section" style="margin-top: 20px; flex: 1;">
-        <template #header>
-          <div class="section-title">
-            <el-icon><Document /></el-icon>
-            视频脚本
-          </div>
-        </template>
-        <el-input
-          v-model="store.scriptRaw"
-          type="textarea"
-          :rows="15"
-          placeholder="请输入你的视频脚本内容..."
-          class="script-textarea"
-          resize="none"
-        />
-      </el-card>
+      <div class="section-title mb-4">
+        <el-icon><Document /></el-icon>
+        视频脚本
+      </div>
+      <el-input
+        v-model="store.scriptRaw"
+        type="textarea"
+        :rows="15"
+        placeholder="请输入你的视频脚本内容..."
+        class="script-textarea"
+        resize="none"
+        style="flex: 1;"
+      />
 
       <!-- 底部按钮 -->
       <div class="button-section">
@@ -188,7 +177,7 @@ const goToStep2 = () => {
 
 /* 左侧控制面板 */
 .left-panel {
-  background: rgba(26, 26, 26, 0.9);
+  background: #1d212d;
   border-radius: 12px;
   padding: 20px;
   display: flex;
@@ -201,7 +190,7 @@ const goToStep2 = () => {
 
 /* 右侧内容区 */
 .right-panel {
-  background: rgba(26, 26, 26, 0.9);
+  background: #1d212d;
   border-radius: 12px;
   padding: 20px;
   display: flex;
@@ -215,7 +204,7 @@ const goToStep2 = () => {
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #88a2b9;
+  color: #ffffff;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -238,6 +227,43 @@ const goToStep2 = () => {
 /* 自定义按钮样式 */
 :deep(.el-button--primary) {
   border: none;
+}
+
+/* 风格选择卡片样式 */
+.style-card {
+  cursor: pointer;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  background-color: rgba(34, 34, 34, 0.8);
+  margin-bottom: 8px;
+}
+
+.style-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.style-card.selected {
+  border-color: #409eff;
+  box-shadow: 0 0 8px rgba(64, 158, 255, 0.5);
+}
+
+.style-image {
+  width: 100%;
+  height: 60px;
+  overflow: hidden;
+  border-bottom: 1px solid transparent;
+}
+
+.style-label {
+  text-align: center;
+  padding: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  background-color: rgba(34, 34, 34, 0.9);
 }
 
 /* 未选中状态的按钮样式 */

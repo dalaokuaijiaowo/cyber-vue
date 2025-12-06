@@ -1,6 +1,6 @@
 <template>
   <div class="step3-edit">
-    <!-- 顶部进度条 - 直接放在页面中 -->
+    <!-- 顶部进度条 -->
     <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
       <el-progress
         :percentage="progress"
@@ -9,32 +9,30 @@
         :color="['#88a2b9', '#6d8da6', '#557a95']"
       />
     </el-card>
-    <!-- 分镜编辑区域 -->
-    <div class="shots-container">
-      <!-- 按场景分组显示 -->
-      <div
-        v-for="(sceneShots, sceneIndex) in groupedShots"
-        :key="sceneIndex"
-        class="scene-container"
-      >
-        <!-- 场景标题和操作 -->
-        <div class="scene-header">
-          <h2 class="scene-title">场景：{{ sceneIndex + 1 }}</h2>
-          <div class="scene-actions">
-            <el-button type="primary" plain @click="store.addScene">+</el-button>
-            <el-button type="danger" plain @click="deleteScene(sceneShots[0]?.sceneTitle || '')" :disabled="groupedShots.length <= 1">
-              -
-            </el-button>
-          </div>
-        </div>
 
-        <!-- 场景内的剧本内容 -->
-        <div class="scene-script-content" v-if="sceneShots[0]">
-          <!-- 剧本表单 -->
-          <div class="script-form">
-            <div class="form-row">
-              <!-- 左侧：剧本片段内容 -->
-              <div class="script-content">
+    <!-- 分镜编辑区域 - 左右布局 -->
+    <div class="edit-main-container">
+      <!-- 分镜内容 -->
+      <div class="shots-container">
+        <div
+          v-for="(sceneShots, sceneIndex) in groupedShots"
+          :key="sceneIndex"
+          class="scene-container"
+        >
+          <!-- 场景头部 -->
+          <div class="scene-header">
+            <h2 class="scene-title">场景：{{ sceneIndex + 1 }}</h2>
+            <div class="scene-actions">
+              <el-button type="primary" plain @click="store.addScene">+</el-button>
+              <el-button type="danger" plain @click="deleteScene(sceneShots[0]?.sceneTitle || '')" :disabled="groupedShots.length <= 1">-</el-button>
+            </div>
+          </div>
+
+          <!-- 场景内的剧本内容 -->
+          <div class="scene-script-content" v-if="sceneShots[0]">
+            <div class="script-form">
+              <!-- 剧本片段内容 -->
+              <div class="form-section">
                 <label class="section-label">剧本片段内容</label>
                 <el-input
                   type="textarea"
@@ -45,9 +43,10 @@
                 ></el-input>
               </div>
 
-              <!-- 右侧：地点、功能、角色 -->
-              <div class="script-info">
-                <div class="info-grid">
+              <!-- 场景属性 -->
+              <div class="form-section scene-properties">
+                <label class="section-label">场景属性</label>
+                <div class="properties-grid">
                   <div class="info-item">
                     <label class="info-label">地点</label>
                     <el-select v-model="selectedLocation" class="select-input">
@@ -57,6 +56,7 @@
                       <el-option value="space">太空</el-option>
                     </el-select>
                   </div>
+
                   <div class="info-item">
                     <label class="info-label">功能</label>
                     <el-select v-model="selectedFunction" class="select-input">
@@ -66,6 +66,7 @@
                       <el-option value="transition">过渡</el-option>
                     </el-select>
                   </div>
+
                   <div class="info-item">
                     <label class="info-label">角色</label>
                     <el-select v-model="sceneShots[0].gender" class="select-input">
@@ -77,141 +78,135 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 场景内的镜头列表 -->
-        <div class="scene-shots">
-          <div v-for="(shot, shotIndex) in sceneShots" :key="shot.id" class="shot-card">
-            <!-- 镜头标题 -->
-            <div class="shot-header">
-              <div class="shot-title-section">
-                <h3 class="shot-title">镜头</h3>
-              </div>
-              <div class="shot-actions">
-                <el-button type="primary" plain @click="addShotToScene(shot)">
-                  +
-                </el-button>
-                <el-button type="danger" plain @click="store.deleteShot(shot.id)" :disabled="sceneShots.length <= 1">
-                  -
-                </el-button>
-              </div>
+          <!-- 场景内的镜头列表 -->
+          <div class="scene-shots">
+            <div class="scene-shots-header">
+              <h3 class="section-label">镜头容器</h3>
             </div>
+            <div v-for="(shot, shotIndex) in sceneShots" :key="shot.id" class="shot-card">
+              <div class="shot-header">
+                <div class="shot-title-section">
+                  <h3 class="shot-title">镜头 {{ shotIndex + 1 }}</h3>
+                </div>
+                <div class="shot-actions">
+                  <el-button type="primary" plain @click="addShotToScene(shot)">+</el-button>
+                  <el-button type="danger" plain @click="store.deleteShot(shot.id)" :disabled="sceneShots.length <= 1">-</el-button>
+                </div>
+              </div>
 
-            <!-- 镜号表单 -->
-            <div class="shot-form">
-              <!-- 新容器：镜号表单 -->
-              <div class="shot-form-container">
-                <div class="form-row">
-                  <!-- 左侧：添加视频、图片 -->
-                  <div class="media-upload">
-                    <!-- 镜头编号显示 -->
-                    <div class="shot-number-container">
-                      <span class="shot-number"> 镜头 {{ shotIndex + 1 }} </span>
+              <div class="shot-form">
+                <div class="shot-form-container">
+                  <div class="form-row">
+                    <div class="media-upload">
+                      <div class="shot-number-container">
+                        <span class="shot-number"> 镜头 {{ shotIndex + 1 }} </span>
+                      </div>
+                      <label class="section-label">添加媒体</label>
+                      <div class="upload-buttons">
+                        <el-button type="primary" plain>
+                          <el-icon class="upload-icon text-white"><VideoPlay /></el-icon>
+                          添加视频
+                        </el-button>
+                        <el-button type="primary" plain>
+                          <el-icon class="upload-icon text-white"><Picture /></el-icon>
+                          添加图片
+                        </el-button>
+                      </div>
                     </div>
-                    <label class="section-label">添加媒体</label>
-                    <div class="upload-buttons">
-                      <el-button type="primary" plain>
-                        <el-icon class="upload-icon text-white"><VideoPlay /></el-icon>
-                        添加视频
-                      </el-button>
-                      <el-button type="primary" plain>
-                        <el-icon class="upload-icon text-white"><Picture /></el-icon>
-                        添加图片
-                      </el-button>
+
+                    <div class="camera-language">
+                      <label class="section-label">镜头语言</label>
+                      <div class="setting-group">
+                        <div class="setting-item">
+                          <label class="setting-label">景别</label>
+                          <select class="select-input" v-model="shot.shotScale">
+                            <option value="close-up">特写</option>
+                            <option value="medium">中景</option>
+                            <option value="full">全景</option>
+                            <option value="long">远景</option>
+                          </select>
+                        </div>
+
+                        <div class="setting-item">
+                          <label class="setting-label">镜头运动</label>
+                          <select class="select-input" v-model="shot.cameraMove">
+                            <option value="static">静态</option>
+                            <option value="pan">平移</option>
+                            <option value="zoom-in">推进</option>
+                            <option value="zoom-out">拉远</option>
+                            <option value="tilt">俯仰</option>
+                          </select>
+                        </div>
+
+                        <div class="setting-item">
+                          <label class="setting-label">镜头角度</label>
+                          <select class="select-input">
+                            <option value="eye-level">平视</option>
+                            <option value="high-angle">俯拍</option>
+                            <option value="low-angle">仰拍</option>
+                          </select>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  <!-- 镜头语言 -->
-                  <div class="camera-language">
-                    <label class="section-label">镜头语言</label>
-                    <div class="setting-group">
-                      <div class="setting-item">
-                        <label class="setting-label">景别</label>
-                        <select class="select-input" v-model="shot.shotScale">
-                          <option value="close-up">特写</option>
-                          <option value="medium">中景</option>
-                          <option value="full">全景</option>
-                          <option value="long">远景</option>
-                        </select>
-                      </div>
-                      <div class="setting-item">
-                        <label class="setting-label">镜头运动</label>
-                        <select class="select-input" v-model="shot.cameraMove">
-                          <option value="static">静态</option>
-                          <option value="pan">平移</option>
-                          <option value="zoom-in">推进</option>
-                          <option value="zoom-out">拉远</option>
-                          <option value="tilt">俯仰</option>
-                        </select>
-                      </div>
-                      <div class="setting-item">
-                        <label class="setting-label">镜头角度</label>
-                        <select class="select-input">
-                          <option value="eye-level">平视</option>
-                          <option value="high-angle">俯拍</option>
-                          <option value="low-angle">仰拍</option>
-                          <option value="birdseye">鸟瞰</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 视觉风格 -->
                   <div class="visual-style">
                     <label class="section-label">视觉风格</label>
                     <div class="setting-group">
                       <div class="setting-item">
                         <label class="setting-label">色调</label>
                         <select class="select-input" v-model="shot.tone">
-                          <option value="cold">冷色</option>
-                          <option value="warm">暖色</option>
-                          <option value="dark">暗色</option>
-                          <option value="bright">明色</option>
-                          <option value="blackwhite">黑白</option>
+                            <option value="bright">明亮</option>
+                            <option value="warm">温暖</option>
+                            <option value="cold">冷色调</option>
+                            <option value="dark">低沉</option>
+                          </select>
+                      </div>
+
+                      <div class="setting-item">
+                        <label class="setting-label">氛围</label>
+                        <select class="select-input">
+                          <option value="peaceful">平静</option>
+                          <option value="dramatic">戏剧</option>
+                          <option value="suspenseful">悬疑</option>
+                          <option value="romantic">浪漫</option>
                         </select>
                       </div>
+
                       <div class="setting-item">
-                        <label class="setting-label">时间运动</label>
+                        <label class="setting-label">滤镜</label>
                         <select class="select-input">
-                          <option value="normal">正常</option>
-                          <option value="slow">慢动作</option>
-                          <option value="fast">快动作</option>
-                          <option value="time-lapse">延时</option>
-                        </select>
-                      </div>
-                      <div class="setting-item">
-                        <label class="setting-label">特殊构图</label>
-                        <select class="select-input">
-                          <option value="">无</option>
-                          <option value="rule-of-thirds">三分法</option>
-                          <option value="symmetry">对称</option>
-                          <option value="leading-lines">引导线</option>
+                          <option value="realistic">写实</option>
+                          <option value="vintage">复古</option>
+                          <option value="cinematic">电影感</option>
+                          <option value="fantasy">梦幻</option>
                         </select>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 视频生成方式 -->
                   <div class="video-generation">
                     <label class="section-label">视频生成方式</label>
                     <div class="setting-group">
                       <div class="setting-item">
-                        <label class="setting-label">生成方式</label>
+                        <label class="setting-label">生成类型</label>
                         <select class="select-input">
                           <option value="ai">AI生成</option>
-                          <option value="stock">素材拼接</option>
-                          <option value="mixed">混合模式</option>
+                          <option value="upload">上传视频</option>
                         </select>
                       </div>
+
                       <div class="setting-item">
-                        <label class="setting-label">时长</label>
+                        <label class="setting-label">时长(秒)</label>
                         <div class="duration-control">
                           <input
                             type="range"
                             class="duration-slider"
-                            min="1"
-                            max="10"
-                            v-model="shot.duration"
+                            min="3"
+                            max="60"
+                            step="1"
+                            v-model.number="shot.duration"
                           />
                           <span class="duration-value">{{ shot.duration }}秒</span>
                         </div>
@@ -219,14 +214,13 @@
                     </div>
                   </div>
 
-                  <!-- 偏好视觉元素 -->
                   <div class="visual-elements">
                     <label class="section-label">偏好视觉元素</label>
                     <div class="elements-container">
                       <div class="element-item">
-                        <input type="text" class="element-input" placeholder="添加元素..." />
+                        <input type="text" class="element-input" placeholder="颜色、物体、风格..." />
                       </div>
-                      <button class="add-element-btn">+ 添加</button>
+                      <button class="add-element-btn">+</button>
                     </div>
                   </div>
                 </div>
@@ -321,12 +315,26 @@ const deleteScene = (sceneTitle: string) => {
 
 <style scoped>
 .step3-edit {
-  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
+  background: #1d212d;
   border-radius: 12px;
   box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* 分镜编辑主容器 - 左右布局 */
+.edit-main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* 场景镜头头部 */
+.scene-shots-header {
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
 }
 
 /* 顶部进度条 */
@@ -336,8 +344,8 @@ const deleteScene = (sceneTitle: string) => {
   gap: 12px;
   margin-bottom: 24px;
   padding: 16px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
-  border: 1px solid rgba(139, 92, 246, 0.2);
+  background: #1d212d;
+  border: 1px solid #1d212d;
   border-radius: 12px;
   backdrop-filter: blur(10px);
 }
@@ -345,7 +353,7 @@ const deleteScene = (sceneTitle: string) => {
 .progress-bar {
   height: 12px;
   background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid transparent;
   border-radius: 6px;
   overflow: hidden;
   position: relative;
@@ -391,20 +399,20 @@ const deleteScene = (sceneTitle: string) => {
   font-weight: 500;
 }
 
-/* 分镜容器 */
+/* 分镜容器 - 内容 */
 .shots-container {
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 30px;
-  padding: 0 10px;
-  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
+  padding: 0 20px;
+  background: #1d212d;
 }
 
 /* 场景容器 */
 .scene-container {
-  background: rgba(30, 30, 30, 0.8);
+  background: #292f3f;
   border: 2px solid #1d212e;
   border-radius: 18px;
   padding: 24px;
@@ -422,8 +430,10 @@ const deleteScene = (sceneTitle: string) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
-  padding-bottom: 16px;
+  padding: 16px;
+  background-color: #383e4e;
   border-bottom: 2px solid #1d212e;
+  border-radius: 8px;
 }
 
 /* 场景标题 */
@@ -453,7 +463,7 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 分镜卡片 */
 .shot-card {
-  background: rgba(26, 26, 26, 0.95);
+  background: #292f3f;
   border: 2px solid #1d212e;
   border-radius: 16px;
   padding: 24px;
@@ -475,10 +485,12 @@ const deleteScene = (sceneTitle: string) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
-  padding-bottom: 16px;
+  padding: 16px;
+  background-color: #383e4e;
   border-bottom: 1px solid #1d212e;
   flex-wrap: wrap;
   gap: 12px;
+  border-radius: 8px;
 }
 
 /* 镜头标题 */
@@ -629,14 +641,26 @@ const deleteScene = (sceneTitle: string) => {
   position: relative;
 }
 
-.form-row {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  box-sizing: border-box;
-  position: relative;
+/* 表单区块 */
+.form-section {
+  margin-bottom: 24px;
 }
 
+/* 场景属性网格布局 */
+.scene-properties {
+  background-color: rgba(29, 33, 45, 0.5);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.properties-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 12px;
+}
+
+/* 剧本内容 */
 .script-content {
   width: 100%;
   box-sizing: border-box;
@@ -657,10 +681,10 @@ const deleteScene = (sceneTitle: string) => {
 /* 内容输入框 */
 .content-textarea {
   width: 100%;
-  height: 120px;
+  height: 266px; /* 调整高度以匹配右侧三个元素的总高度 */
   padding: 0 !important;
-  background: rgba(30, 30, 30, 0.9);
-  border: 2px solid rgba(75, 85, 99, 0.4);
+  background: #1d212d;
+  border: none;
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.75);
   font-size: 14px;
@@ -791,13 +815,10 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 剧本信息 */
 .script-info {
-  width: 100%;
-}
-
-/* 信息网格 */
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  width: calc(20% - 10px); /* 进一步减小地点、功能、角色区域宽度，减去一半间距 */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
@@ -819,7 +840,7 @@ const deleteScene = (sceneTitle: string) => {
 .select-input {
   width: 100%;
   padding: 16px 16px;
-  background: rgba(30, 30, 30, 0.9);
+  background: #1d212d;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.75);
@@ -843,7 +864,7 @@ const deleteScene = (sceneTitle: string) => {
 }
 
 .select-input option {
-  background: #242424;
+  background: #1d212d;
   color: rgba(255, 255, 255, 0.75);
 }
 
@@ -857,7 +878,7 @@ const deleteScene = (sceneTitle: string) => {
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
   padding: 24px;
-  background: rgba(30, 30, 30, 0.8);
+  background: #1d212d;
 }
 
 /* 媒体上传 */
@@ -1112,7 +1133,7 @@ const deleteScene = (sceneTitle: string) => {
   align-items: center;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid transparent;
   gap: 16px;
 }
 

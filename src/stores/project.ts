@@ -49,7 +49,29 @@ export interface ExportConfig {
   hasSubtitle: boolean
   bgmId: string
   bgmVolume: number
-  videoRatio: '16:9' | '9:16' | '1:1'
+  videoRatio: '16:9' | '9:16' | '1:1' | '4:3'
+  titlePosition: 'top' | 'center' | 'bottom'
+
+  // 字幕高级设置
+  subtitleFont: string
+  subtitleSize: number
+  subtitleColor: string
+  subtitleBgColor: string
+  subtitlePosition: 'top' | 'bottom' | 'custom'
+
+  // 视频效果设置
+  effects: {
+    fade: boolean
+    transition: boolean
+    filter: boolean
+    motionBlur: boolean
+    vignette: boolean
+  }
+
+  // 视频编辑设置
+  transitionType: 'crossfade' | 'slide' | 'zoom' | 'wipe' | 'cube'
+  videoSpeed: number
+  rotation: number
 }
 
 // ==========================================
@@ -102,6 +124,22 @@ export const useProjectStore = defineStore('project', () => {
       bgmId: 'bgm-01',
       bgmVolume: 50,
       videoRatio: '16:9',
+      titlePosition: 'center',
+      subtitleFont: 'Arial',
+      subtitleSize: 18,
+      subtitleColor: '#ffffff',
+      subtitleBgColor: 'rgba(0, 0, 0, 0.7)',
+      subtitlePosition: 'bottom',
+      effects: {
+        fade: false,
+        transition: false,
+        filter: false,
+        motionBlur: false,
+        vignette: false
+      },
+      transitionType: 'crossfade',
+      videoSpeed: 1,
+      rotation: 0
     },
   )
 

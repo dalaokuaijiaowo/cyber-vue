@@ -62,7 +62,7 @@ defineEmits<{
 .cyber-button--secondary {
   background: linear-gradient(45deg, #0f3460, #1a1a2e);
   color: #e6e6e6;
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.15), inset 0 0 8px rgba(255, 255, 255, 0.03);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.15), inset 0 0 8px rgba(255, 255, 255, 0.03);
 }
 
 .cyber-button--outline {

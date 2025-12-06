@@ -1,7 +1,7 @@
 <template>
   <div class="step2-assets">
     <!-- 顶部进度条 - 直接放在页面中 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: '#1d212d', border: 'none' }">
       <el-progress
         :percentage="progress"
         :stroke-width="10"
@@ -9,90 +9,87 @@
         :color="['#88a2b9', '#6d8da6', '#557a95']"
       />
     </el-card>
-    <!-- 主容器 -->
-    <div class="assets-container">
-      <!-- 中间标题 -->
-      <div class="title-section text-center mb-12">
-        <h2 class="text-3xl font-bold text-white">请设置你的角色场景</h2>
+    <!-- 中间标题 -->
+    <div class="title-section text-center mb-12">
+      <h2 class="text-3xl font-bold text-white">请设置你的角色场景</h2>
+    </div>
+
+    <!-- 操作框区域 -->
+    <div class="operation-boxes flex justify-center gap-16">
+      <!-- 新增角色框 -->
+      <div
+        class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
+        @click="showAddCharacterModal = true"
+      >
+        <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
+          <el-icon><User /></el-icon>
+        </div>
+        <h3 class="text-xl font-semibold text-white text-center">新增角色</h3>
       </div>
 
-      <!-- 操作框区域 -->
-      <div class="operation-boxes flex justify-center gap-16">
-        <!-- 新增角色框 -->
+      <!-- 新增场景框 -->
+      <div
+        class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
+        @click="showAddSceneModal = true"
+      >
+        <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
+          <el-icon><Picture /></el-icon>
+        </div>
+        <h3 class="text-xl font-semibold text-white text-center">新增场景</h3>
+      </div>
+    </div>
+
+    <!-- 已创建角色列表 -->
+    <div class="characters-list mt-16">
+      <h3 class="text-xl font-semibold text-white mb-6">已创建角色</h3>
+      <div class="characters-grid grid grid-cols-4 gap-6">
         <div
-          class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
-          @click="showAddCharacterModal = true"
+          v-for="(character, index) in characters"
+          :key="index"
+          class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
         >
-          <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
-            <el-icon><User /></el-icon>
+          <div
+            class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
+          >
+            <img
+              v-if="character.image"
+              :src="character.image"
+              alt="角色图片"
+              class="w-full h-full object-cover"
+            />
+            <span v-else class="text-gray-500">角色图片</span>
           </div>
-          <h3 class="text-xl font-semibold text-white text-center">新增角色</h3>
+          <div class="character-info">
+            <h4 class="font-semibold text-white">{{ character.name }}</h4>
+            <p class="text-sm text-gray-400">{{ character.gender }}</p>
+            <p class="text-sm text-gray-400">{{ character.voice }}</p>
+          </div>
         </div>
+      </div>
+    </div>
 
-        <!-- 新增场景框 -->
+    <!-- 已创建场景列表 -->
+    <div class="scenes-list mt-16">
+      <h3 class="text-xl font-semibold text-white mb-6">已创建场景</h3>
+      <div class="scenes-grid grid grid-cols-4 gap-6">
         <div
-          class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
-          @click="showAddSceneModal = true"
+          v-for="(scene, index) in scenes"
+          :key="index"
+          class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
         >
-          <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
-            <el-icon><Picture /></el-icon>
-          </div>
-          <h3 class="text-xl font-semibold text-white text-center">新增场景</h3>
-        </div>
-      </div>
-
-      <!-- 已创建角色列表 -->
-      <div class="characters-list mt-16">
-        <h3 class="text-xl font-semibold text-white mb-6">已创建角色</h3>
-        <div class="characters-grid grid grid-cols-4 gap-6">
           <div
-            v-for="(character, index) in characters"
-            :key="index"
-            class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
+            class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
           >
-            <div
-              class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
-            >
-              <img
-                v-if="character.image"
-                :src="character.image"
-                alt="角色图片"
-                class="w-full h-full object-cover"
-              />
-              <span v-else class="text-gray-500">角色图片</span>
-            </div>
-            <div class="character-info">
-              <h4 class="font-semibold text-white">{{ character.name }}</h4>
-              <p class="text-sm text-gray-400">{{ character.gender }}</p>
-              <p class="text-sm text-gray-400">{{ character.voice }}</p>
-            </div>
+            <img
+              v-if="scene.image"
+              :src="scene.image"
+              alt="场景图片"
+              class="w-full h-full object-cover"
+            />
+            <span v-else class="text-gray-500">场景图片</span>
           </div>
-        </div>
-      </div>
-
-      <!-- 已创建场景列表 -->
-      <div class="scenes-list mt-16">
-        <h3 class="text-xl font-semibold text-white mb-6">已创建场景</h3>
-        <div class="scenes-grid grid grid-cols-4 gap-6">
-          <div
-            v-for="(scene, index) in scenes"
-            :key="index"
-            class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
-          >
-            <div
-              class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
-            >
-              <img
-                v-if="scene.image"
-                :src="scene.image"
-                alt="场景图片"
-                class="w-full h-full object-cover"
-              />
-              <span v-else class="text-gray-500">场景图片</span>
-            </div>
-            <div class="character-info">
-              <h4 class="font-semibold text-white">{{ scene.name }}</h4>
-            </div>
+          <div class="character-info">
+            <h4 class="font-semibold text-white">{{ scene.name }}</h4>
           </div>
         </div>
       </div>
@@ -102,10 +99,10 @@
       <el-dialog
         v-model="showAddCharacterModal"
         title="新增角色"
-        width="80%"
-        class="character-dialog"
+        width="60%"
         :close-on-click-modal="false"
-        :custom-class="'modal-custom-bg'"
+        :custom-class="'modal-custom-bg character-dialog'"
+        :z-index="1000"
       >
         <div class="modal-body flex h-[calc(100%-60px)]">
           <!-- 左侧角色信息编辑区 -->
@@ -261,10 +258,10 @@
       <el-dialog
         v-model="showAddSceneModal"
         title="新增场景"
-        width="80%"
-        class="scene-dialog"
+        width="60%"
         :close-on-click-modal="false"
-        :custom-class="'modal-custom-bg'"
+        :custom-class="'modal-custom-bg scene-dialog'"
+        :z-index="1000"
       >
 
         <!-- 弹窗主体内容 -->
@@ -550,7 +547,7 @@ const saveScene = () => {
   position: relative;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
+  background: #1d212d;
   color: #f3f4f6;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   border-radius: 12px;
@@ -574,7 +571,7 @@ const saveScene = () => {
   gap: 12px;
   margin-bottom: 24px;
   padding: 16px;
-  background: rgba(30, 30, 30, 0.9);
+  background: #1d212d;
   border: 2px solid rgba(75, 85, 99, 0.4);
   border-radius: 12px;
   backdrop-filter: blur(10px);
@@ -651,7 +648,7 @@ const saveScene = () => {
   justify-content: center;
   border: 2px solid rgba(136, 162, 185, 0.3);
   border-radius: 16px;
-  background: rgba(30, 30, 30, 0.8);
+  background: #292f3f;
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -680,6 +677,11 @@ const saveScene = () => {
   justify-content: center;
   z-index: 1000;
   backdrop-filter: blur(8px);
+}
+
+/* 弹窗样式重置 - 确保居中显示 */
+:deep(.el-dialog__wrapper) {
+  background-color: rgba(29, 33, 45, 0.95) !important;
 }
 
 .character-modal {
@@ -996,7 +998,7 @@ const saveScene = () => {
 }
 
 .character-card.selected {
-  border-color: rgba(75, 85, 99, 0.7);
+  border-color: transparent;
   box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.15);
   background: rgba(75, 85, 99, 0.1);
 }
@@ -1005,7 +1007,7 @@ const saveScene = () => {
   height: 120px;
   border-radius: 12px;
   overflow: hidden;
-  border: 2px solid rgba(75, 85, 99, 0.4);
+  border: 2px solid transparent;
 }
 
 /* 新增角色按钮 */
@@ -1017,7 +1019,7 @@ const saveScene = () => {
 .operation-box:hover {
   transform: scale(1.05);
   box-shadow: 0 8px 24px rgba(75, 85, 99, 0.4);
-  border-color: rgba(75, 85, 99, 0.7);
+  border-color: transparent;
 }
 
 /* 导航按钮 */
@@ -1027,7 +1029,7 @@ const saveScene = () => {
   align-items: center;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid rgba(75, 85, 99, 0.3);
+  border-top: 1px solid transparent;
   gap: 16px;
 }
 
