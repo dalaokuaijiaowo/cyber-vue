@@ -1,13 +1,8 @@
 <template>
   <div class="step2-assets">
     <!-- 顶部进度条 - 直接放在页面中 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: '#1d212d', border: 'none' }">
-      <el-progress
-        :percentage="progress"
-        :stroke-width="10"
-        :format="() => '步骤 2/5: 角色与场景设定'"
-        :color="['#88a2b9', '#6d8da6', '#557a95']"
-      />
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '20px 0', backgroundColor: '#1d212d', border: 'none' }">
+      <StepIndicator :current-step="2" />
     </el-card>
     <!-- 中间标题 -->
     <div class="title-section text-center mb-12">
@@ -375,8 +370,11 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
 
+import StepIndicator from '../../components/ui/StepIndicator.vue'
+
 const store = useProjectStore()
-const progress = computed(() => (store.currentStep / 5) * 100)
+// const progress = computed(() => (store.currentStep / 5) * 100)
+
 // 角色数据类型
 interface Character {
   name: string

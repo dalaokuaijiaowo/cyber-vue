@@ -1,13 +1,8 @@
 <template>
   <el-container class="step4-storyboard">
     <!-- 顶部进度条 - 直接放在页面中 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
-      <el-progress
-        :percentage="progress"
-        :stroke-width="10"
-        :format="() => '步骤 4/5: 分镜与提示词'"
-        :color="['#88a2b9', '#6d8da6', '#557a95']"
-      />
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '20px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
+      <StepIndicator :current-step="4" />
     </el-card>
     <!-- 主内容区 -->
     <el-container class="main-content">
@@ -239,12 +234,12 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
 import type { Shot } from '../../stores/project'
-
+import StepIndicator from '../../components/ui/StepIndicator.vue'
 const store = useProjectStore()
 const router = useRouter()
 
 // 计算进度条宽度
-const progress = computed(() => (4 / 5) * 100)
+// const progress = computed(() => (4 / 5) * 100)
 
 // 当前选中的分镜ID
 const activeShotId = ref(

@@ -1,78 +1,63 @@
 <template>
   <div class="step1-breakdown">
-    <!-- 顶部进度条 - 直接放在页面中 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '10px 0', backgroundColor: '#1d212d', border: 'none' }">
-      <el-progress
-        :percentage="progress"
-        :stroke-width="10"
-        :format="() => '步骤 1/5: 剧本拆解'"
-        :color="['#88a2b9', '#6d8da6', '#557a95']"
-      />
-    </el-card>
-    <el-container class="main-container">
-      <!-- 左侧控制面板 -->
-      <el-aside width="25%" class="left-panel">
-        <!-- 视频比例选择 -->
-        <div class="section-title mb-4">
-          <el-icon><VideoCamera /></el-icon>
-          视频比例
-        </div>
-        <el-row :gutter="10" class="mb-6">
-          <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
-            <el-button
-              type="primary"
-              :plain="selectedRatio !== ratio.value"
-              :round="true"
-              @click="selectedRatio = ratio.value"
-              class="w-full"
-              :size="'large'"
-            >
-              {{ ratio.label }}
-            </el-button>
-          </el-col>
-        </el-row>
-
-        <!-- 风格选择 -->
-        <div class="section-title mb-4">
-          <el-icon><Brush /></el-icon>
-          风格选择
-        </div>
-        <el-row :gutter="10">
-          <el-col :span="8" v-for="style in styleOptions" :key="style.value">
-            <div
-              @click="store.scriptStyle = style.value"
-              class="style-card"
-              :class="{ 'selected': store.scriptStyle === style.value }"
-            >
-              <div class="style-image">
-                <img src="@/assets/img/1.png" alt="风格图片" class="w-full h-full object-cover">
-              </div>
-              <div class="style-label">{{ style.label }}</div>
-            </div>
-          </el-col>
-        </el-row>
-      </el-aside>
-
-      <!-- 右侧内容区 -->
-      <el-main class="right-panel">
-
-      <!-- 文本框 -->
+    <aside class="left-panel">
       <div class="section-title mb-4">
-        <el-icon><Document /></el-icon>
-        视频脚本
+        <el-icon><VideoCamera /></el-icon>
+        视频比例
       </div>
-      <el-input
-        v-model="store.scriptRaw"
-        type="textarea"
-        :rows="15"
-        placeholder="请输入你的视频脚本内容..."
-        class="script-textarea"
-        resize="none"
-        style="flex: 1;"
-      />
+      <el-row :gutter="10" class="mb-6">
+        <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
+          <el-button
+            type="primary"
+            :plain="selectedRatio !== ratio.value"
+            :round="true"
+            @click="selectedRatio = ratio.value"
+            class="w-full"
+            :size="'large'"
+          >
+            {{ ratio.label }}
+          </el-button>
+        </el-col>
+      </el-row>
 
-      <!-- 底部按钮 -->
-      <div class="button-section">
+      <div class="section-title mb-4">
+        <el-icon><Brush /></el-icon>
+        风格选择
+      </div>
+      <el-row :gutter="10">
+        <el-col :span="8" v-for="style in styleOptions" :key="style.value">
+          <div
+            @click="store.scriptStyle = style.value"
+            class="style-card"
+            :class="{ 'selected': store.scriptStyle === style.value }"
+          >
+            <div class="style-image">
+              <img src="@/assets/img/1.png" alt="风格图片" class="w-full h-full object-cover">
+            </div>
+            <div class="style-label">{{ style.label }}</div>
+          </div>
+        </el-col>
+      </el-row>
+    </aside>
+
+    <main class="right-panel">
+      
+      <div class="panel-header">
+        <StepIndicator :current-step="1" />
+      </div>
+
+      <div class="panel-body">
+        <el-input
+          v-model="store.scriptRaw"
+          type="textarea"
+          placeholder="输入您想生成的视频内容
+例如:温暖阳光下的实景摄影，两个笑容灿烂的小朋友在翠绿草坪上享受野餐，他们身穿色彩鲜艳的夏季服装，一个穿着条纹T恤，另一个则是碎花连衣裙、展现出童真的活泼与快乐、孩子们正围坐在铺开的格子野餐布旁，面前摆放着装满三明治、水果和果汁的篮子。背景是一片广阔的公园景色，远处有嬉戏的儿童和悠闲散步的家庭，营造出轻松愉快的周未氛围，采用自然光拍摄，捕捉到孩子们纯真无那的笑容和互动瞬间，展现出家庭温馨与友情的美好。中景，略微俯视的角度，以展现整个野餐场景。"
+          class="script-textarea"
+          resize="none"
+        />
+      </div>
+
+      <div class="panel-footer">
         <el-button
           type="primary"
           :disabled="!store.scriptRaw.trim()"
@@ -81,23 +66,24 @@
           round
           class="w-48"
         >
-          <el-icon><ArrowRight /></el-icon>
+          <el-icon class="mr-2"><ArrowRight /></el-icon>
           剧本拆解
         </el-button>
       </div>
-    </el-main>
-    </el-container>
-</div>
+
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
-import { computed } from 'vue'
-import { VideoCamera, Brush, Document, ArrowRight } from '@element-plus/icons-vue'
+// import { computed } from 'vue'
+import { VideoCamera, Brush, ArrowRight } from '@element-plus/icons-vue'
+import StepIndicator from '../../components/ui/StepIndicator.vue'
 
-const progress = computed(() => (store.currentStep / 5) * 100)
+// const progress = computed(() => (store.currentStep / 5) * 100)
 const store = useProjectStore()
 // 视频比例选项
 const selectedRatio = ref('16:9')
@@ -149,55 +135,117 @@ const goToStep2 = () => {
 </script>
 
 <style scoped>
+/* 全局容器：保持深色底板 */
 .step1-breakdown {
-  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #333333 100%);
-  border-radius: 12px;
-  box-shadow: 0 0 30px rgba(136, 162, 185, 0.2);
-  overflow: hidden;
+  background-color: transparent; /* 底板颜色 */
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row; /* 左右布局 */
+  gap: 24px; /* 卡片间距 */
+  padding: 24px 0;
+  box-sizing: border-box;
+  align-items: stretch;
+
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+/* --- B区：左侧配置面板 (独立盒子) --- */
+.left-panel {
+  /* 宽度调整：约 1/5，建议使用固定最小宽度防止内容挤压，或 flex-basis */
+  flex: 0 0 280px; 
+  /* height: 100%; */
+  
+  /* 样式重构：独立的深色卡片 */
+  background-color: rgb(28, 33, 45); /* 用户指定颜色 #1c212d */
+  border-radius: 16px; /* 圆角 */
+  padding: 20px;       /* 内边距 */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); /* 增加立体感 */
+  
   display: flex;
   flex-direction: column;
-  height: 100%;
-  border: none;
+  overflow-y: auto;
 }
 
-/* 主容器 */
-.main-container {
+/* --- C区：右侧工作台面板 (核心卡片) --- */
+.right-panel {
+  /* 宽度调整：占据剩余所有空间 */
   flex: 1;
-  overflow: hidden;
-}
-
-/* 进度条区域 */
-.progress-section {
-  width: 100%;
-  margin: 0;
-  border-radius: 0;
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
-}
-
-/* 左侧控制面板 */
-.left-panel {
-  background: #1d212d;
-  border-radius: 12px;
-  padding: 20px;
+  /* height: 100%; */
+  
+  /* 样式重构：与左侧一致的深色卡片 */
+  background-color: rgb(28, 33, 45); /* 颜色 #1c212d */
+  border-radius: 16px;
+  padding: 16px; /* 内边距 */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  
   display: flex;
   flex-direction: column;
   gap: 24px;
-  box-shadow: 0 0 20px rgba(136, 162, 185, 0.1);
-  overflow-y: auto;
-  border: none;
+  box-sizing: border-box;
 }
 
-/* 右侧内容区 */
-.right-panel {
-  background: #1d212d;
-  border-radius: 12px;
-  padding: 20px;
+/* C区内部结构 */
+.panel-header { 
+  flex: 0 0 auto; 
+  width: 100%; 
+}
+.panel-body { 
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  box-shadow: 0 0 20px rgba(136, 162, 185, 0.1);
-  border: none;
+  flex-direction: column; 
+  min-height: 0; 
+}
+.panel-footer { 
+  flex: 0 0 auto;
+  display: flex; 
+  justify-content: center; 
+  padding-top: 16px; 
+}
+
+/* 文本域样式微调，适配新背景 */
+.script-textarea {
+  flex: 1;
+  height: 100%;
+}
+
+/* 输入框样式微调 */
+:deep(.script-textarea .el-textarea__inner) {
+  height: 100%;
+  /* 背景色加深：使用比卡片色 rgb(28,33,45) 更黑的颜色，例如纯黑带透度或 #0f1219 */
+  background-color: rgb(40, 47, 63) !important;
+  /* border: 1px solid rgba(255, 255, 255, 0.08); */
+  border: none !important; 
+  border-radius: 12px; /* 更加圆润 */
+  
+  color: #e2e8f0;
+  font-family: 'Courier New', monospace;
+  font-size: 15px; /* 稍微加大字号 */
+  line-height: 1.6;
+  padding: 20px; /* 更舒适的输入间距 */
+  resize: none;
+  box-shadow: none !important;
+}
+
+/* 聚焦时的光效 */
+/* :deep(.script-textarea .el-textarea__inner:focus) {
+  background-color: rgba(0, 0, 0, 0.4);
+  border-color: #3b82f6;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 1px #3b82f6;
+} */
+
+/* 标题样式统一 */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #94a3b8; /* 稍淡一点的标题色 */
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* 面板标题 */

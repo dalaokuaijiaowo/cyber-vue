@@ -90,7 +90,6 @@ const navItems = ref<NavItem[]>([
   { id: 'home', label: '首页', icon: 'home', path: '/' },
   { id: 'video-generate', label: '视频生成', icon: 'video', path: '/project/breakdown' },
   { id: 'image-generate', label: '图片生成', icon: 'image', path: '/image-generate' },
-  { id: 'recent-chats', label: '最近对话', icon: 'message', path: '/recent-chats' },
 ])
 
 // 模拟最近对话数据
@@ -150,7 +149,7 @@ const navigateTo = (path?: string) => {
 /* 侧边栏样式
 */
 .cyber-sidebar {
-  width: 260px; /* 舒适的宽度 */
+  width: 180px; /* 舒适的宽度 */
   height: 100vh;
   background-color: #0d0e12; /* 极深蓝灰色背景 */
   /* border-right: 1px solid rgba(255, 255, 255, 0.05); 极细分割线 */
@@ -351,8 +350,8 @@ const navigateTo = (path?: string) => {
   flex-direction: column;
 
   /* 关键修改 1: 添加左侧圆角，消除生硬的直线边界 */
-  border-top-left-radius: 30px;
-  border-bottom-left-radius: 30px;
+  /* border-top-left-radius: 30px;
+  border-bottom-left-radius: 30px; */
 
   /* 关键修改 2: 确保圆角内的子元素（如Header）也被裁切 */
   overflow: hidden;

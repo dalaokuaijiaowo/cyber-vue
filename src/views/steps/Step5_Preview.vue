@@ -2,13 +2,8 @@
   <div class="step5-preview-wrapper">
     <!-- 顶部进度条 - 放在最外层，使用绝对定位覆盖整个容器顶部 -->
     <div class="progress-section">
-      <div class="progress-container">
-        <progress
-          class="custom-progress"
-          :value="progress"
-          max="100"
-        />
-        <div class="progress-text">步骤 5/5: 视频生成</div>
+      <div style="width: 100%; padding: 10px 0;">
+        <StepIndicator :current-step="5" />
       </div>
     </div>
 
@@ -496,15 +491,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
+import StepIndicator from '../../components/ui/StepIndicator.vue'
 
 const store = useProjectStore()
 const router = useRouter()
 
 // 计算进度条宽度
-const progress = computed(() => (5 / 5) * 100)
+// const progress = computed(() => (5 / 5) * 100)
 
 // 活跃标签页
 const activeTab = ref('cover')
