@@ -145,7 +145,7 @@ const goToStep2 = () => {
   height: 100%;
   display: flex;
   flex-direction: row; /* 左右布局 */
-  gap: 8px; /* 卡片间距 */
+  gap: 12px; /* 卡片间距 */
   padding: 4px 0;
   margin-right: -20px;
   box-sizing: border-box;
@@ -159,10 +159,10 @@ const goToStep2 = () => {
 /* --- B区：左侧配置面板 (独立盒子) --- */
 .left-panel {
   /* 宽度调整：约 1/5，建议使用固定最小宽度防止内容挤压，或 flex-basis */
-  flex: 0 0 280px; 
+  flex: 0 0 320px; 
   /* height: 100%; */
   
-  /* 样式重构：独立的深色卡片 */
+  /* 独立的深色卡片 */
   background-color: rgb(28, 33, 45); /* 用户指定颜色 #1c212d */
   border-radius: 16px; /* 圆角 */
   padding: 24px 10px;       /* 内边距 */
@@ -179,7 +179,7 @@ const goToStep2 = () => {
   flex: 1;
   /* height: 100%; */
   
-  /* 样式重构：与左侧一致的深色卡片 */
+  /* 深色卡片 */
   background-color: rgb(28, 33, 45); /* 颜色 #1c212d */
   border-radius: 16px;
   padding: 16px 12px 16px 16px;
@@ -214,7 +214,7 @@ const goToStep2 = () => {
 
 .breakdown-btn {
   /* 2. 形状与尺寸 */
-  width: 200px !important;
+  width: 240px !important;
   height: 48px !important;
   border-radius: 12px !important; /* 圆角 */
   border: none !important;

@@ -148,7 +148,7 @@ const navigateTo = (path?: string) => {
 /* 侧边栏样式
 */
 .cyber-sidebar {
-  width: 220px; /* 舒适的宽度 */
+  width: 200px; /* 舒适的宽度 */
   height: 100vh;
   background-color: #0d0e12; /* 极深蓝灰色背景 */
   /* border-right: 1px solid rgba(255, 255, 255, 0.05); 极细分割线 */
