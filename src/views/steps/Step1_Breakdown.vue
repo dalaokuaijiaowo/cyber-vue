@@ -2,42 +2,38 @@
   <div class="step1-breakdown">
     <aside class="left-panel">
       <div class="section-title mb-4">
-        <el-icon><VideoCamera /></el-icon>
         视频比例
       </div>
-      <el-row :gutter="10" class="mb-6">
-        <el-col :span="12" v-for="ratio in videoRatioOptions" :key="ratio.value">
-          <el-button
-            type="primary"
-            :plain="selectedRatio !== ratio.value"
-            :round="true"
-            @click="selectedRatio = ratio.value"
-            class="w-full"
-            :size="'large'"
-          >
-            {{ ratio.label }}
-          </el-button>
-        </el-col>
-      </el-row>
+      <div class="ratio-grid mb-6">
+        <button
+          v-for="ratio in videoRatioOptions"
+          :key="ratio.value"
+          class="ratio-item"
+          :class="{ 'selected': selectedRatio === ratio.value }"
+          @click="selectedRatio = ratio.value"
+        >
+          <div class="ratio-icon" :style="getIconStyle(ratio.value)"></div>
+          {{ ratio.label }}
+        </button>
+      </div>
 
       <div class="section-title mb-4">
-        <el-icon><Brush /></el-icon>
         风格选择
       </div>
-      <el-row :gutter="10">
-        <el-col :span="8" v-for="style in styleOptions" :key="style.value">
-          <div
-            @click="store.scriptStyle = style.value"
-            class="style-card"
-            :class="{ 'selected': store.scriptStyle === style.value }"
-          >
-            <div class="style-image">
-              <img src="@/assets/img/1.png" alt="风格图片" class="w-full h-full object-cover">
-            </div>
-            <div class="style-label">{{ style.label }}</div>
+      <div class="style-grid">
+        <div
+          v-for="style in styleOptions"
+          :key="style.value"
+          class="style-item"
+          :class="{ 'selected': store.scriptStyle === style.value }"
+          @click="store.scriptStyle = style.value"
+        >
+          <div class="style-img-box">
+            <img src="@/assets/img/1.png" alt="风格预览" class="style-img">
           </div>
-        </el-col>
-      </el-row>
+          <div class="style-label">{{ style.label }}</div>
+        </div>
+      </div>
     </aside>
 
     <main class="right-panel">
@@ -60,13 +56,10 @@
       <div class="panel-footer">
         <el-button
           type="primary"
-          :disabled="!store.scriptRaw.trim()"
           @click="goToStep2"
           :size="'large'"
-          round
-          class="w-48"
+          class="breakdown-btn"
         >
-          <el-icon class="mr-2"><ArrowRight /></el-icon>
           剧本拆解
         </el-button>
       </div>
@@ -80,7 +73,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
 // import { computed } from 'vue'
-import { VideoCamera, Brush, ArrowRight } from '@element-plus/icons-vue'
+// import { VideoCamera, Brush } from '@element-plus/icons-vue'
 import StepIndicator from '../../components/ui/StepIndicator.vue'
 
 // const progress = computed(() => (store.currentStep / 5) * 100)
@@ -88,13 +81,23 @@ const store = useProjectStore()
 // 视频比例选项
 const selectedRatio = ref('16:9')
 const videoRatioOptions = [
-  { label: '16:9', value: '16:9' },
+  { label: '16:9', value: '16:9' }, // 第一行
   { label: '9:16', value: '9:16' },
   { label: '1:1', value: '1:1' },
-  { label: '21:9', value: '21:9' },
-  { label: '4:3', value: '4:3' },
+  { label: '4:3', value: '4:3' },   // 第二行
   { label: '3:4', value: '3:4' },
 ]
+
+const getIconStyle = (ratio: string) => {
+  const sizeMap: Record<string, { width: string; height: string }> = {
+    '16:9': { width: '16px', height: '9px' },
+    '9:16': { width: '9px', height: '16px' },
+    '1:1':  { width: '12px', height: '12px' },
+    '4:3':  { width: '14px', height: '10px' }, // 约等于 1.33，微调以适配视觉
+    '3:4':  { width: '10px', height: '14px' },
+  }
+  return sizeMap[ratio] || { width: '12px', height: '12px' }
+}
 
 // 风格选项
 // const selectedStyle = ref('realistic');
@@ -138,12 +141,13 @@ const goToStep2 = () => {
 /* 全局容器：保持深色底板 */
 .step1-breakdown {
   background-color: transparent; /* 底板颜色 */
-  width: 100%;
+  width: calc(100% + 20px);
   height: 100%;
   display: flex;
   flex-direction: row; /* 左右布局 */
-  gap: 24px; /* 卡片间距 */
-  padding: 24px 0;
+  gap: 8px; /* 卡片间距 */
+  padding: 4px 0;
+  margin-right: -20px;
   box-sizing: border-box;
   align-items: stretch;
 
@@ -161,7 +165,7 @@ const goToStep2 = () => {
   /* 样式重构：独立的深色卡片 */
   background-color: rgb(28, 33, 45); /* 用户指定颜色 #1c212d */
   border-radius: 16px; /* 圆角 */
-  padding: 20px;       /* 内边距 */
+  padding: 24px 10px;       /* 内边距 */
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); /* 增加立体感 */
   
   display: flex;
@@ -178,7 +182,7 @@ const goToStep2 = () => {
   /* 样式重构：与左侧一致的深色卡片 */
   background-color: rgb(28, 33, 45); /* 颜色 #1c212d */
   border-radius: 16px;
-  padding: 16px; /* 内边距 */
+  padding: 16px 12px 16px 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   
   display: flex;
@@ -190,7 +194,10 @@ const goToStep2 = () => {
 /* C区内部结构 */
 .panel-header { 
   flex: 0 0 auto; 
-  width: 100%; 
+  width: 100%;
+  transform: scale(0.85);       /* 整体缩小至 85% */
+  transform-origin: center top; /* 保持居中并置顶 */
+  margin-bottom: -10px;         /* 抵消缩放后下方产生的多余空白，拉近与输入框距离 */ 
 }
 .panel-body { 
   flex: 1;
@@ -202,7 +209,42 @@ const goToStep2 = () => {
   flex: 0 0 auto;
   display: flex; 
   justify-content: center; 
-  padding-top: 16px; 
+  padding-top: 0; 
+}
+
+.breakdown-btn {
+  /* 2. 形状与尺寸 */
+  width: 200px !important;
+  height: 48px !important;
+  border-radius: 12px !important; /* 圆角 */
+  border: none !important;
+  
+  /* 1. 颜色与渐变 (始终保持 青 -> 紫/粉) */
+  /* 无论逻辑上是否可行，视觉上永远是这个渐变 */
+  background: linear-gradient(90deg, #22d3ee 0%, #c026d3 100%) !important;
+  
+  /* 3. 文字排印 */
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  letter-spacing: 1px;
+  
+  /* 强制覆盖可能的默认状态 */
+  opacity: 1 !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+}
+
+/* 悬停效果：始终有效 */
+.breakdown-btn:hover {
+  opacity: 0.9 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(192, 38, 211, 0.4);
+}
+
+/* 点击反馈 */
+.breakdown-btn:active {
+  transform: translateY(0);
 }
 
 /* 文本域样式微调，适配新背景 */
@@ -218,7 +260,7 @@ const goToStep2 = () => {
   background-color: rgb(40, 47, 63) !important;
   /* border: 1px solid rgba(255, 255, 255, 0.08); */
   border: none !important; 
-  border-radius: 12px; /* 更加圆润 */
+  border-radius: 16px !important; /* 更加圆润 */
   
   color: #e2e8f0;
   font-family: 'Courier New', monospace;
@@ -238,25 +280,27 @@ const goToStep2 = () => {
 
 /* 标题样式统一 */
 .section-title {
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 600;
-  color: #94a3b8; /* 稍淡一点的标题色 */
+  color:rgb(199,205,213); 
   letter-spacing: 0.5px;
   text-transform: uppercase;
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 20px !important; 
+  padding-left: 4px;
 }
 
 /* 面板标题 */
-.section-title {
+/* .section-title {
   font-size: 18px;
   font-weight: 600;
   color: #ffffff;
   display: flex;
   align-items: center;
   gap: 8px;
-}
+} */
 
 /* 文本框区域 */
 .text-input-section {
@@ -278,40 +322,150 @@ const goToStep2 = () => {
 }
 
 /* 风格选择卡片样式 */
-.style-card {
+.ratio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* 让第4个和第5个元素（第二行的两个）占据合适的宽度，或者直接左对齐 */
+/* 如果你想让第二行的两个按钮宽度和第一行一样，不需要额外 CSS */
+/* 如果你想让第二行两个按钮平分总宽度，可以用 grid-column 技巧，但通常 3列网格下直接排列视觉最整齐 */
+
+.ratio-item {
+  height: 36px;
+  border-radius: 12px;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  
+  /* 修改：背景色改为 rgb(40, 47, 63)，与 C 区输入框一致 */
+  background-color: rgb(40, 47, 63);
+  border: 1px solid transparent; /* 预留边框位 */
+  color: #94a3b8;
   cursor: pointer;
-  border-radius: 6px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  border: 2px solid transparent;
-  background-color: rgba(34, 34, 34, 0.8);
-  margin-bottom: 8px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.style-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+.ratio-item:hover {
+  background-color: rgb(50, 57, 73); /* 悬停微亮 */
 }
 
-.style-card.selected {
-  border-color: #409eff;
-  box-shadow: 0 0 8px rgba(64, 158, 255, 0.5);
+.ratio-icon {
+  border: 1.5px solid currentColor; /* 使用当前文字颜色 (currentColor) */
+  border-radius: 1px; /* 极小的圆角，保持矩形感但不过于尖锐 */
+  margin-right: 8px;  /* 图标与文字的间距 */
+  box-sizing: border-box;
+  opacity: 0.8; /* 稍微降低透明度，让文字更突出 */
 }
 
-.style-image {
-  width: 100%;
-  height: 60px;
-  overflow: hidden;
-  border-bottom: 1px solid transparent;
-}
-
-.style-label {
-  text-align: center;
-  padding: 6px;
-  font-size: 12px;
-  font-weight: 500;
+/* 选中状态 */
+.ratio-item.selected {
   color: #ffffff;
-  background-color: rgba(34, 34, 34, 0.9);
+  border: 2px solid transparent;
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  /* 修改：渐变底色同步为 rgb(40, 47, 63) */
+  background-image: linear-gradient(rgb(40, 47, 63), rgb(40, 47, 63)), linear-gradient(90deg, #22d3ee, #c026d3);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.15);
+}
+
+
+/* === 2. 风格选择 (Style Selection) - 整体卡片式宫格 === */
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* 核心修改：style-item 现在是整个卡片的容器 */
+.style-item {
+  /* 1. 布局模式：垂直堆叠 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  
+  /* 2. 容器外观：背景色与 C 区输入框一致 */
+  background-color: rgb(40, 47, 63);
+  border-radius: 12px; /* 外框大圆角 */
+  
+  /* 3. 内边距！ */
+  padding: 3px; 
+  
+  /* 边框预留 */
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+/* 悬停效果：整体微亮或微浮起 */
+.style-item:hover {
+  background-color: rgb(50, 57, 73);
+  transform: translateY(-2px);
+}
+
+/* --- 选中状态 (Selected) --- */
+.style-item.selected {
+  /* 渐变边框黑科技 */
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  /* 双层背景：内层深色，外层渐变 */
+  background-image: linear-gradient(rgb(40, 47, 63), rgb(40, 47, 63)), linear-gradient(90deg, #22d3ee, #c026d3);
+  
+  box-shadow: 0 0 15px rgba(34, 211, 238, 0.15);
+}
+
+/* --- 图片区域 --- */
+.style-img-box {
+  width: 100%;
+  /* 保持 4:3 比例，视觉重心 */
+  aspect-ratio: 4 / 3;
+  
+  /* 内图圆角：稍小于外框，看起来更协调 */
+  border-radius: 8px; 
+  overflow: hidden;
+  
+  background-color: #1d212d; /* 图片加载前的占位色 */
+}
+
+.style-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+/* 悬停时图片微放大 */
+.style-item:hover .style-img {
+  transform: scale(1.1);
+}
+
+/* --- 文字区域 --- */
+.style-label {
+  /* 布局调整：文字在 padding 内部 */
+  margin-top: 8px;   /* 图文间距 */
+  margin-bottom: 2px; /* 底部留白 */
+  
+  font-size: 12px;
+  color: #94a3b8; /* 默认灰 */
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.2;
+  transition: color 0.3s ease;
+}
+
+/* 选中状态文字高亮 */
+.style-item.selected .style-label {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
 }
 
 /* 未选中状态的按钮样式 */

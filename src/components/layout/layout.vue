@@ -59,20 +59,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   HomeFilled,
   VideoCamera,
   Picture,
   Message,
-  Clock, // 新增
-  Setting, // 新增
+  Clock, 
 } from '@element-plus/icons-vue'
 
-const props = defineProps<{
-  pageTitle?: string
-}>()
+// const props = defineProps<{
+//   pageTitle?: string
+// }>()
 
 const router = useRouter()
 const route = useRoute()
@@ -149,7 +148,7 @@ const navigateTo = (path?: string) => {
 /* 侧边栏样式
 */
 .cyber-sidebar {
-  width: 180px; /* 舒适的宽度 */
+  width: 220px; /* 舒适的宽度 */
   height: 100vh;
   background-color: #0d0e12; /* 极深蓝灰色背景 */
   /* border-right: 1px solid rgba(255, 255, 255, 0.05); 极细分割线 */
