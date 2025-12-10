@@ -35,11 +35,14 @@ export interface Shot {
   cameraMove: 'static' | 'pan' | 'zoom-in' | 'zoom-out' | 'tilt'
   tone: 'cold' | 'warm' | 'dark' | 'bright'
 
-  // 修复：Step3 中绑定了 gender，需在此定义
+  // Step3 中绑定了 gender，需在此定义
   gender?: 'male' | 'female' | 'unknown'
+  characterId?: string // 关联的角色 Asset ID
+  sceneAssetId?: string // 关联的场景 Asset ID
 
   // 结果图与状态
   image: string
+  video?: string // 支持视频上传预览
   status: 'idle' | 'generating' | 'done' | 'error'
 }
 
@@ -79,6 +82,34 @@ export interface ExportConfig {
 // ==========================================
 
 export const useProjectStore = defineStore('project', () => {
+  // [新增] Security: 转义特殊字符，防止 XSS/注入
+  function escapeHtml(str: string): string {
+    if (typeof str !== 'string') return str
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;')
+  }
+
+  // [新增] Security: 深度递归清洗对象
+  function sanitizePayload<T>(data: T): T {
+    if (Array.isArray(data)) {
+      return (data as unknown[]).map(item => sanitizePayload(item)) as unknown as T
+    }
+    if (data !== null && typeof data === 'object') {
+      const cleanData: Record<string, unknown> = {}
+      for (const key in data) {
+        cleanData[key] = sanitizePayload((data as Record<string, unknown>)[key])
+      }
+      return cleanData as unknown as T
+    }
+    if (typeof data === 'string') {
+      return escapeHtml(data as string) as unknown as T
+    }
+    return data
+  }
   // --------------------------------------------------
   // State (数据层)
   // --------------------------------------------------
@@ -337,6 +368,16 @@ export const useProjectStore = defineStore('project', () => {
   }
 
   async function generateVideo() {
+    //  Security: 在提交给后端 API 前，组装并彻底清洗数据
+    const rawPayload = {
+      script: scriptRaw.value,
+      shots: shots.value,
+      config: config.value
+    }
+    const safePayload = sanitizePayload(rawPayload)
+    
+    // TODO: 将 safePayload 发送给真实 API
+    // await api.post('/generate', safePayload)
     // 模拟生成过程
     await new Promise((resolve) => setTimeout(resolve, 2000))
     // 设置生成的视频链接 (示例视频)
@@ -364,15 +405,17 @@ export const useProjectStore = defineStore('project', () => {
       throw new Error('导出失败：未选择背景音乐，请在预览页设置。')
     }
 
+    const cleanData = sanitizePayload({
+      script: scriptRaw.value,
+      assets: assets.value,
+      shots: shots.value,
+      config: config.value,
+    })
+
     const output = {
       project: 'CyberVideo',
       version: '1.0',
-      data: {
-        script: scriptRaw.value,
-        assets: assets.value,
-        shots: shots.value,
-        config: config.value,
-      },
+      data: cleanData,
     }
     console.log('Exporting Project:', output)
     return output

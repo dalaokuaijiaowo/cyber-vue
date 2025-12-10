@@ -44,11 +44,14 @@
                 <div class="properties-grid">
                   <div class="info-item">
                     <label class="info-label">地点</label>
-                    <el-select v-model="selectedLocation" class="select-input">
-                      <el-option value="">选择地点</el-option>
-                      <el-option value="city">城市</el-option>
-                      <el-option value="forest">森林</el-option>
-                      <el-option value="space">太空</el-option>
+                    <el-select v-model="sceneShots[0].sceneAssetId" class="select-input" placeholder="选择场景">
+                      <el-option label="不指定" value="" />
+                      <el-option
+                        v-for="scene in availableScenes"
+                        :key="scene.id"
+                        :label="scene.name"
+                        :value="scene.id"
+                      />
                     </el-select>
                   </div>
 
@@ -64,9 +67,14 @@
 
                   <div class="info-item">
                     <label class="info-label">角色</label>
-                    <el-select v-model="sceneShots[0].gender" class="select-input">
-                      <el-option value="male">角色1</el-option>
-                      <el-option value="female">角色2</el-option>
+                    <el-select v-model="sceneShots[0].characterId" class="select-input" placeholder="选择角色">
+                      <el-option label="不指定" value="" />
+                      <el-option
+                        v-for="char in availableCharacters"
+                        :key="char.id"
+                        :label="char.name"
+                        :value="char.id"
+                      />
                     </el-select>
                   </div>
                 </div>
@@ -99,15 +107,31 @@
                       </div>
                       <label class="section-label">添加媒体</label>
                       <div class="upload-buttons">
-                        <el-button type="primary" plain>
+                        <input
+                          type="file"
+                          accept="video/*"
+                          class="hidden"
+                          style="display: none"
+                          @change="(e) => handleFileChange(e, 'video', shot)"
+                        />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          class="hidden"
+                          style="display: none"
+                          @change="(e) => handleFileChange(e, 'image', shot)"
+                        />
+
+                        <el-button type="primary" plain @click="triggerUpload('video', $event)">
                           <el-icon class="upload-icon text-white"><VideoPlay /></el-icon>
-                          添加视频
+                          {{ shot.video ? '更换视频' : '添加视频' }}
                         </el-button>
-                        <el-button type="primary" plain>
+                        <el-button type="primary" plain @click="triggerUpload('image', $event)">
                           <el-icon class="upload-icon text-white"><Picture /></el-icon>
-                          添加图片
+                          {{ shot.image ? '更换图片' : '添加图片' }}
                         </el-button>
                       </div>
+                      <div v-if="shot.video" class="text-xs text-green-400 mt-1" style="font-size: 12px; color: #4ade80; margin-top: 4px;">已添加视频预览</div>
                     </div>
 
                     <div class="camera-language">
@@ -245,11 +269,45 @@ const store = useProjectStore()
 const router = useRouter()
 
 // 表单数据
-const selectedLocation = ref('')
 const selectedFunction = ref('')
 
+const availableCharacters = computed(() => 
+  store.assets.filter(a => a.type === 'character')
+)
+const availableScenes = computed(() => 
+  store.assets.filter(a => a.type === 'scene')
+)
 // 计算进度条宽度
 // const progress = computed(() => (3 / 5) * 100)
+
+// 触发隐藏 input 的点击事件
+const triggerUpload = (type: 'video' | 'image', event: Event) => {
+  // 获取点击按钮的父容器
+  const btn = event.currentTarget as HTMLElement
+  const parent = btn.parentElement
+  if (!parent) return
+  
+  // 查找对应的 input 元素并点击
+  const selector = type === 'video' ? 'input[accept="video/*"]' : 'input[accept="image/*"]'
+  const input = parent.querySelector(selector) as HTMLInputElement
+  input?.click()
+}
+
+//  处理文件选择，生成预览链接
+const handleFileChange = (event: Event, type: 'video' | 'image', shot: Shot) => {
+  const input = event.target as HTMLInputElement
+  if (input.files && input.files[0]) {
+    const file = input.files[0]
+    // 使用 URL.createObjectURL 生成本地预览地址
+    const url = URL.createObjectURL(file)
+    
+    if (type === 'video') {
+      shot.video = url // 将视频 URL 存入数据模型
+    } else {
+      shot.image = url // 将图片 URL 存入数据模型
+    }
+  }
+}
 
 // 按场景分组分镜
 const groupedShots = computed(() => {
