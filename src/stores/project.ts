@@ -139,6 +139,8 @@ export const useProjectStore = defineStore('project', () => {
       tone: 'bright',
       image: '',
       status: 'idle',
+      characterId: '',
+      sceneAssetId: '',
     })
   }
   const shots = ref<Shot[]>(initialShots)
@@ -296,7 +298,7 @@ export const useProjectStore = defineStore('project', () => {
       cameraMove: 'static' as const,
       tone: 'cold' as const,
       image: '',
-      status: 'idle' as const,
+      status: 'idle' as const
     }
 
     if (lastSceneShotIndex !== -1) {
@@ -375,7 +377,7 @@ export const useProjectStore = defineStore('project', () => {
       config: config.value
     }
     const safePayload = sanitizePayload(rawPayload)
-    
+
     // TODO: 将 safePayload 发送给真实 API
     // await api.post('/generate', safePayload)
     // 模拟生成过程
