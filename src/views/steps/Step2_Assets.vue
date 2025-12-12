@@ -1,181 +1,143 @@
 <template>
-  <div class="step2-assets">
-    <!-- 顶部进度条 - 直接放在页面中 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '20px 0', backgroundColor: '#1d212d', border: 'none' }">
-      <StepIndicator :current-step="2" />
-    </el-card>
-    <!-- 中间标题 -->
-    <div class="title-section text-center mb-12">
-      <h2 class="text-3xl font-bold text-white">请设置你的角色场景</h2>
-    </div>
+  <div class="step2-assets step-layout">
 
-    <!-- 操作框区域 -->
-    <div class="operation-boxes flex justify-center gap-16">
-      <!-- 新增角色框 -->
-      <div
-        class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
-        @click="showAddCharacterModal = true"
-      >
-        <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
-          <el-icon><User /></el-icon>
-        </div>
-        <h3 class="text-xl font-semibold text-white text-center">新增角色</h3>
+    <main class="right-panel">
+      <div class="panel-header">
+         <StepIndicator :current-step="2" />
       </div>
 
-      <!-- 新增场景框 -->
-      <div
-        class="operation-box bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-8 cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(107,114,128,0.5)] hover:scale-105"
-        @click="showAddSceneModal = true"
-      >
-        <div class="operation-icon text-4xl mb-4 text-[#6b7280]">
-          <el-icon><Picture /></el-icon>
+      <div class="panel-body custom-scroll">
+        <div class="title-section text-center mb-12">
+          <h2 class="text-3xl font-bold text-white">请设置你的角色场景</h2>
         </div>
-        <h3 class="text-xl font-semibold text-white text-center">新增场景</h3>
-      </div>
-    </div>
 
-    <!-- 已创建角色列表 -->
-    <div class="characters-list mt-16">
-      <h3 class="text-xl font-semibold text-white mb-6">已创建角色</h3>
-      <div class="characters-grid grid grid-cols-4 gap-6">
-        <div
-          v-for="(character, index) in characters"
-          :key="index"
-          class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
-        >
+        <div class="cards-container">
+          
           <div
-            class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
+            v-for="asset in store.assets"
+            :key="asset.id"
+            class="asset-card"
           >
-            <img
-              v-if="character.image"
-              :src="character.image"
-              alt="角色图片"
-              class="w-full h-full object-cover"
-            />
-            <span v-else class="text-gray-500">角色图片</span>
+            <div class="asset-image-box">
+              <img :src="asset.image" class="asset-bg-img" alt="preview" />
+            </div>
+            
+            <div class="asset-info-below">
+              <div class="asset-name-row">{{ asset.name }}</div>
+              
+              <template v-if="asset.type === 'character'">
+                <div class="asset-meta-row" :style="{ color: getGenderColor(asset.gender) }">
+                  <el-icon><component :is="getGenderIcon(asset.gender)" /></el-icon>
+                  <span class="ml-1">{{ asset.gender === 'male' ? '男' : (asset.gender === 'female' ? '女' : '未知') }}</span>
+                </div>
+                
+                <div class="asset-meta-row voice-text">
+                  <el-icon><Microphone /></el-icon>
+                  <span class="ml-1">{{ asset.voice || '未设置配音' }}</span>
+                </div>
+              </template>
+              
+              </div>
           </div>
-          <div class="character-info">
-            <h4 class="font-semibold text-white">{{ character.name }}</h4>
-            <p class="text-sm text-gray-400">{{ character.gender }}</p>
-            <p class="text-sm text-gray-400">{{ character.voice }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- 已创建场景列表 -->
-    <div class="scenes-list mt-16">
-      <h3 class="text-xl font-semibold text-white mb-6">已创建场景</h3>
-      <div class="scenes-grid grid grid-cols-4 gap-6">
-        <div
-          v-for="(scene, index) in scenes"
-          :key="index"
-          class="character-card bg-[#1d212d] border-2 border-[#6b7280] rounded-12 p-4 cursor-pointer transition-all duration-300 hover:shadow-[0_0_15px_rgba(107,114,128,0.5)]"
-        >
           <div
-            class="character-image h-40 bg-gray-800 rounded-8 flex items-center justify-center mb-4 overflow-hidden"
+            v-for="(card, index) in actionCards"
+            :key="'action-' + index"
+            class="operation-card"
+            @click="card.action"
           >
-            <img
-              v-if="scene.image"
-              :src="scene.image"
-              alt="场景图片"
-              class="w-full h-full object-cover"
-            />
-            <span v-else class="text-gray-500">场景图片</span>
+            <div class="card-icon">
+              <el-icon><component :is="card.icon" /></el-icon>
+            </div>
+            <span class="card-label">{{ card.label }}</span>
           </div>
-          <div class="character-info">
-            <h4 class="font-semibold text-white">{{ scene.name }}</h4>
-          </div>
+
         </div>
       </div>
-    </div>
 
-    <!-- 角色添加模态框 -->
-      <el-dialog
+      <div class="panel-footer">
+        <el-button 
+          type="primary" 
+          plain 
+          @click="goToStep1"
+          class="prev-step-btn"
+        >
+          上一步
+        </el-button>
+        
+        <el-button 
+          type="primary" 
+          @click="goToStep3" 
+          :disabled="!canGoToNextStep"
+          class="breakdown-btn"
+        >
+          下一步
+        </el-button>
+      </div>
+    </main>
+
+    <el-dialog
         v-model="showAddCharacterModal"
         title="新增角色"
-        width="60%"
+        width="65%" 
         :close-on-click-modal="false"
-        :custom-class="'modal-custom-bg character-dialog'"
-        :z-index="1000"
+        class="asset-management-dialog"
+        append-to-body
       >
-        <div class="modal-body flex h-[calc(100%-60px)]">
-          <!-- 左侧角色信息编辑区 -->
-          <div class="left-panel w-1/3 p-6 border-r border-gray-700 flex flex-col h-full">
-            <h4 class="text-lg font-semibold text-white mb-4 flex-shrink-0">角色信息</h4>
-
-            <!-- 角色图片预览 -->
-            <div class="character-preview mb-6 flex-shrink-0">
-              <div
-                class="preview-image h-28 bg-gray-800 rounded-8 flex items-center justify-center overflow-hidden mb-2"
-              >
-                <img
-                  v-if="selectedImage"
-                  :src="selectedImage"
-                  alt="角色图片预览"
-                  class="w-full h-full object-cover"
-                />
-                <span v-else class="text-white">点击右侧图片选择</span>
+        <div class="modal-layout">
+          <div class="config-panel">
+            <h4 class="section-title">角色预览</h4>
+            
+            <div class="preview-card character-ratio">
+              <img
+                v-if="selectedImage"
+                :src="selectedImage"
+                class="preview-img"
+                alt="角色预览"
+              />
+              <div v-else class="empty-preview">
+                <div class="text-center">
+                  <el-icon class="text-3xl mb-2"><User /></el-icon>
+                  <div>请在右侧选择图片</div>
+                </div>
               </div>
             </div>
 
-            <!-- 表单内容 -->
-            <div class="form-content flex-1 space-y-4 min-h-0">
-              <!-- 角色名称 -->
+            <div class="form-section custom-scroll">
               <div class="form-group">
-                <label class="block text-sm font-medium text-gray-300 mb-1">角色名称</label>
+                <label>角色名称</label>
                 <el-input
                   v-model="newCharacter.name"
                   placeholder="请输入角色名称"
+                  maxlength="10"
+                  show-word-limit
                   size="large"
-                  class="w-full"
                 ></el-input>
               </div>
 
-              <!-- 角色性别 -->
               <div class="form-group">
-                <label class="block text-sm font-medium text-gray-300 mb-1">性别</label>
-                <el-select
-                  v-model="newCharacter.gender"
-                  placeholder="请选择性别"
-                  size="large"
-                  class="w-full"
-                >
+                <label>性别</label>
+                <el-select v-model="newCharacter.gender" placeholder="请选择性别" size="large">
                   <el-option value="male" label="男"></el-option>
                   <el-option value="female" label="女"></el-option>
                   <el-option value="unknown" label="其他"></el-option>
                 </el-select>
               </div>
 
-              <!-- 角色配音 -->
               <div class="form-group">
-                <label class="block text-sm font-medium text-gray-300 mb-1">配音</label>
-                <el-select
-                  v-model="newCharacter.voice"
-                  placeholder="请选择配音"
-                  size="large"
-                  class="w-full"
-                >
+                <label>配音</label>
+                <el-select v-model="newCharacter.voice" placeholder="请选择配音" size="large">
                   <el-option value="青年男声" label="青年男声"></el-option>
                   <el-option value="青年女声" label="青年女声"></el-option>
-                  <el-option value="中年男声" label="中年男声"></el-option>
-                  <el-option value="中年女声" label="中年女声"></el-option>
-                  <el-option value="老年男声" label="老年男声"></el-option>
-                  <el-option value="老年女声" label="老年女声"></el-option>
-                  <el-option value="儿童男声" label="儿童男声"></el-option>
-                  <el-option value="儿童女声" label="儿童女声"></el-option>
+                  <el-option value="童声" label="童声"></el-option>
                 </el-select>
               </div>
             </div>
-
-
           </div>
 
-          <!-- 右侧图片选择区 -->
-          <div class="right-panel w-2/3 p-6">
-            <h4 class="text-lg font-semibold text-white mb-4">选择角色图片</h4>
-
-            <!-- 图片上传 input (hidden) -->
+          <div class="library-panel custom-scroll">
+            <h4 class="section-title">选择形象</h4>
+            
             <input
               type="file"
               multiple
@@ -185,123 +147,84 @@
               @change="handleImageUpload"
             />
 
-            <!-- 图片操作按钮 -->
-            <div class="image-actions mb-4 flex gap-2">
-              <el-button
-                type="default"
-                size="large"
-                plain
-                class="flex-1"
-                @click="handleUploadClick"
-              >
-                + 上传图片
-              </el-button>
-              <el-button
-                type="default"
-                size="large"
-                plain
-                class="flex-1"
-                @click="selectedImage = ''"
-                :disabled="!selectedImage"
-              >
-                取消预览
-              </el-button>
-            </div>
+            <div class="assets-grid">
+              <div class="grid-item char-item upload-card" @click="handleUploadClick">
+                <el-icon class="upload-icon"><Plus /></el-icon>
+                <span class="upload-text">上传图片</span>
+              </div>
 
-            <!-- 图片列表 -->
-            <div class="image-list flex flex-wrap gap-4 max-h-[50vh] overflow-y-auto">
               <div
                 v-for="(image, index) in uploadedImages"
                 :key="index"
-                class="image-item w-24 h-24 rounded-8 overflow-hidden cursor-pointer border-2 transition-all duration-300 hover:scale-105"
-                :class="{
-                  'border-[#3b82f6]': selectedImage === image,
-                  'border-gray-700': selectedImage !== image,
-                }"
+                class="grid-item char-item image-card"
+                :class="{ 'is-selected': selectedImage === image }"
                 @click="selectedImage = image"
               >
-                <img :src="image" alt="上传的图片" class="w-full h-full object-cover" />
+                <img :src="image" loading="lazy" />
               </div>
             </div>
           </div>
         </div>
 
         <template #footer>
-          <div class="flex justify-end gap-4">
-            <el-button @click="showAddCharacterModal = false">取消</el-button>
-            <el-button type="primary" @click="saveCharacter" :disabled="
-              !newCharacter.name ||
-              !newCharacter.gender ||
-              !newCharacter.voice ||
-              !selectedImage
-            ">保存角色</el-button>
+          <div class="flex justify-end gap-3">
+            <el-button @click="showAddCharacterModal = false" plain>取消</el-button>
+            <el-button 
+              type="primary" 
+              class="px-8"
+              @click="saveCharacter" 
+              :disabled="!newCharacter.name || !newCharacter.gender || !selectedImage"
+            >
+              保存角色
+            </el-button>
           </div>
         </template>
-      </el-dialog>
+    </el-dialog>
 
-    <!-- 底部导航按钮 -->
-    <div class="navigation-buttons flex justify-between items-center mt-16 pt-20 border-t border-[rgba(59,130,246,0.3)]">
-      <el-button type="primary" plain @click="goToStep1">
-        ← 上一步
-      </el-button>
-      <el-button type="primary" @click="goToStep3" :disabled="!canGoToNextStep">
-        下一步 →
-      </el-button>
-    </div>
-
-    <!-- 新增场景模态框 -->
-      <el-dialog
+    <el-dialog
         v-model="showAddSceneModal"
         title="新增场景"
-        width="60%"
+        width="65%"
         :close-on-click-modal="false"
-        :custom-class="'modal-custom-bg scene-dialog'"
-        :z-index="1000"
+        class="asset-management-dialog"
+        append-to-body
       >
-
-        <!-- 弹窗主体内容 -->
-        <div class="modal-body flex h-[calc(100%-60px)]">
-          <!-- 左侧场景信息编辑区 -->
-          <div class="left-panel w-1/3 p-6 border-r border-gray-700 flex flex-col h-full">
-            <h4 class="text-lg font-semibold text-white mb-4 flex-shrink-0">场景信息</h4>
-
-            <!-- 场景图片预览 -->
-            <div class="character-preview mb-6 flex-shrink-0">
-              <div
-                class="preview-image h-28 bg-gray-800 rounded-8 flex items-center justify-center overflow-hidden mb-2"
-              >
-                <img
-                  v-if="selectedSceneImage"
-                  :src="selectedSceneImage"
-                  alt="场景图片预览"
-                  class="w-full h-full object-cover"
-                />
-                <span v-else class="text-white">点击右侧图片选择</span>
+        <div class="modal-layout">
+          <div class="config-panel">
+            <h4 class="section-title">场景预览</h4>
+            
+            <div class="preview-card scene-ratio">
+              <img
+                v-if="selectedSceneImage"
+                :src="selectedSceneImage"
+                class="preview-img"
+                alt="场景预览"
+              />
+              <div v-else class="empty-preview">
+                <div class="text-center">
+                  <el-icon class="text-3xl mb-2"><Picture /></el-icon>
+                  <div>请在右侧选择场景</div>
+                </div>
               </div>
             </div>
 
-            <!-- 场景名称 -->
-            <div class="form-content flex-1 space-y-4 min-h-0">
-              <!-- 场景名称 -->
+            <div class="form-section mt-4">
               <div class="form-group">
-                <label class="block text-sm font-medium text-gray-300 mb-1">场景名称</label>
+                <label>场景名称</label>
                 <el-input
                   v-model="newScene.name"
-                  placeholder="请输入场景名称"
+                  placeholder="例如：赛博朋克街道"
+                  maxlength="10"
+                  show-word-limit
                   size="large"
-                  class="w-full"
                 ></el-input>
               </div>
             </div>
-
-
           </div>
 
-          <!-- 右侧场景图片选择区 -->
-          <div class="right-panel w-2/3 p-6">
-            <h4 class="text-lg font-semibold text-white mb-4">选择场景图片</h4>
-
-            <!-- 图片上传 input (hidden) -->
+          <div class="library-panel custom-scroll">
+            <h4 class="section-title">选择场景图</h4>
+            
             <input
               type="file"
               multiple
@@ -311,57 +234,39 @@
               @change="handleSceneImageUpload"
             />
 
-            <!-- 图片操作按钮 -->
-            <div class="image-actions mb-4 flex gap-2">
-              <el-button
-                type="default"
-                size="large"
-                plain
-                class="flex-1"
-                @click="handleSceneUploadClick"
-              >
-                + 上传图片
-              </el-button>
-              <el-button
-                type="default"
-                size="large"
-                plain
-                class="flex-1"
-                @click="selectedSceneImage = ''"
-                :disabled="!selectedSceneImage"
-              >
-                取消预览
-              </el-button>
-            </div>
+            <div class="assets-grid">
+              <div class="grid-item scene-item upload-card" @click="handleSceneUploadClick">
+                <el-icon class="upload-icon"><Plus /></el-icon>
+                <span class="upload-text">上传场景</span>
+              </div>
 
-            <!-- 图片上传 -->
-            <div class="image-upload mb-6"></div>
-
-            <!-- 图片列表 -->
-            <div class="image-list flex flex-wrap gap-4 max-h-[50vh] overflow-y-auto">
               <div
                 v-for="(image, index) in uploadedSceneImages"
                 :key="index"
-                class="image-item w-24 h-24 rounded-8 overflow-hidden cursor-pointer border-2 transition-all duration-300 hover:scale-105"
-                :class="{
-                  'border-[#14b8a6]': selectedSceneImage === image,
-                  'border-gray-700': selectedSceneImage !== image,
-                }"
+                class="grid-item scene-item image-card"
+                :class="{ 'is-selected': selectedSceneImage === image }"
                 @click="selectedSceneImage = image"
               >
-                <img :src="image" alt="上传的场景图片" class="w-full h-full object-cover" />
+                <img :src="image" loading="lazy" />
               </div>
             </div>
           </div>
         </div>
 
-          <template #footer>
-            <div class="flex justify-end gap-4">
-              <el-button @click="showAddSceneModal = false">取消</el-button>
-              <el-button type="primary" @click="saveScene" :disabled="!newScene.name || !selectedSceneImage">保存场景</el-button>
-            </div>
-          </template>
-        </el-dialog>
+        <template #footer>
+          <div class="flex justify-end gap-3">
+            <el-button @click="showAddSceneModal = false" plain>取消</el-button>
+            <el-button 
+              type="primary" 
+              class="px-8"
+              @click="saveScene" 
+              :disabled="!newScene.name || !selectedSceneImage"
+            >
+              保存场景
+            </el-button>
+          </div>
+        </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -371,10 +276,35 @@ import { useRouter } from 'vue-router'
 import { useProjectStore } from '../../stores/project'
 
 import StepIndicator from '../../components/ui/StepIndicator.vue'
+import { User, Picture, Male, Female, Microphone, Plus } from '@element-plus/icons-vue'
 
 const store = useProjectStore()
 // const progress = computed(() => (store.currentStep / 5) * 100)
 
+const actionCards = [
+  {
+    label: '新增角色',
+    icon: User,
+    action: () => { showAddCharacterModal.value = true }
+  },
+  {
+    label: '新增场景',
+    icon: Picture,
+    action: () => { showAddSceneModal.value = true }
+  }
+]
+
+const getGenderIcon = (gender?: string) => {
+  if (gender === 'male') return Male
+  if (gender === 'female') return Female
+  return User
+}
+
+const getGenderColor = (gender?: string) => {
+  if (gender === 'male') return '#3b82f6' 
+  if (gender === 'female') return '#ec4899'
+  return '#94a3b8'
+}
 // 角色数据类型
 interface Character {
   name: string
@@ -399,8 +329,8 @@ const uploadedSceneImages = ref<string[]>([])
 const selectedSceneImage = ref<string>('')
 // const scenes = ref<Scene[]>([]);
 const characters = computed(() => store.assets.filter((asset) => asset.type === 'character'))
-const scenes = computed(() => store.assets.filter((asset) => asset.type === 'scene'))
-// 新角色数据
+// const scenes = computed(() => store.assets.filter((asset) => asset.type === 'scene'))
+// // 新角色数据
 const newCharacter = ref<Character>({
   name: '',
   gender: '',
@@ -540,205 +470,138 @@ const saveScene = () => {
 </script>
 
 <style scoped>
-/* 主容器样式 */
-.step2-assets {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: #1d212d;
-  color: #f3f4f6;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  border-radius: 12px;
-  box-shadow: 0 0 30px rgba(136, 162, 185, 0.2);
-  overflow: auto;
-}
-
-/* 类似步骤三的主容器 */
-.assets-container {
-  border: 2px solid rgba(75, 85, 99, 0.3);
-  border-radius: 16px;
-  padding: 24px;
-  background: rgba(30, 30, 30, 0.8);
-  margin: 24px;
-}
-
-/* 进度条样式 */
-.progress-section {
+/* 1. 布局框架 - 左右双栏 */
+.step-layout {
+  width: calc(100% + 20px);
+  height: calc(100vh - 40px);
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding: 16px;
-  background: #1d212d;
-  border: 2px solid rgba(75, 85, 99, 0.4);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
+  flex-direction: row;
+  /* gap: 12px; */
+  padding: 4px 0;
+  margin-right: -20px;
+  box-sizing: border-box;
+  align-items: stretch;
+  overflow: hidden; /* 强制内部滚动，防止撑开页面 */
 }
-
-.progress-bar {
-  height: 12px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(139, 92, 246, 0.3);
-  border-radius: 6px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
-  border-radius: 5px;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
-  position: relative;
-  overflow: hidden;
-}
-
-.progress-fill::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  animation: progressFlow 2s infinite;
-}
-
-@keyframes progressFlow {
-  0% {
-    left: -100%;
-  }
-  100% {
-    left: 100%;
-  }
-}
-
-.progress-text {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
-  text-align: center;
-  font-weight: 500;
-  text-align: center;
-  font-weight: 500;
-}
-
-/* 标题样式 */
-.title-section {
-  margin-top: 2rem;
-}
-
-/* 操作框样式 */
-.operation-boxes {
-  display: flex;
-  justify-content: center;
-  gap: 4rem;
-  margin-top: 3rem;
-}
-
-.operation-box {
-  width: 200px;
-  height: 200px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid rgba(136, 162, 185, 0.3);
-  border-radius: 16px;
-  background: #292f3f;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-/* 角色列表样式 */
-.characters-list {
-  margin-top: 4rem;
-}
-
-.characters-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1.5rem;
-}
-
-/* 弹窗样式 */
-.modal-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(29, 33, 45, 0.95);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  backdrop-filter: blur(8px);
-}
-
-/* 弹窗样式重置 - 确保居中显示 */
-:deep(.el-dialog__wrapper) {
-  background-color: rgba(29, 33, 45, 0.95) !important;
-}
-
-.character-modal {
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  margin: 0;
-  position: relative;
-  background-color: #1d212d;
-  border: 2px solid rgba(136, 162, 185, 0.3);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-}
-
-/* 模态框自定义背景色 */
-.modal-custom-bg {
-  background-color: #1d212d !important;
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.5rem;
-  border-bottom: 2px solid rgba(136, 162, 185, 0.3);
-  background-color: rgba(30, 30, 30, 0.8);
-}
-
-.modal-close {
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: #94a3b8;
-  transition: all 0.3s ease;
-  padding: 0.25rem;
-  border-radius: 6px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal-close:hover {
-  color: #ffffff;
-  background-color: #334155;
-}
-
-.modal-body {
-  display: flex;
+/* Area B: 右侧内容区 */
+.right-panel {
   flex: 1;
-  overflow: hidden;
+  background-color: rgb(28, 33, 45);
+  border-radius: 16px;
+  padding: 16px 12px 16px 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden; /* 防止双滚动条 */
+  min-height: 0;    /* 允许 flex 容器收缩，激活内部滚动 */
+  position: relative; /* 确保子元素的定位基准 */
 }
 
-/* 左侧面板 */
-.left-panel {
+/* Panel Header: 放置进度条 */
+.panel-header {
+  flex: 0 0 auto; /* [新增] 防止头部被挤压 */
+  width: 100%;
+  transform: scale(0.85);
+  transform-origin: center top;
+  margin-bottom: -10px;
+  z-index: 10;
+}
+
+/* Panel Body: 内容滚动区 */
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  padding-bottom: 100px; 
+  min-height: 0;
+  scroll-behavior: smooth;
+}
+
+/* Panel Footer: 按钮区 */
+.panel-footer {
+  position: absolute; 
+  bottom: 0;
+  left: 0;
+  width: 100%; /* 强制占满容器宽度 */
+  
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 24px 20px 24px;
+  background-color: rgba(28, 33, 45, 0.98); 
+  backdrop-filter: blur(10px);
+  z-index: 50;
+  box-sizing: border-box;
+}
+
+.prev-step-btn {
+  position: absolute !important; /* 强制绝对定位 */
+  left: 24px !important;       /* 钉在左侧 padding 位置 */
+  height: 40px !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+}
+
+/* 2. 下一步按钮样式的元素 */
+.breakdown-btn {
+  /* 形状与尺寸 */
+  width: 240px !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  
+  /* 颜色与渐变 (青 -> 紫/粉) */
+  background: linear-gradient(90deg, #22d3ee 0%, #c026d3 100%) !important;
+  
+  /* 文字排印 */
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  letter-spacing: 1px;
+  
+  opacity: 1 !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+}
+
+.breakdown-btn:hover {
+  opacity: 0.9 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(192, 38, 211, 0.4);
+}
+
+.breakdown-btn:active {
+  transform: translateY(0);
+}
+
+.breakdown-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+  background: #4b5563 !important; /* 覆盖渐变，显示为灰色 */
+}
+
+/* 3. 滚动条美化 (保留) */
+.custom-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(136, 162, 185, 0.5);
+  border-radius: 4px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(136, 162, 185, 0.8);
+}
+
+/* 4. 保留原有内容样式 (Step 2 Original CSS) */
+/* --- 模态框重命名样式，防止冲突 --- */
+.left-panel-modal {
   background-color: #1d212d;
   border-right: 2px solid rgba(136, 162, 185, 0.3);
   display: flex;
@@ -746,8 +609,7 @@ const saveScene = () => {
   height: 100%;
 }
 
-/* 右侧面板 */
-.right-panel {
+.right-panel-modal {
   background-color: #1d212d;
   padding: 1.5rem;
   display: flex;
@@ -755,331 +617,389 @@ const saveScene = () => {
   height: 100%;
 }
 
-/* 取消预览按钮样式 */
-.cancel-preview-btn {
-  margin-top: 0;
-  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-  color: white;
-  border: none;
+/* 原有样式保留 */
+.step2-assets {
+  /* 背景透明交由 flex 子项控制 */
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #f3f4f6;
 }
 
-.cancel-preview-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
-  border-color: #dc2626;
+.title-section {
+  margin-top: 1rem;
 }
 
-.cancel-preview-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-  background: linear-gradient(135deg, #475569 0%, #64748b 100%);
-}
-
-/* 图片操作按钮容器 */
-.image-actions {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  flex-shrink: 0;
-}
-
-/* 角色信息标题 */
-.left-panel h4 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #ffffff;
-  margin-bottom: 1rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* 角色图片预览 */
-.character-preview {
-  margin-bottom: 1rem;
-}
-
-.preview-image {
-  border-radius: 12px;
-  border: 2px dashed #475569;
-  transition: all 0.3s ease;
-}
-
-.preview-image:hover {
-  border-color: #3b82f6;
-}
-
-/* 表单内容 */
-.form-content {
-  width: 100%;
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
-}
-
-/* 表单样式 */
-.form-group {
-  margin-bottom: 1.25rem;
-  width: 100%;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #ffffff;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 16px 16px;
-  border-radius: 12px;
-  border: 2px solid rgba(136, 162, 185, 0.3);
-  background: rgba(30, 30, 30, 0.9);
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 14px;
-  transition: all 0.3s ease;
-  box-sizing: border-box;
-  outline: none;
-}
-
-.form-group input:focus,
-.form-group select:focus {
-  border-color: rgba(75, 85, 99, 0.6);
-  box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.2);
-  background-color: #1e293b;
-}
-
-.form-group input::placeholder {
-  color: #64748b;
-}
-
-/* 保存按钮样式 */
-.save-btn {
-  margin-top: 1.5rem;
-  padding: 0.875rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  color: white;
-  cursor: pointer;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  width: 100%;
-}
-
-.save-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
-}
-
-.save-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-  background: linear-gradient(135deg, #475569 0%, #64748b 100%);
-}
-
-/* 图片上传样式 */
-.image-upload {
-  margin-bottom: 1.5rem;
-  flex-shrink: 0;
-}
-
-.upload-btn {
-  width: 100%;
-  padding: 1rem;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  background-color: #0f172a;
-  border: 2px dashed #475569;
-  color: #94a3b8;
-  text-align: center;
-  font-weight: 500;
-}
-
-.upload-btn:hover {
-  background-color: #1e293b;
-  border-color: rgba(75, 85, 99, 0.6);
-  color: #ffffff;
-}
-
-/* 图片列表样式 */
-.image-list {
+/* --- 统一容器布局 --- */
+.cards-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  max-height: calc(100% - 100px);
-  overflow-y: auto;
-  padding: 0.5rem;
-  background: #1d212d;
-  border-radius: 12px;
-  border: 2px solid rgba(136, 162, 185, 0.3);
-}
-
-.image-item {
-  width: 90px;
-  height: 90px;
-  border-radius: 12px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: 2px solid transparent;
-  position: relative;
-}
-
-.image-item:hover {
-  transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-.image-item.selected {
-  border-color: rgba(75, 85, 99, 0.7);
-  box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.15);
-  transform: scale(1.1);
-}
-
-/* 滚动条样式 */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(30, 30, 30, 0.9);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(75, 85, 99, 0.5);
-  border-radius: 4px;
-  border: 1px solid rgba(30, 30, 30, 0.9);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(75, 85, 99, 0.7);
-}
-
-/* 角色卡片样式 */
-.character-card {
-  position: relative;
+  justify-content: center;
+  align-items: flex-start; /* 关键修改：顶部对齐，保证新增按钮和图片顶部对齐 */
+  gap: 30px;               /* 水平间距 */
+  row-gap: 40px;           /* 垂直间距 */
   width: 100%;
-  padding: 1rem;
-  background: #1d212d;
-  border: 2px solid rgba(136, 162, 185, 0.3);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-bottom: 0.75rem;
+  max-width: 1600px;
+  margin: 4vh auto 0;
+  padding-bottom: 40px;
+}
+
+/* --- 卡片基础尺寸定义 --- */
+/* asset-card 现在是整体包装器，高度由内容撑开 */
+.asset-card {
+  flex: 0 0 180px;
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex-direction: column;
 }
 
-.character-card:hover {
-  background: rgba(30, 30, 30, 0.9);
-  border-color: rgba(75, 85, 99, 0.7);
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 4px 12px rgba(75, 85, 99, 0.3);
-}
-
-.character-card.selected {
-  border-color: transparent;
-  box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.15);
-  background: rgba(75, 85, 99, 0.1);
-}
-
-.character-image {
-  height: 120px;
-  border-radius: 12px;
+/* operation-card 保持原有尺寸和样式，作为基准高度 */
+.operation-card {
+  flex: 0 0 180px;
+  height: 245px;
+  border-radius: 16px;
   overflow: hidden;
-  border: 2px solid transparent;
-}
-
-/* 新增角色按钮 */
-.operation-box {
-  border-radius: 12px;
-  transition: all 0.3s ease;
-}
-
-.operation-box:hover {
-  transform: scale(1.05);
-  box-shadow: 0 8px 24px rgba(75, 85, 99, 0.4);
-  border-color: transparent;
-}
-
-/* 导航按钮 */
-.navigation-buttons {
+  position: relative;
+  box-sizing: border-box;
+  /* 样式保持不变 */
+  background-color: rgb(40, 47, 63);
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid transparent;
-  gap: 16px;
+  padding-top: 90px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 导航按钮 */
-.nav-btn {
-  padding: 14px 28px;
-  border: none;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 600;
+.operation-card:hover {
+  transform: translateY(-4px);
+  background-color: rgb(50, 58, 75);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border-color: rgba(136, 162, 185, 0.2);
+}
+
+.operation-card:active {
+  transform: translateY(-1px);
+}
+
+/* --- 资产卡片的新样式 (图文分离) --- */
+
+/* 1. 图片盒子：承载原本的卡片视觉效果 */
+.asset-image-box {
+  width: 180px;
+  height: 245px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  background-color: #1d212d;
   cursor: pointer;
+  border: 2px solid transparent;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  color: rgba(255, 255, 255, 0.95);
-  min-width: 130px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* 悬停效果作用于图片盒子 */
+.asset-image-box:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  border-color: rgba(136, 162, 185, 0.5);
+}
+
+/* 图片全填充 */
+.asset-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.asset-image-box:hover .asset-bg-img {
+  transform: scale(1.05);
+}
+
+/* 2. 下方文字区域 */
+.asset-info-below {
+  margin-top: 12px; /* 需求：距图片 12px */
+  padding: 0 4px;   /* 微调左右留白，防止文字贴边 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 第一行：标题 */
+.asset-name-row {
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+/* 后续行：属性 (性别/声音) */
+.asset-meta-row {
+  margin-top: 6px; /* 需求：距上一行 6px */
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.voice-text {
+  color: #fb923c; /* 橙色表示声音 */
+}
+
+/* 图标通用样式 */
+.card-icon {
+  font-size: 40px;
+  color: #e2e8f0;
+  margin-bottom: 12px;
+}
+
+.card-label {
+  font-size: 14px;
+  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+
+/* 内部布局框架 */
+.modal-layout {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+/* 左侧：配置面板 */
+.config-panel {
+  width: 260px; 
+  flex-shrink: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.15); /* 右侧分割线 */
+  display: flex; 
+  flex-direction: column;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+/* 预览卡片 (通用) */
+.preview-card {
+  width: 75%; 
+  margin: 0 auto 12px auto; 
+  border-radius: 12px;
+  background-color: #2b303b;
+  overflow: hidden;
+  position: relative;
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+/* 角色预览比例 3:4 */
+.preview-card.character-ratio {
+  aspect-ratio: 3/4;
+}
+
+/* 场景预览比例  */
+.preview-card.scene-ratio {
+  aspect-ratio: 3/4;
+}
+
+.preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.empty-preview {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 14px;
 }
 
-/* 上一步按钮 */
-.prev-btn {
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.2), rgba(75, 85, 99, 0.2));
-  border-color: transparent;
-  color: rgba(156, 163, 175, 0.9);
+/* 表单区域 */
+.form-section {
+  flex: 1;
+  padding-right: 4px; /* 滚动条留白 */
 }
 
-.prev-btn:hover {
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.3), rgba(75, 85, 99, 0.3));
-  border-color: transparent;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
+/* 右侧：素材库面板 */
+.library-panel {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background-color: transparent; 
 }
 
-/* 下一步按钮 */
-.next-btn {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  box-shadow: 0 4px 12px rgba(75, 85, 99, 0.3);
-  color: white;
+.section-title {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: block;
 }
 
-.next-btn:hover {
-  background: linear-gradient(135deg, #5b6270, #374151);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
-  transform: translateY(-2px);
-  border-color: transparent;
+/* 素材网格 */
+.assets-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); 
+  padding-bottom: 20px;
 }
 
-/* 按钮点击效果 */
-.nav-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+/* 网格项 */
+.grid-item {
+  width: 100%;
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  background-color: #2b303b;
+}
+
+.grid-item.char-item {
+  aspect-ratio: 3/4;
+}
+
+/* 场景项比例 */
+.grid-item.scene-item {
+  aspect-ratio: 3/4;
+}
+
+/* 上传按钮卡片 */
+.upload-card {
+  border: 2px dashed rgba(136, 162, 185, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+}
+
+.upload-card:hover {
+  border-color: #22d3ee;
+  color: #22d3ee;
+  background-color: rgba(34, 211, 238, 0.05);
+}
+
+.upload-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.upload-text {
+  font-size: 12px;
+}
+
+/* 图片卡片 */
+.image-card {
+  border: 2px solid transparent; /* 默认透明边框 */
+}
+
+.image-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.image-card:hover img {
+  transform: scale(1.05);
+}
+
+/* 选中态：渐变边框 */
+.image-card.is-selected {
+  /* 使用 background-clip 技巧模拟渐变边框 */
+  background: linear-gradient(#1d212d, #1d212d) padding-box,
+              linear-gradient(135deg, #22d3ee 0%, #c026d3 100%) border-box;
+  border: 2px solid transparent;
+}
+
+.form-group {
+  margin-bottom: 6px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+/* 表单组件微调 */
+.form-group label {
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+:deep(.el-input__wrapper),
+:deep(.el-select__wrapper) {
+  background-color: #151921 !important; /* 更深的输入框背景 */
+  box-shadow: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:deep(.el-input__wrapper.is-focus) {
+  border-color: #22d3ee;
+}
+
+:deep(.el-input__count) {
+  background: transparent !important;
+  color: #64748b;
+}
+</style>
+
+<style>
+/* 遮罩层背景模糊 */
+.el-overlay {
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+/* 针对特定类名的弹窗样式 */
+.asset-management-dialog.el-dialog {
+  background-color: rgb(34, 39, 51) !important; 
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  position: absolute !important; 
+  margin: 0 !important;       
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 70vh;
+  max-height: 800px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 头部样式修复 - 恢复 T 字连接 */
+.asset-management-dialog .el-dialog__header {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15); /* 这里的边框线 */
+  margin-right: 0;
+}
+
+.asset-management-dialog .el-dialog__title {
+  color: #fff;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* 内容区修复 - 去除默认 Padding，恢复 Flex 布局 */
+.asset-management-dialog .el-dialog__body {
+  padding: 0 !important; /* 核心：移除 padding 才能让内部布局撑满 */
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  display: flex; /* 确保内部 .modal-layout 能生效 */
+  flex-direction: column;
+}
+
+/* 底部修复 */
+.asset-management-dialog .el-dialog__footer {
+  background-color: rgb(34, 39, 51);
+  border-top: none;
+  padding: 16px 24px;
 }
 </style>

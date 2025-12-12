@@ -1,43 +1,70 @@
 // src/stores/mockData.ts
 import type { Asset, Shot } from './project'
 
-// 1. 模拟 10 个角色数据
+const getLocalImage = (imageName: string): string => {
+  return new URL(`../assets/img/${imageName}`, import.meta.url).href
+}
+// 1. 模拟数据
 export const mockAssets: Asset[] = [
   {
     id: 'c1',
     type: 'character',
     name: '赛博猫娘',
     gender: 'female',
-    image: 'https://placehold.co/200x200/220033/FFF?text=Cat+Girl',
+    voice: '青年女声', 
+    image: getLocalImage('4.png'),
   },
   {
     id: 'c2',
     type: 'character',
     name: '机械战警',
     gender: 'male',
-    image: 'https://placehold.co/200x200/003344/FFF?text=RoboCop',
+    voice: '中年男声', 
+    image: getLocalImage('RoboCop.png'),
   },
   {
     id: 'c3',
     type: 'character',
     name: '黑客少年',
     gender: 'male',
-    image: 'https://placehold.co/200x200/111111/FFF?text=Hacker',
+    voice: '青年男声', 
+    image: getLocalImage('Hacker.png'),
   },
   {
     id: 's1',
     type: 'scene',
     name: '霓虹雨夜',
-    image: 'https://placehold.co/200x200/000033/FFF?text=Rainy+Night',
+    image: getLocalImage('scene_rain.png'),
   },
   {
     id: 's2',
     type: 'scene',
     name: '荒坂塔顶',
-    image: 'https://placehold.co/200x200/331100/FFF?text=Tower+Top',
+    image: getLocalImage('scene_tower.png'),
   },
-  // ... 你可以复制更多
+  {
+    id: 'c4',
+    type: 'character',
+    name: '暗夜游侠',
+    gender: 'male',
+    voice: '低沉男声',
+    image: getLocalImage('4.png'), // 假设你有这张图，或复用现有图
+  },
+  {
+    id: 'c5',
+    type: 'character',
+    name: '全息歌姬',
+    gender: 'female',
+    voice: '空灵女声',
+    image: getLocalImage('4.png'),
+  },
+  {
+    id: 's3',
+    type: 'scene',
+    name: '地下城入口',
+    image: getLocalImage('4.png'),
+  },
 ]
 
-// 2. 模拟初始分镜
+// 2. 模拟初始分镜 (保持为空，或者根据需要添加)
 export const mockShots: Shot[] = []
