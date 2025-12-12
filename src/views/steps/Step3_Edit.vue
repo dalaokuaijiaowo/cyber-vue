@@ -16,7 +16,7 @@
         >
           <!-- 场景头部 -->
           <div class="scene-header">
-            <h2 class="scene-title">场景：{{ sceneIndex + 1 }}</h2>
+            <h2 class="scene-title">场景{{ sceneIndex + 1 }}: 星幕启航</h2>
             <div class="scene-actions">
               <button type="button" class="primary-button plain" @click="store.addScene">+</button>
               <button type="button" class="danger-button plain" @click="deleteScene(sceneShots[0]?.sceneTitle || '')" :disabled="groupedShots.length <= 1">-</button>
@@ -28,7 +28,7 @@
             <!-- 剧本片段容器 -->
             <div class="script-content-container">
               <div class="form-section">
-                <label class="section-label">剧本片段</label>
+                <label class="txt-label">剧本片段</label>
                 <textarea
                   v-model="store.scriptRaw"
                   class="content-textarea"
@@ -42,7 +42,7 @@
               <!-- 地点容器 -->
               <div class="location-container">
                 <div class="form-section inline">
-                  <label class="section-label">地点</label>
+                   <span class="tit">地点</span>
                   <select v-model="sceneShots[0].sceneAssetId" class="select-input" placeholder="选择场景">
                     <option value="">选择场景</option>
                     <option
@@ -57,7 +57,7 @@
               <!-- 角色容器 -->
               <div class="character-container">
                 <div class="form-section inline">
-                  <label class="section-label">角色</label>
+                  <span class="tit">角色</span>
                   <select v-model="sceneShots[0].characterId" class="select-input" placeholder="选择角色">
                     <option value="">选择角色</option>
                     <option
@@ -72,7 +72,7 @@
               <!-- 功能容器 -->
               <div class="function-container">
                 <div class="form-section inline">
-                  <label class="section-label">功能</label>
+                  <span class="tit">功能</span>
                   <select v-model="selectedFunction" class="select-input">
                     <option value="">选择功能</option>
                     <option value="dialogue">对话</option>
@@ -90,9 +90,7 @@
             </div>
             <div v-for="(shot, shotIndex) in sceneShots" :key="shot.id" class="shot-card">
               <div class="shot-header">
-                <div class="shot-title-section">
                   <h3 class="shot-title">镜号 {{ shotIndex + 1 }}</h3>
-                </div>
                 <div class="shot-actions">
                   <button type="button" class="primary-button plain" @click="addShotToScene(shot)">+</button>
                   <button type="button" class="danger-button plain" @click="store.deleteShot(shot.id)" :disabled="sceneShots.length <= 1">-</button>
@@ -103,140 +101,162 @@
                 <div class="shot-form-container">
                   <div class="form-row">
                     <div class="media-upload">
-                      <div class="upload-buttons">
-                        <input
-                          type="file"
-                          accept="video/*"
-                          class="hidden"
-                          style="display: none"
-                          @change="(e) => handleFileChange(e, 'video', shot)"
-                        />
-                        <input
-                          type="file"
-                          accept="image/*"
-                          class="hidden"
-                          style="display: none"
-                          @change="(e) => handleFileChange(e, 'image', shot)"
-                        />
-
-                        <el-button type="primary" plain @click="triggerUpload('video', $event)">
-                          <el-icon class="upload-icon text-white"><VideoPlay /></el-icon>
-                          {{ shot.video ? '更换视频' : '添加视频' }}
-                        </el-button>
-                        <el-button type="primary" plain @click="triggerUpload('image', $event)">
-                          <el-icon class="upload-icon text-white"><Picture /></el-icon>
-                          {{ shot.image ? '更换图片' : '添加图片' }}
-                        </el-button>
+                      <div class="note-input-box">
+                        <input class="plain-note-input" type="text" placeholder="请输入内容" />
+                      </div>
+                      <div class="mini-upload-grid">
+                        <label class="mini-upload-box">
+                          <input
+                            type="file"
+                            accept="video/*"
+                            class="native-upload"
+                            @change="(e) => handleFileChange(e, 'video', shot)"
+                          />
+                          <span class="mini-upload-text">{{ shot.video ? '添加视频' : '添加视频' }}</span>
+                        </label>
+                        <label class="mini-upload-box">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            class="native-upload"
+                            @change="(e) => handleFileChange(e, 'image', shot)"
+                          />
+                          <span class="mini-upload-text">{{ shot.image ? '添加图片' : '添加图片' }}</span>
+                        </label>
                       </div>
                       <div v-if="shot.video" class="text-xs text-green-400 mt-1" style="font-size: 12px; color: #4ade80; margin-top: 4px;">已添加视频预览</div>
                     </div>
 
-                    <div class="camera-language">
-                      <label class="section-label">镜头语言</label>
-                      <div class="setting-group">
-                        <div class="setting-item">
-                          <label class="setting-label">景别</label>
-                          <select class="select-input" v-model="shot.shotScale">
-                            <option value="close-up">特写</option>
-                            <option value="medium">中景</option>
-                            <option value="full">全景</option>
-                            <option value="long">远景</option>
-                          </select>
-                        </div>
+                    <div class="settings-column">
+                      <div class="settings-section camera-language">
+                        <label class="setting-label">镜头语言</label>
+                        <div class="setting-group">
+                          <div class="setting-item">
+                            <div class="split-select" :class="{ 'has-value': !!shot.shotScale }">
+                              <span class="split-prefix">景别</span>
+                              <select class="select-input" v-model="shot.shotScale">
+                                <option value="close-up">特写</option>
+                                <option value="medium">中景</option>
+                                <option value="full">全景</option>
+                                <option value="long">远景</option>
+                              </select>
+                              <span class="split-placeholder" v-if="!shot.shotScale">请选择</span>
+                            </div>
+                          </div>
 
-                        <div class="setting-item">
-                          <label class="setting-label">镜头运动</label>
-                          <select class="select-input" v-model="shot.cameraMove">
-                            <option value="static">静态</option>
-                            <option value="pan">平移</option>
-                            <option value="zoom-in">推进</option>
-                            <option value="zoom-out">拉远</option>
-                            <option value="tilt">俯仰</option>
-                          </select>
-                        </div>
+                          <div class="setting-item">
 
-                        <div class="setting-item">
-                          <label class="setting-label">镜头角度</label>
-                          <select class="select-input">
-                            <option value="eye-level">平视</option>
-                            <option value="high-angle">俯拍</option>
-                            <option value="low-angle">仰拍</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                            <div class="split-select" :class="{ 'has-value': !!shot.cameraMove }">
+                              <span class="split-prefix">镜头运动</span>
+                              <select class="select-input" v-model="shot.cameraMove">
 
-                  <div class="visual-style">
-                    <label class="section-label">视觉风格</label>
-                    <div class="setting-group">
-                      <div class="setting-item">
-                        <label class="setting-label">色调</label>
-                        <select class="select-input" v-model="shot.tone">
-                            <option value="bright">明亮</option>
-                            <option value="warm">温暖</option>
-                            <option value="cold">冷色调</option>
-                            <option value="dark">低沉</option>
-                          </select>
-                      </div>
+                                <option value="static">静态</option>
+                                <option value="pan">平移</option>
+                                <option value="zoom-in">推进</option>
+                                <option value="zoom-out">拉远</option>
+                                <option value="tilt">俯仰</option>
+                              </select>
+                              <span class="split-placeholder" v-if="!shot.cameraMove">请选择</span>
+                            </div>
+                          </div>
 
-                      <div class="setting-item">
-                        <label class="setting-label">氛围</label>
-                        <select class="select-input">
-                          <option value="peaceful">平静</option>
-                          <option value="dramatic">戏剧</option>
-                          <option value="suspenseful">悬疑</option>
-                          <option value="romantic">浪漫</option>
-                        </select>
-                      </div>
+                          <div class="setting-item">
 
-                      <div class="setting-item">
-                        <label class="setting-label">滤镜</label>
-                        <select class="select-input">
-                          <option value="realistic">写实</option>
-                          <option value="vintage">复古</option>
-                          <option value="cinematic">电影感</option>
-                          <option value="fantasy">梦幻</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
+                            <div class="split-select">
+                              <span class="split-prefix">镜头角度</span>
+                              <select class="select-input">
 
-                  <div class="video-generation">
-                    <label class="section-label">视频生成方式</label>
-                    <div class="setting-group">
-                      <div class="setting-item">
-                        <label class="setting-label">生成类型</label>
-                        <select class="select-input">
-                          <option value="ai">AI生成</option>
-                          <option value="upload">上传视频</option>
-                        </select>
-                      </div>
-
-                      <div class="setting-item">
-                        <label class="setting-label">时长(秒)</label>
-                        <div class="duration-control">
-                          <input
-                            type="range"
-                            class="duration-slider"
-                            min="3"
-                            max="60"
-                            step="1"
-                            v-model.number="shot.duration"
-                          />
-                          <span class="duration-value">{{ shot.duration }}秒</span>
+                                <option value="eye-level">平视</option>
+                                <option value="high-angle">俯拍</option>
+                                <option value="low-angle">仰拍</option>
+                              </select>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
 
-                  <div class="visual-elements">
-                    <label class="section-label">偏好视觉元素</label>
-                    <div class="elements-container">
-                      <div class="element-item">
-                        <input type="text" class="element-input" placeholder="颜色、物体、风格..." />
+                      <div class="settings-section visual-style">
+                        <div class="setting-group">
+                          <div class="setting-item">
+                            <label class="setting-label">视觉风格</label>
+                          <div class="split-select" :class="{ 'has-value': !!shot.tone }">
+                            <span class="split-prefix">色调</span>
+                            <select class="select-input" v-model="shot.tone">
+                                <option value="bright">明亮</option>
+                                <option value="warm">温暖</option>
+                                <option value="cold">冷色调</option>
+                                <option value="dark">低沉</option>
+                              </select>
+                          </div>
+                          </div>
+
+                          <div class="setting-item">
+                          <div class="split-select">
+                            <span class="split-prefix">氛围</span>
+                            <select class="select-input">
+                              <option value="peaceful">平静</option>
+                              <option value="dramatic">戏剧</option>
+                              <option value="suspenseful">悬疑</option>
+                              <option value="romantic">浪漫</option>
+                            </select>
+
+                          </div>
+                          </div>
+
+                          <div class="setting-item">
+                          <div class="split-select">
+                            <span class="split-prefix">滤镜</span>
+                            <select class="select-input">
+                              <option value="realistic">写实</option>
+                              <option value="vintage">复古</option>
+                              <option value="cinematic">电影感</option>
+                              <option value="fantasy">梦幻</option>
+                            </select>
+
+                          </div>
+                          </div>
+                        </div>
                       </div>
-                      <button class="add-element-btn">+</button>
+
+                      <div class="settings-section video-generation">
+                        <label class="setting-label">视频生成方式</label>
+                        <div class="setting-group">
+                          <div class="setting-item">
+                          <div class="split-select">
+                            <span class="split-prefix">生成类型</span>
+                            <select class="select-input">
+                              <option value="ai">AI生成</option>
+                              <option value="upload">上传视频</option>
+                            </select>
+                          </div>
+                          </div>
+
+                          <div class="setting-item">
+                            <label class="setting-label">时长(秒)</label>
+                            <div class="duration-control">
+                              <input
+                                type="range"
+                                class="duration-slider"
+                                min="3"
+                                max="60"
+                                step="1"
+                                v-model.number="shot.duration"
+                              />
+                              <span class="duration-value">{{ shot.duration }}秒</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="settings-section visual-elements">
+                        <label class="setting-label">偏好视觉元素</label>
+                        <div class="elements-container">
+                          <div class="element-item">
+                            <input type="text" class="element-input" placeholder="请输入" />
+                          </div>
+                          <button class="add-element-btn">+</button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -249,8 +269,8 @@
 
     <!-- 底部导航按钮 -->
     <div class="navigation-buttons">
-      <el-button type="primary" plain @click="goToStep2">上一步</el-button>
-      <el-button type="primary" @click="goToStep4">下一步</el-button>
+      <el-button type="primary" plain @click="goToStep2" class="prev-btn">上一步</el-button>
+      <el-button type="primary" @click="goToStep4" class="next-btn">下一步</el-button>
     </div>
   </div>
 </template>
@@ -276,19 +296,6 @@ const availableScenes = computed(() =>
 )
 // 计算进度条宽度
 // const progress = computed(() => (3 / 5) * 100)
-
-// 触发隐藏 input 的点击事件
-const triggerUpload = (type: 'video' | 'image', event: Event) => {
-  // 获取点击按钮的父容器
-  const btn = event.currentTarget as HTMLElement
-  const parent = btn.parentElement
-  if (!parent) return
-
-  // 查找对应的 input 元素并点击
-  const selector = type === 'video' ? 'input[accept="video/*"]' : 'input[accept="image/*"]'
-  const input = parent.querySelector(selector) as HTMLInputElement
-  input?.click()
-}
 
 //  处理文件选择，生成预览链接
 const handleFileChange = (event: Event, type: 'video' | 'image', shot: Shot) => {
@@ -385,7 +392,7 @@ const deleteScene = (sceneTitle: string) => {
 .scene-shots-header {
   margin-bottom: 20px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+  border-bottom: #1d212d;
 }
 
 /* 顶部进度条 */
@@ -393,7 +400,7 @@ const deleteScene = (sceneTitle: string) => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   padding: 16px;
   background: #1d212d;
   border: 1px solid #1d212d;
@@ -461,18 +468,19 @@ const deleteScene = (sceneTitle: string) => {
 /* 场景头部 */
 .scene-header {
   display: flex;
-  padding: 10px;
+  padding: 4px;
   background-color: #383e4e;
-  border-bottom: 2px solid #1d212e;
+  border-bottom: 2px ;
   border-radius: 8px;
 }
 
 /* 场景标题 */
 .scene-title {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 16px;
+  margin-top: 8px;
+  margin-bottom: 8px;
   color: rgba(255, 255, 255, 0.95);
-  margin: 0;
+  margin-left: 8px;
   background: linear-gradient(70deg, #ff9946, #fffea5);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -490,18 +498,19 @@ const deleteScene = (sceneTitle: string) => {
 .scene-shots {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 0px;
+  border:none;
 }
 
 /* 分镜卡片 */
 .shot-card {
   background: #292f3f;
-  border: 2px solid #1d212e;
+  border: none;
   border-radius: 16px;
   padding: 24px;
   transition: all 0.3s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  margin-left: 20px;
+  margin: 2px，2px，2px，2px;
   overflow-wrap: anywhere;
 }
 
@@ -516,18 +525,18 @@ const deleteScene = (sceneTitle: string) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 8px;
   padding: 16px;
-  background-color: #383e4e;
-  border-bottom: 1px solid #1d212e;
+  background-color: #1d212d;
+  border: none;
   flex-wrap: wrap;
   gap: 12px;
-  border-radius: 8px;
+  border-radius: 12px 12px 0 0; /* 上圆下方 */
 }
 
 /* 镜头标题 */
 .shot-title {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
   margin: 0;
@@ -561,7 +570,12 @@ const deleteScene = (sceneTitle: string) => {
   border: none;
 }
 
-
+.tit {
+  margin-left: 2%;
+  margin-right:60%;
+  font-size: 14px;               /* 添加 px 单位 */
+  color: rgba(255, 255, 255, 0.85);  /* 白色，80%透明度 */
+}
 
 
 
@@ -659,20 +673,12 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 选择框样式 */
 .select-input {
-  border: none;
-  background-color: transparent;
-  color: inherit;
-  padding: 5px 25px 5px 8px;
-  border-radius: 4px;
-  width: auto;
-  min-width: 120px;
-  box-sizing: border-box;
-  appearance: none;
-  background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="none" stroke="%23ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m2 5 6 6 6-6"/></svg>');
-  background-repeat: no-repeat;
-  background-position: right 5px center;
-  background-size: 12px;
-  cursor: pointer;
+  /* 只修改数值 */
+  padding: 4px 20px 4px 8px;    /* 上下减少1px */
+  border-radius: 3px;
+  min-width: 110px;
+  background-position: right 4px center;
+  background-size: 11px;
 }
 
 /* 选择框选项样式 */
@@ -756,6 +762,7 @@ const deleteScene = (sceneTitle: string) => {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-bottom: 2px;
 }
 
 /* 内联表单区块 */
@@ -763,6 +770,12 @@ const deleteScene = (sceneTitle: string) => {
   flex-direction: row;
   align-items: center;
   gap: 8px;
+}
+
+/* 让内联选择框与标签同排显示 */
+.form-section.inline .select-input {
+  flex: 1;
+  width: auto;
 }
 
 /* 剧本片段特殊样式 */
@@ -795,29 +808,32 @@ const deleteScene = (sceneTitle: string) => {
 /* 剧本内容 */
 .script-content {
   width: 100%;
+  margin-left:12px;
   box-sizing: border-box;
   position: relative;
 }
 
 /* 区域标签 */
-.section-label {
-  display: block;
-  font-size: 14px;
+.txt-label {
+  font-size: 18px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, #65dffb, #dd8fff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-top: 6px;
+  margin-bottom: 4px;
+  margin-left: 12px;
 }
 
 /* 内容输入框 */
 .content-textarea {
   width: 100%;
+  margin-left: 12px;
   min-height: 160px; /* 调整最小高度以匹配右侧三个元素的总高度 */
   padding: 0 !important;
   background: #1d212d;
   border: none;
-  border-radius: 12px;
   font-size: 14px;
   line-height: 1.5;
   transition: all 0.3s ease;
@@ -828,6 +844,7 @@ const deleteScene = (sceneTitle: string) => {
   margin: 0 !important;
   overflow: hidden; /* 隐藏超出的内容 */
   position: relative;
+  resize: none; /* 禁止用户拖拽调整大小 */
 }
 
 /* 剧本信息 */
@@ -885,15 +902,23 @@ const deleteScene = (sceneTitle: string) => {
   color: rgba(255, 255, 255, 0.75);
 }
 
-/* 镜号表单 */
-.shot-form {
-  margin-top: 24px;
+.location-container .select-input,
+.character-container .select-input,
+.function-container .select-input {
+  border: none;
+  box-shadow: none;
+}
+
+.location-container .select-input:focus,
+.character-container .select-input:focus,
+.function-container .select-input:focus {
+  border: none;
+  box-shadow: none;
 }
 
 /* 新容器：镜号表单 */
 .shot-form-container {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
+  border: none;
   padding: 24px;
   background: #1d212d;
 }
@@ -901,6 +926,55 @@ const deleteScene = (sceneTitle: string) => {
 /* 媒体上传 */
 .media-upload {
   margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 12px;
+  margin-right: 12px;
+  border-right: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.note-input-box {
+  display: flex;
+  align-items: center;
+  padding: 0 0 8px 0;
+}
+
+.plain-note-input {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  padding: 10px 0;
+  width: 200px;
+  outline: none;
+}
+
+.settings-column {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-radius: 0 0 8px 8px;
+}
+
+.settings-section {
+  border-right: 1px dashed rgba(255, 255, 255, 0.2);
+  padding-right: 12px;
+}
+
+.settings-section:last-child {
+  border-right: none;
+  padding-right: 0;
 }
 
 /* 镜头编号容器 */
@@ -919,70 +993,41 @@ const deleteScene = (sceneTitle: string) => {
   color: rgba(156, 163, 175, 0.8);
 }
 
-/* 上传按钮组 */
-.upload-buttons {
+/* 原生小号上传框 */
+.mini-upload-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(2, 90px);
+  gap: 10px;
+  margin-top: 8px;
 }
 
-/* 上传按钮 */
-.upload-btn {
+.mini-upload-box {
+  border: 1px solid #292f3f;
+  background: #28303f;
+  border-radius: 10px;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 14px 24px;
-  border: 2px solid transparent;
-  border-radius: 14px;
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 14px;
-  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(30, 30, 30, 0.8);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+  text-align: center;
 }
 
-.upload-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+.mini-upload-box:hover {
+  border-color: #292f3f;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transform: translateY(-1px);
 }
 
-.upload-btn:active {
-  transform: translateY(0);
+.mini-upload-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.4;
 }
 
-/* 视频按钮 */
-.video-btn {
-  border-color: #1d212e;
-  background: rgba(30, 30, 30, 0.8);
-  color: rgba(156, 163, 175, 0.8);
-}
-
-.video-btn:hover {
-  border-color: #1d212e;
-  background: rgba(30, 30, 30, 0.9);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-}
-
-/* 图片按钮 */
-.image-btn {
-  border-color: #1d212e;
-  background: rgba(30, 30, 30, 0.8);
-  color: rgba(156, 163, 175, 0.8);
-}
-
-.image-btn:hover {
-  border-color: #1d212e;
-  background: rgba(30, 30, 30, 0.9);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-}
-
-/* 上传图标 */
-.upload-icon {
-  font-size: 18px;
+.native-upload {
+  display: none;
 }
 
 /* 镜头语言 */
@@ -998,6 +1043,69 @@ const deleteScene = (sceneTitle: string) => {
 /* 视频生成方式 */
 .video-generation {
   margin-bottom: 24px;
+}
+
+.camera-language .select-input,
+.visual-style .select-input,
+.video-generation .select-input,
+.preference-visual .select-input {
+  background: #292f3f;
+}
+
+/* 缩短选择框并竖排 */
+.settings-section .setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 1px;
+}
+
+.settings-section .select-input {
+  width: 180px;
+}
+
+/* 左标签右占位的拆分选择框 */
+.split-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.split-select .select-input {
+  width: 200px;
+  padding-left: 64px;
+  padding-right: 64px;
+  text-align: center; /* 选择时居中 */
+}
+
+.split-prefix {
+  position: absolute;
+  left: 14px;
+  margin-right:4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.split-placeholder {
+  position: absolute;
+  right: 32px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+.split-select.has-value .split-placeholder {
+  display: none;
+}
+
+.split-select.has-value .select-input {
+  text-align: right; /* 选择后靠右 */
+  padding-right: 32px;
+  padding-left: 52px;
+}
+
+.split-select .select-input option {
+  text-align: center;
 }
 
 /* 设置组 */
@@ -1017,8 +1125,8 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 设置标签 */
 .setting-label {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -1095,7 +1203,7 @@ const deleteScene = (sceneTitle: string) => {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 /* 元素项 */
@@ -1107,18 +1215,12 @@ const deleteScene = (sceneTitle: string) => {
 .element-input {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(30, 30, 30, 0.8);
+  background: #292f3f;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
   transition: all 0.3s ease;
-}
-
-.element-input:focus {
-  outline: none;
-  border-color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
 }
 
 /* 添加元素按钮 */
@@ -1145,13 +1247,10 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 底部导航按钮 */
 .navigation-buttons {
+  flex: 0 0 auto;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid transparent;
-  gap: 16px;
+  justify-content: center;
+  padding-top: 0;
 }
 
 /* 导航按钮 */
@@ -1174,28 +1273,28 @@ const deleteScene = (sceneTitle: string) => {
 
 /* 上一步按钮 */
 .prev-btn {
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.2), rgba(75, 85, 99, 0.2));
+  background: linear-gradient(90deg, #25f4fe, #8a2be2, #ef5a6b);
   border-color: transparent;
-  color: rgba(156, 163, 175, 0.9);
+  color: white;
 }
 
 .prev-btn:hover {
-  background: linear-gradient(135deg, rgba(75, 85, 99, 0.3), rgba(75, 85, 99, 0.3));
+  background: linear-gradient(90deg, #1ed3dc, #7b1fa2, #da4c5a);
   border-color: transparent;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
+  box-shadow: 0 6px 20px rgba(37, 244, 254, 0.4);
 }
 
 /* 下一步按钮 */
 .next-btn {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  box-shadow: 0 4px 12px rgba(75, 85, 99, 0.3);
+  background: linear-gradient(90deg, #25f4fe, #8a2be2, #ef5a6b);
+  box-shadow: 0 4px 12px rgba(37, 244, 254, 0.3);
   color: white;
 }
 
 .next-btn:hover {
-  background: linear-gradient(135deg, #5b6270, #374151);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
+  background: linear-gradient(90deg, #1ed3dc, #7b1fa2, #da4c5a);
+  box-shadow: 0 6px 20px rgba(37, 244, 254, 0.4);
   transform: translateY(-2px);
   border-color: transparent;
 }

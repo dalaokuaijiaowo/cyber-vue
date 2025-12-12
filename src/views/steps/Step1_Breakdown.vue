@@ -37,7 +37,7 @@
     </aside>
 
     <main class="right-panel">
-      
+
       <div class="panel-header">
         <StepIndicator :current-step="1" />
       </div>
@@ -159,15 +159,15 @@ const goToStep2 = () => {
 /* --- B区：左侧配置面板 (独立盒子) --- */
 .left-panel {
   /* 宽度调整：约 1/5，建议使用固定最小宽度防止内容挤压，或 flex-basis */
-  flex: 0 0 320px; 
+  flex: 0 0 320px;
   /* height: 100%; */
-  
+
   /* 独立的深色卡片 */
   background-color: rgb(28, 33, 45); /* 用户指定颜色 #1c212d */
   border-radius: 16px; /* 圆角 */
   padding: 24px 10px;       /* 内边距 */
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); /* 增加立体感 */
-  
+
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -178,13 +178,13 @@ const goToStep2 = () => {
   /* 宽度调整：占据剩余所有空间 */
   flex: 1;
   /* height: 100%; */
-  
+
   /* 深色卡片 */
   background-color: rgb(28, 33, 45); /* 颜色 #1c212d */
   border-radius: 16px;
   padding: 16px 12px 16px 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-  
+
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -192,24 +192,24 @@ const goToStep2 = () => {
 }
 
 /* C区内部结构 */
-.panel-header { 
-  flex: 0 0 auto; 
+.panel-header {
+  flex: 0 0 auto;
   width: 100%;
   transform: scale(0.85);       /* 整体缩小至 85% */
   transform-origin: center top; /* 保持居中并置顶 */
-  margin-bottom: -10px;         /* 抵消缩放后下方产生的多余空白，拉近与输入框距离 */ 
+  margin-bottom: -10px;         /* 抵消缩放后下方产生的多余空白，拉近与输入框距离 */
 }
-.panel-body { 
+.panel-body {
   flex: 1;
   display: flex;
-  flex-direction: column; 
-  min-height: 0; 
+  flex-direction: column;
+  min-height: 0;
 }
-.panel-footer { 
+.panel-footer {
   flex: 0 0 auto;
-  display: flex; 
-  justify-content: center; 
-  padding-top: 0; 
+  display: flex;
+  justify-content: center;
+  padding-top: 0;
 }
 
 .breakdown-btn {
@@ -218,17 +218,17 @@ const goToStep2 = () => {
   height: 48px !important;
   border-radius: 12px !important; /* 圆角 */
   border: none !important;
-  
+
   /* 1. 颜色与渐变 (始终保持 青 -> 紫/粉) */
   /* 无论逻辑上是否可行，视觉上永远是这个渐变 */
   background: linear-gradient(90deg, #22d3ee 0%, #c026d3 100%) !important;
-  
+
   /* 3. 文字排印 */
   font-size: 16px !important;
   font-weight: 700 !important;
   color: #FFFFFF !important;
   letter-spacing: 1px;
-  
+
   /* 强制覆盖可能的默认状态 */
   opacity: 1 !important;
   cursor: pointer !important;
@@ -259,9 +259,9 @@ const goToStep2 = () => {
   /* 背景色加深：使用比卡片色 rgb(28,33,45) 更黑的颜色，例如纯黑带透度或 #0f1219 */
   background-color: rgb(40, 47, 63) !important;
   /* border: 1px solid rgba(255, 255, 255, 0.08); */
-  border: none !important; 
+  border: none !important;
   border-radius: 16px !important; /* 更加圆润 */
-  
+
   color: #e2e8f0;
   font-family: 'Courier New', monospace;
   font-size: 15px; /* 稍微加大字号 */
@@ -282,13 +282,13 @@ const goToStep2 = () => {
 .section-title {
   font-size: 12px;
   font-weight: 600;
-  color:rgb(199,205,213); 
+  color:rgb(199,205,213);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 20px !important; 
+  margin-bottom: 20px !important;
   padding-left: 4px;
 }
 
@@ -336,14 +336,14 @@ const goToStep2 = () => {
 .ratio-item {
   height: 36px;
   border-radius: 12px;
-  
+
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Courier New', monospace;
   font-size: 13px;
   font-weight: 600;
-  
+
   /* 修改：背景色改为 rgb(40, 47, 63)，与 C 区输入框一致 */
   background-color: rgb(40, 47, 63);
   border: 1px solid transparent; /* 预留边框位 */
@@ -390,14 +390,14 @@ const goToStep2 = () => {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  
+
   /* 2. 容器外观：背景色与 C 区输入框一致 */
   background-color: rgb(40, 47, 63);
   border-radius: 12px; /* 外框大圆角 */
-  
+
   /* 3. 内边距！ */
-  padding: 3px; 
-  
+  padding: 3px;
+
   /* 边框预留 */
   border: 2px solid transparent;
   cursor: pointer;
@@ -418,7 +418,7 @@ const goToStep2 = () => {
   background-origin: padding-box, border-box;
   /* 双层背景：内层深色，外层渐变 */
   background-image: linear-gradient(rgb(40, 47, 63), rgb(40, 47, 63)), linear-gradient(90deg, #22d3ee, #c026d3);
-  
+
   box-shadow: 0 0 15px rgba(34, 211, 238, 0.15);
 }
 
@@ -427,11 +427,11 @@ const goToStep2 = () => {
   width: 100%;
   /* 保持 4:3 比例，视觉重心 */
   aspect-ratio: 4 / 3;
-  
+
   /* 内图圆角：稍小于外框，看起来更协调 */
-  border-radius: 8px; 
+  border-radius: 8px;
   overflow: hidden;
-  
+
   background-color: #1d212d; /* 图片加载前的占位色 */
 }
 
@@ -452,7 +452,7 @@ const goToStep2 = () => {
   /* 布局调整：文字在 padding 内部 */
   margin-top: 8px;   /* 图文间距 */
   margin-bottom: 2px; /* 底部留白 */
-  
+
   font-size: 12px;
   color: #94a3b8; /* 默认灰 */
   font-weight: 500;
