@@ -1,7 +1,7 @@
 <template>
   <div class="step3-edit">
     <!-- 顶部进度条 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '20px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
+    <el-card class="progress-section" shadow="never" :body-style="{ padding: '20px 0', backgroundColor: 'rgb(29,33,45)', border: 'none' }">
       <StepIndicator :current-step="3" />
     </el-card>
 
@@ -18,65 +18,67 @@
           <div class="scene-header">
             <h2 class="scene-title">场景：{{ sceneIndex + 1 }}</h2>
             <div class="scene-actions">
-              <el-button type="primary" plain @click="store.addScene">+</el-button>
-              <el-button type="danger" plain @click="deleteScene(sceneShots[0]?.sceneTitle || '')" :disabled="groupedShots.length <= 1">-</el-button>
+              <button type="button" class="primary-button plain" @click="store.addScene">+</button>
+              <button type="button" class="danger-button plain" @click="deleteScene(sceneShots[0]?.sceneTitle || '')" :disabled="groupedShots.length <= 1">-</button>
             </div>
           </div>
 
           <!-- 场景内的剧本内容 -->
           <div class="scene-script-content" v-if="sceneShots[0]">
-            <div class="script-form">
-              <!-- 剧本片段内容 -->
+            <!-- 剧本片段容器 -->
+            <div class="script-content-container">
               <div class="form-section">
-                <label class="section-label">剧本片段内容</label>
-                <el-input
-                  type="textarea"
-                  v-model="sceneShots[0].text"
-                  placeholder="步骤一中输入的文本..."
-                  rows="6"
+                <label class="section-label">剧本片段</label>
+                <textarea
+                  v-model="store.scriptRaw"
                   class="content-textarea"
-                ></el-input>
+                  placeholder="剧本片段将显示在这里..."
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- 右侧垂直排列的容器 -->
+            <div class="right-containers">
+              <!-- 地点容器 -->
+              <div class="location-container">
+                <div class="form-section inline">
+                  <label class="section-label">地点</label>
+                  <select v-model="sceneShots[0].sceneAssetId" class="select-input" placeholder="选择场景">
+                    <option value="">选择场景</option>
+                    <option
+                      v-for="scene in availableScenes"
+                      :key="scene.id"
+                      :value="scene.id"
+                    >{{ scene.name }}</option>
+                  </select>
+                </div>
               </div>
 
-              <!-- 场景属性 -->
-              <div class="form-section scene-properties">
-                <label class="section-label">场景属性</label>
-                <div class="properties-grid">
-                  <div class="info-item">
-                    <label class="info-label">地点</label>
-                    <el-select v-model="sceneShots[0].sceneAssetId" class="select-input" placeholder="选择场景">
-                      <el-option label="不指定" value="" />
-                      <el-option
-                        v-for="scene in availableScenes"
-                        :key="scene.id"
-                        :label="scene.name"
-                        :value="scene.id"
-                      />
-                    </el-select>
-                  </div>
+              <!-- 角色容器 -->
+              <div class="character-container">
+                <div class="form-section inline">
+                  <label class="section-label">角色</label>
+                  <select v-model="sceneShots[0].characterId" class="select-input" placeholder="选择角色">
+                    <option value="">选择角色</option>
+                    <option
+                      v-for="char in availableCharacters"
+                      :key="char.id"
+                      :value="char.id"
+                    >{{ char.name }}</option>
+                  </select>
+                </div>
+              </div>
 
-                  <div class="info-item">
-                    <label class="info-label">功能</label>
-                    <el-select v-model="selectedFunction" class="select-input">
-                      <el-option value="">选择功能</el-option>
-                      <el-option value="dialogue">对话</el-option>
-                      <el-option value="action">动作</el-option>
-                      <el-option value="transition">过渡</el-option>
-                    </el-select>
-                  </div>
-
-                  <div class="info-item">
-                    <label class="info-label">角色</label>
-                    <el-select v-model="sceneShots[0].characterId" class="select-input" placeholder="选择角色">
-                      <el-option label="不指定" value="" />
-                      <el-option
-                        v-for="char in availableCharacters"
-                        :key="char.id"
-                        :label="char.name"
-                        :value="char.id"
-                      />
-                    </el-select>
-                  </div>
+              <!-- 功能容器 -->
+              <div class="function-container">
+                <div class="form-section inline">
+                  <label class="section-label">功能</label>
+                  <select v-model="selectedFunction" class="select-input">
+                    <option value="">选择功能</option>
+                    <option value="dialogue">对话</option>
+                    <option value="action">动作</option>
+                    <option value="transition">过渡</option>
+                  </select>
                 </div>
               </div>
             </div>
@@ -85,16 +87,15 @@
           <!-- 场景内的镜头列表 -->
           <div class="scene-shots">
             <div class="scene-shots-header">
-              <h3 class="section-label">镜头容器</h3>
             </div>
             <div v-for="(shot, shotIndex) in sceneShots" :key="shot.id" class="shot-card">
               <div class="shot-header">
                 <div class="shot-title-section">
-                  <h3 class="shot-title">镜头 {{ shotIndex + 1 }}</h3>
+                  <h3 class="shot-title">镜号 {{ shotIndex + 1 }}</h3>
                 </div>
                 <div class="shot-actions">
-                  <el-button type="primary" plain @click="addShotToScene(shot)">+</el-button>
-                  <el-button type="danger" plain @click="store.deleteShot(shot.id)" :disabled="sceneShots.length <= 1">-</el-button>
+                  <button type="button" class="primary-button plain" @click="addShotToScene(shot)">+</button>
+                  <button type="button" class="danger-button plain" @click="store.deleteShot(shot.id)" :disabled="sceneShots.length <= 1">-</button>
                 </div>
               </div>
 
@@ -102,10 +103,6 @@
                 <div class="shot-form-container">
                   <div class="form-row">
                     <div class="media-upload">
-                      <div class="shot-number-container">
-                        <span class="shot-number"> 镜头 {{ shotIndex + 1 }} </span>
-                      </div>
-                      <label class="section-label">添加媒体</label>
                       <div class="upload-buttons">
                         <input
                           type="file"
@@ -271,10 +268,10 @@ const router = useRouter()
 // 表单数据
 const selectedFunction = ref('')
 
-const availableCharacters = computed(() => 
+const availableCharacters = computed(() =>
   store.assets.filter(a => a.type === 'character')
 )
-const availableScenes = computed(() => 
+const availableScenes = computed(() =>
   store.assets.filter(a => a.type === 'scene')
 )
 // 计算进度条宽度
@@ -286,7 +283,7 @@ const triggerUpload = (type: 'video' | 'image', event: Event) => {
   const btn = event.currentTarget as HTMLElement
   const parent = btn.parentElement
   if (!parent) return
-  
+
   // 查找对应的 input 元素并点击
   const selector = type === 'video' ? 'input[accept="video/*"]' : 'input[accept="image/*"]'
   const input = parent.querySelector(selector) as HTMLInputElement
@@ -300,7 +297,7 @@ const handleFileChange = (event: Event, type: 'video' | 'image', shot: Shot) => 
     const file = input.files[0]
     // 使用 URL.createObjectURL 生成本地预览地址
     const url = URL.createObjectURL(file)
-    
+
     if (type === 'video') {
       shot.video = url // 将视频 URL 存入数据模型
     } else {
@@ -414,18 +411,6 @@ const deleteScene = (sceneTitle: string) => {
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981, #f59e0b);
-  border-radius: 5px;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow:
-    0 0 15px rgba(139, 92, 246, 0.6),
-    0 0 30px rgba(59, 130, 246, 0.4);
-  position: relative;
-  overflow: hidden;
-}
-
 .progress-fill::after {
   content: '';
   position: absolute;
@@ -469,22 +454,14 @@ const deleteScene = (sceneTitle: string) => {
   background: #292f3f;
   border: 2px solid #1d212e;
   border-radius: 18px;
-  padding: 24px;
   transition: all 0.3s ease;
   overflow-wrap: anywhere;
-}
-
-.scene-container:hover {
-  border-color: #1d212e;
 }
 
 /* 场景头部 */
 .scene-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  padding: 16px;
+  padding: 10px;
   background-color: #383e4e;
   border-bottom: 2px solid #1d212e;
   border-radius: 8px;
@@ -496,7 +473,7 @@ const deleteScene = (sceneTitle: string) => {
   font-weight: 700;
   color: rgba(255, 255, 255, 0.95);
   margin: 0;
-  background: linear-gradient(90deg, #3b82f6, #14b8a6);
+  background: linear-gradient(70deg, #ff9946, #fffea5);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -505,6 +482,7 @@ const deleteScene = (sceneTitle: string) => {
 /* 场景操作 */
 .scene-actions {
   display: flex;
+  margin-left:auto;
   gap: 12px;
 }
 
@@ -555,13 +533,6 @@ const deleteScene = (sceneTitle: string) => {
   margin: 0;
 }
 
-/* 操作按钮 */
-.shot-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
 /* 统一操作按钮样式 */
 .action-btn {
   border: none;
@@ -579,55 +550,20 @@ const deleteScene = (sceneTitle: string) => {
   min-width: 80px;
 }
 
-/* 场景操作按钮 */
-.scene-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 .scene-actions .add-scene-btn {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  border: 2px solid transparent;
+  background: #383e4e;
+  border: none;
 }
 
-.scene-actions .add-scene-btn:hover {
-  background: linear-gradient(135deg, #5b6270, #374151);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
-  transform: translateY(-2px);
-  border-color: rgba(75, 85, 99, 0.5);
-}
 
 .scene-actions .delete-scene-btn {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  border: 2px solid transparent;
+  background: #383e4e;
+  border: none;
 }
 
-.scene-actions .delete-scene-btn:hover {
-  background: linear-gradient(135deg, #5b6270, #374151);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
-  transform: translateY(-2px);
-  border-color: rgba(75, 85, 99, 0.5);
-}
 
-.scene-actions .reset-scene-btn {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  border: 2px solid transparent;
-}
 
-.scene-actions .reset-scene-btn:hover {
-  background: linear-gradient(135deg, #5b6270, #374151);
-  box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
-  transform: translateY(-2px);
-  border-color: rgba(75, 85, 99, 0.5);
-}
 
-.scene-actions .delete-scene-btn:hover {
-  background: linear-gradient(135deg, #dc2626, #b91c1c);
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
-  transform: translateY(-2px);
-  border-color: rgba(239, 68, 68, 0.5);
-}
 
 /* 镜头操作按钮 */
 .shot-actions {
@@ -638,7 +574,7 @@ const deleteScene = (sceneTitle: string) => {
 
 .shot-actions .add-shot-btn {
   background: linear-gradient(135deg, #6b7280, #4b5563);
-  border: 2px solid transparent;
+  border:none;
   padding: 8px 16px;
   font-size: 13px;
 }
@@ -646,8 +582,7 @@ const deleteScene = (sceneTitle: string) => {
 .shot-actions .add-shot-btn:hover {
   background: linear-gradient(135deg, #5b6270, #374151);
   box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
-  transform: translateY(-2px);
-  border-color: rgba(75, 85, 99, 0.5);
+  border:none;
 }
 
 .shot-actions .delete-btn {
@@ -687,17 +622,160 @@ const deleteScene = (sceneTitle: string) => {
   overflow: hidden;
   box-sizing: border-box;
   position: relative;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
 }
 
-.script-form {
-  margin-bottom: 24px;
+/* 右侧垂直排列容器 */
+.right-containers {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+}
+
+/* 新容器样式 */
+.script-content-container
+{
+  background-color:#1d212d;
+  border-radius: 8px;
+  margin-left: 18px;
+  padding: 2px;
   box-sizing: border-box;
-  position: relative;
+  border: none;
+}
+
+.location-container,
+.character-container,
+.function-container {
+  background-color:#1d212d;
+  border-radius: 8px;
+  margin-right:18px;
+  padding: 2px;
+  box-sizing: border-box;
+  border: none;
+}
+
+/* 选择框样式 */
+.select-input {
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  padding: 5px 25px 5px 8px;
+  border-radius: 4px;
+  width: auto;
+  min-width: 120px;
+  box-sizing: border-box;
+  appearance: none;
+  background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="none" stroke="%23ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m2 5 6 6 6-6"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+  background-size: 12px;
+  cursor: pointer;
+}
+
+/* 选择框选项样式 */
+.select-input option {
+  background-color: #1d212d;
+  color: #ffffff;
+  padding: 8px;
+}
+
+/* 选择框聚焦样式 */
+.select-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+/* 按钮样式 */
+.primary-button, .danger-button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+}
+
+.primary-button:hover {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.danger-button {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+}
+
+.danger-button:hover {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+/* 按钮普通样式 */
+.primary-button.plain, .danger-button.plain {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.primary-button.plain:hover {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+}
+
+.danger-button.plain:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* 按钮禁用样式 */
+.primary-button:disabled, .danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 按钮点击效果 */
+.primary-button:active, .danger-button:active {
+  transform: translateY(1px);
 }
 
 /* 表单区块 */
 .form-section {
-  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 内联表单区块 */
+.form-section.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 剧本片段特殊样式 */
+.script-content-container .form-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.script-form {
+  box-sizing: border-box;
+  position: relative;
 }
 
 /* 场景属性网格布局 */
@@ -735,15 +813,13 @@ const deleteScene = (sceneTitle: string) => {
 /* 内容输入框 */
 .content-textarea {
   width: 100%;
-  height: 266px; /* 调整高度以匹配右侧三个元素的总高度 */
+  min-height: 160px; /* 调整最小高度以匹配右侧三个元素的总高度 */
   padding: 0 !important;
   background: #1d212d;
   border: none;
   border-radius: 12px;
-  color: rgba(255, 255, 255, 0.75);
   font-size: 14px;
   line-height: 1.5;
-  resize: none; /* 禁用调整大小 */
   transition: all 0.3s ease;
   font-family: inherit;
   word-wrap: break-word;
@@ -752,119 +828,6 @@ const deleteScene = (sceneTitle: string) => {
   margin: 0 !important;
   overflow: hidden; /* 隐藏超出的内容 */
   position: relative;
-}
-
-/* 简化的Element Plus样式覆盖 */
-.content-textarea .el-textarea {
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.content-textarea .el-textarea__wrapper {
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-  border: none !important;
-  background: transparent !important;
-  overflow: hidden;
-  border-radius: 10px !important; /* 匹配外部边框半径 */
-}
-
-.content-textarea .el-textarea__inner {
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-  min-height: auto !important;
-  max-height: 100% !important;
-  line-height: 1.5;
-  border: none !important;
-  background: transparent !important;
-  resize: none; /* 禁用调整大小 */
-}
-
-/* 移除Element Plus默认的底部外边距 */
-.content-textarea .el-textarea {
-  margin-bottom: 0 !important;
-}
-
-/* 确保文本域包装器完全填充容器 */
-.content-textarea .el-textarea__wrapper {
-  height: 100% !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-}
-
-/* 确保文本域内容完全填充 */
-.content-textarea .el-textarea__inner {
-  height: 100% !important;
-  min-height: auto !important;
-  max-height: 100% !important;
-  padding: 0 !important;
-  line-height: 1.5;
-  box-sizing: border-box;
-  margin: 0 !important;
-}
-
-/* Element Plus 输入框内边距覆盖 */
-.content-textarea .el-textarea__inner {
-  padding: 0 !important;
-  box-sizing: border-box;
-  max-height: 100%;
-  width: 100% !important;
-}
-
-/* Element Plus 文本框容器覆盖 */
-.content-textarea {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-/* Element Plus 文本框组件覆盖 */
-.content-textarea .el-textarea {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box;
-}
-
-/* Element Plus 输入框组件覆盖 */
-.content-textarea .el-input {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box;
-  height: 100% !important;
-}
-
-/* Element Plus 文本域组件整体覆盖 */
-.content-textarea .el-textarea {
-  height: 100% !important;
-  margin-bottom: 0 !important;
-}
-
-/* 确保文本框包装器不添加额外高度 */
-.content-textarea .el-textarea__wrapper {
-  height: 100% !important;
-  box-sizing: border-box;
-}
-
-/* 确保文本域不添加额外高度 */
-.content-textarea .el-textarea__inner {
-  height: calc(100% - 4px) !important; /* 减去边框高度 */
-  min-height: auto !important;
-  max-height: calc(100% - 4px) !important; /* 减去边框高度 */
-}
-
-.content-textarea:focus {
-  outline: none;
-  border-color: rgba(75, 85, 99, 0.7);
-  box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.15);
 }
 
 /* 剧本信息 */
@@ -1235,36 +1198,5 @@ const deleteScene = (sceneTitle: string) => {
   box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4);
   transform: translateY(-2px);
   border-color: transparent;
-}
-
-/* 新增场景按钮 */
-.add-scene-btn {
-  background: linear-gradient(90deg, #14b8a6, #0d9488);
-  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.3);
-}
-
-.add-scene-btn:hover {
-  background: linear-gradient(90deg, #0d9488, #0f766e);
-  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.5);
-  transform: translateY(-1px);
-}
-
-/* 滚动条样式 */
-.shots-container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.shots-container::-webkit-scrollbar-track {
-  background: rgba(20, 20, 20, 0.7);
-  border-radius: 4px;
-}
-
-.shots-container::-webkit-scrollbar-thumb {
-  background: rgba(136, 162, 185, 0.15);
-  border-radius: 4px;
-}
-
-.shots-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(136, 162, 185, 0.25);
 }
 </style>

@@ -139,6 +139,8 @@ export const useProjectStore = defineStore('project', () => {
       tone: 'bright',
       image: '',
       status: 'idle',
+      characterId: '',
+      sceneAssetId: '',
     })
   }
   const shots = ref<Shot[]>(initialShots)
@@ -297,6 +299,8 @@ export const useProjectStore = defineStore('project', () => {
       tone: 'cold' as const,
       image: '',
       status: 'idle' as const,
+      characterId: '',
+      sceneAssetId: '',
     }
 
     if (lastSceneShotIndex !== -1) {
