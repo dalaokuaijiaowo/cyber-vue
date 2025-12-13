@@ -148,7 +148,7 @@ const navigateTo = (path?: string) => {
 /* 侧边栏样式
 */
 .cyber-sidebar {
-  width: 200px; /* 舒适的宽度 */
+  width: 230px; /* 舒适的宽度 */
   height: 100vh;
   background-color: #0d0e12; /* 极深蓝灰色背景 */
   /* border-right: 1px solid rgba(255, 255, 255, 0.05); 极细分割线 */
@@ -381,12 +381,12 @@ const navigateTo = (path?: string) => {
 /* 主要内容区域 */
 .cyber-content__body {
   flex: 1;
-  padding: 0px 32px 32px 32px;
+  padding: 0;
   overflow-y: auto;
   background: #0d0e12;
   position: relative;
   z-index: 2;
-  height: calc(100vh - 88px);
+  height: 100%;
 }
 
 /* 滚动条样式 */
@@ -449,9 +449,9 @@ const navigateTo = (path?: string) => {
     width: 160px;
   }
 
-  .cyber-content__body {
+  /* .cyber-content__body {
     padding: 24px;
-  }
+  } */
 }
 
 @media (max-width: 768px) {
