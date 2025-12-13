@@ -29,7 +29,12 @@
           @click="store.scriptStyle = style.value"
         >
           <div class="style-img-box">
-            <img src="@/assets/img/1.png" alt="风格预览" class="style-img">
+            <img 
+              :src="getStyleImage(style.value)" 
+              :alt="style.label" 
+              class="style-img"
+              loading="lazy"
+            >
           </div>
           <div class="style-label">{{ style.label }}</div>
         </div>
@@ -118,6 +123,11 @@ const styleOptions = [
   { label: '复古', value: 'vintage' },
   { label: '未来主义', value: 'futuristic' },
 ]
+const getStyleImage = (name: string) => {
+  // 注意：这里假设你的 assets 目录在 src/assets，且当前文件在 src/views/project/ 目录下
+  // ../../assets/img/ 对应的是回到 src 根目录再进入 assets/img
+  return new URL(`../../assets/img/${name}.png`, import.meta.url).href
+}
 
 // 进度条
 // const progress = ref(20);
@@ -141,13 +151,13 @@ const goToStep2 = () => {
 /* 全局容器：保持深色底板 */
 .step1-breakdown {
   background-color: transparent; /* 底板颜色 */
-  width: calc(100% + 20px);
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: row; /* 左右布局 */
   gap: 12px; /* 卡片间距 */
-  padding: 4px 0;
-  margin-right: -20px;
+  padding: 8px 10px 10px 0;
+  margin: 0;
   box-sizing: border-box;
   align-items: stretch;
 
@@ -259,12 +269,12 @@ const goToStep2 = () => {
   /* 背景色加深：使用比卡片色 rgb(28,33,45) 更黑的颜色，例如纯黑带透度或 #0f1219 */
   background-color: rgb(40, 47, 63) !important;
   /* border: 1px solid rgba(255, 255, 255, 0.08); */
-  border: none !important;
-  border-radius: 16px !important; /* 更加圆润 */
+  border: none;
+  border-radius: 12px !important;
 
   color: #e2e8f0;
   font-family: 'Courier New', monospace;
-  font-size: 15px; /* 稍微加大字号 */
+  font-size: 12px; /* 稍微加大字号 */
   line-height: 1.6;
   padding: 20px; /* 更舒适的输入间距 */
   resize: none;
@@ -312,7 +322,7 @@ const goToStep2 = () => {
 .script-textarea {
   font-family: 'Courier New', monospace;
   line-height: 1.6;
-  background-color: #292f3f;
+  /* background-color: #292f3f; */
   border: none;
 }
 
@@ -326,7 +336,7 @@ const goToStep2 = () => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 /* 让第4个和第5个元素（第二行的两个）占据合适的宽度，或者直接左对齐 */
@@ -380,7 +390,7 @@ const goToStep2 = () => {
 .style-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 16px 12px;
 }
 
 /* 核心修改：style-item 现在是整个卡片的容器 */

@@ -11,15 +11,15 @@ const getAssetImage = (name: string) => {
 
 // 模拟精选作品数据 (用于瀑布流)
 const featuredWorks = ref([
-  { id: 1, title: '赛博猫娘', cover: getAssetImage('7.png'), height: 'h-64' },
-  { id: 2, title: '小王子', cover: getAssetImage('6.png'), height: 'h-48' },
-  { id: 3, title: '功夫熊猫', cover: getAssetImage('5.png'), height: 'h-40' },
-  { id: 4, title: '雨中侠客', cover: getAssetImage('10.png'), height: 'h-56' },
-  { id: 5, title: '未来城市', cover: getAssetImage('8.png'), height: 'h-44' },
-  { id: 6, title: '水墨山水', cover: getAssetImage('11.png'), height: 'h-60' },
-  { id: 7, title: '极光废墟', cover: getAssetImage('9.png'), height: 'h-52' },
-  { id: 8, title: '深海探秘', cover: getAssetImage('4.png'), height: 'h-36' },
-  { id: 9, title: '机械之心', cover: getAssetImage('12.png'), height: 'h-48' },
+  { id: 1, title: '赛博猫娘', cover: getAssetImage('7.png'), height: 'h-64', duration: '03:12' },
+  { id: 2, title: '小王子', cover: getAssetImage('6.png'), height: 'h-48', duration: '01:05' },
+  { id: 3, title: '功夫熊猫', cover: getAssetImage('5.png'), height: 'h-40', duration: '02:45' },
+  { id: 4, title: '雨中侠客', cover: getAssetImage('10.png'), height: 'h-56', duration: '04:20' },
+  { id: 5, title: '未来城市', cover: getAssetImage('8.png'), height: 'h-44', duration: '02:15' },
+  { id: 6, title: '水墨山水', cover: getAssetImage('11.png'), height: 'h-60', duration: '03:30' },
+  { id: 7, title: '极光废墟', cover: getAssetImage('9.png'), height: 'h-52', duration: '01:50' },
+  { id: 8, title: '深海探秘', cover: getAssetImage('4.png'), height: 'h-36', duration: '02:00' },
+  { id: 9, title: '机械之心', cover: getAssetImage('12.png'), height: 'h-48', duration: '03:10' },
 ])
 
 const navigateToVideo = () => {
@@ -33,6 +33,7 @@ const navigateToImage = () => {
 
 <template>
   <div class="home-view custom-scrollbar">
+    <div class="content-container">
     <header class="header-section">
       <h1 class="main-slogan">
         叙事不只是文字，运镜不只是画面--
@@ -56,11 +57,13 @@ const navigateToImage = () => {
       <div class="action-card image-card disabled" @click="navigateToImage">
         <div class="card-bg">
           <img src="../assets/img/3.png" alt="Image BG" />
-          <button class="action-btn">立即创作</button>
+          <div class="card-overlay"></div>
         </div>
+        
         <div class="card-content">
           <h2 class="card-title">图片生成</h2>
           <p class="card-desc">内容描述内容描述内容描述内容描述内容描述</p>
+          
           <span class="expect-text">敬请期待~</span>
         </div>
       </div>
@@ -91,30 +94,44 @@ const navigateToImage = () => {
         </div>
       </div>
     </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .home-view {
   
-  padding: 0 20px 40px 20px;
+  /* padding: 0 20px 40px 20px; */
+  padding: 0;
   color: #fff;
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   gap: 32px;
-  
+  overflow-y: auto;
   /* 1. 基础背景色 */
   background-color: rgb(26, 29, 39);
   
   /* 2. 关键：设置为相对定位，为了限制里面的光晕位置 */
   position: relative;
   /* 3. 关键：隐藏溢出，防止光晕撑出滚动条 */
-  overflow: hidden;
+  overflow-x: hidden;
   
   /* (如果你不想让背景挡住内容，确保内容有 z-index，但在 flex 布局中通常不需要) */
 }
-
+.content-container {
+  padding: 0px 20px 40px 20px; 
+  
+  /* 恢复布局属性 */
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  
+  /* 确保内容在背景光晕之上 */
+  position: relative; 
+  z-index: 1;
+}
 /* 使用伪元素创建光晕 */
 .home-view::before {
   content: '';
@@ -213,9 +230,17 @@ const navigateToImage = () => {
 .card-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(13, 14, 18, 0.9) 0%, rgba(13, 14, 18, 0.4) 60%, transparent 100%);
+  background: linear-gradient(
+    90deg, 
+    rgb(40, 47, 63) 0%, 
+    rgb(40, 47, 63) 25%, 
+    rgba(40, 47, 63, 0) 45%, 
+    transparent 100%
+  );
+  
+  /* 确保遮罩层在图片之上 */
+  z-index: 1; 
 }
-
 /* 禁用状态遮罩 */
 .card-overlay-disabled {
   position: absolute;
@@ -244,36 +269,75 @@ const navigateToImage = () => {
 .card-title {
   font-size: 24px;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   color: white;
 }
 
 .card-desc {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.6);
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   line-height: 1.5;
 }
 
 /* 按钮样式 */
 .action-btn {
+  /* --- 1. 基础架构 --- */
+  position: relative;
   width: fit-content;
   padding: 8px 24px;
-  background: white;
-  color: #000;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 14px;
+  border-radius: 9999px;
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #334155;
+  letter-spacing: 0.5px;
+  -webkit-font-smoothing: antialiased;
+  background: linear-gradient(
+    100deg,         /* 100度角，略微倾斜的横向光 */
+    #E0F7FA 0%,     /* [起始] 冰川青：对应左侧冷色调 */
+    #FFFFFF 25%,    /* [高光] 纯白：模拟材质反光 */
+    #FCE7F3 60%,    /* [主体] 樱花粉：对应右侧暖色调 */
+    #F3E8FF 100%    /* [收尾] 丁香紫：极淡的紫色余韵 */
+  );
+  
+  background-size: 200% auto; /* 拉伸背景，为流动做准备 */
+  background-position: 0% center; /* 初始位置 */
+
+  /* --- 4. 极其细腻的阴影 (Subtle Glow) --- */
+  /* 图片中按钮没有硬边框，而是靠微弱的辉光与背景区分 */
+  box-shadow: 
+    0 2px 5px -1px rgba(236, 72, 153, 0.15), /* 极淡的粉色漫射光 */
+    0 1px 3px -1px rgba(6, 182, 212, 0.1);   /* 极淡的青色漫射光 */
+
+  /* --- 5. 动画物理引擎 --- */
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
+  overflow: hidden; /* 防止内部光效溢出 */
 }
 
-.video-card:hover .action-btn {
-  background: #22d3ee; /* 悬停变色 */
-  color: white;
+/* --- 交互态：流动的光泽 --- */
+.action-btn:hover {
+  /* 1. 背景流动：让那抹白色高光从左滑向右 */
+  background-position: 100% center;
+  
+  /* 2. 文字加深：悬停时让文字略微变深，增加聚焦感 */
+  color: #0f172a; /* Slate-900 */
+  
+  /* 3. 阴影浮起：增强立体感 */
+  transform: translateY(-1px);
+  box-shadow: 
+    0 4px 12px -2px rgba(236, 72, 153, 0.25),
+    0 2px 6px -1px rgba(6, 182, 212, 0.2);
 }
 
+.action-btn:active {
+  transform: translateY(0.5px); /* 微弱的按压下沉 */
+  filter: brightness(0.98); /* 整体稍微变暗 */
+}
 .expect-text {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.5);
@@ -289,7 +353,7 @@ const navigateToImage = () => {
 
 .masonry-grid {
   /* 核心：CSS Column 布局实现纯 CSS 瀑布流 */
-  column-count: 5; /* 4列 */
+  column-count: 5;
   column-gap: 20px; /* 列间距 */
 }
 

@@ -284,15 +284,15 @@ if (!config.videoSpeed) config.videoSpeed = 1
 if (!config.bgmVolume) config.bgmVolume = 50
 
 // 交互逻辑：封面上传处理
-const handleCoverImageUpload = (event: Event) => {
-  const input = event.target as HTMLInputElement
-  if (input.files && input.files[0]) {
-    const file = input.files[0]
-    const reader = new FileReader()
-    reader.onload = (e) => { config.coverImage = e.target?.result as string }
-    reader.readAsDataURL(file)
-  }
-}
+// const handleCoverImageUpload = (event: Event) => {
+//   const input = event.target as HTMLInputElement
+//   if (input.files && input.files[0]) {
+//     const file = input.files[0]
+//     const reader = new FileReader()
+//     reader.onload = (e) => { config.coverImage = e.target?.result as string }
+//     reader.readAsDataURL(file)
+//   }
+// }
 
 // 视频旋转逻辑简化
 const rotateVideo = (deg: number) => { config.rotation = (config.rotation || 0) + deg }

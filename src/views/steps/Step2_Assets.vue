@@ -6,11 +6,11 @@
          <StepIndicator :current-step="2" />
       </div>
 
-      <div class="panel-body custom-scroll">
-        <div class="title-section text-center mb-12">
-          <h2 class="text-3xl font-bold text-white">请设置你的角色场景</h2>
-        </div>
+      <div class="fixed-title-section text-center">
+        <h2 class="text-3xl font-bold text-white">请设置你的角色场景</h2>
+      </div>
 
+      <div class="panel-body custom-scroll">
         <div class="cards-container">
           
           <div
@@ -36,8 +36,7 @@
                   <span class="ml-1">{{ asset.voice || '未设置配音' }}</span>
                 </div>
               </template>
-              
-              </div>
+            </div>
           </div>
 
           <div
@@ -472,50 +471,71 @@ const saveScene = () => {
 <style scoped>
 /* 1. 布局框架 - 左右双栏 */
 .step-layout {
-  width: calc(100% + 20px);
-  height: calc(100vh - 40px);
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: row;
-  /* gap: 12px; */
-  padding: 4px 0;
-  margin-right: -20px;
+  padding: 0;
+  margin: 0;
   box-sizing: border-box;
   align-items: stretch;
-  overflow: hidden; /* 强制内部滚动，防止撑开页面 */
+  overflow: hidden; /* 强制锁定父级不滚动 */
 }
 /* Area B: 右侧内容区 */
 .right-panel {
   flex: 1;
-  background-color: rgb(28, 33, 45);
+  background-color: rgb(28, 33, 45); /* 整个面板的深色背景 */
   border-radius: 16px;
-  padding: 16px 12px 16px 16px;
+  /* padding: 16px; 不要给大容器 padding，防止挤压滚动条位置 */
+  padding: 0; 
+  
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   display: flex;
-  flex-direction: column;
+  flex-direction: column; /* 垂直排列：头 -> 标题 -> 身体 -> 尾 */
   box-sizing: border-box;
-  overflow: hidden; /* 防止双滚动条 */
-  min-height: 0;    /* 允许 flex 容器收缩，激活内部滚动 */
-  position: relative; /* 确保子元素的定位基准 */
+  overflow: hidden;
+  position: relative;
 }
 
 /* Panel Header: 放置进度条 */
 .panel-header {
-  flex: 0 0 auto; /* [新增] 防止头部被挤压 */
+  flex: 0 0 auto; /* 不许压缩 */
   width: 100%;
+  
+  /* 1. 恢复顶部留白：之前注释掉了，现在加上，防止进度条贴着浏览器边缘 */
+  padding-top: 24px; 
+  
   transform: scale(0.85);
   transform-origin: center top;
+  
+  /* 负边距保持不变，用于拉近与标题的距离 */
   margin-bottom: -10px;
-  z-index: 10;
+
+  z-index: 30; 
+  position: relative;
 }
 
+.fixed-title-section {
+  flex: 0 0 auto; /* 不许压缩 */
+  width: 100%;
+  padding: 10px 0 20px 0; /* 上下留白 */
+  background-color: rgb(28, 33, 45); /* 确保背景色不透明，遮挡下方滚动内容（如果需要） */
+  z-index: 20;
+}
 /* Panel Body: 内容滚动区 */
 .panel-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-  padding-bottom: 100px; 
-  min-height: 0;
+  flex: 1; /* 占据所有剩余空间！ */
+  overflow-y: auto; /* 只有这里滚动 */
+  
+  padding: 0 20px; /* 给左右留点空隙，防止卡片贴边 */
+
+  padding-bottom: 120px; 
+  
+  min-height: 0; /* Firefox/Flexbox 滚动修复 */
   scroll-behavior: smooth;
+  
+  position: relative;
+  z-index: 1;
 }
 
 /* Panel Footer: 按钮区 */
@@ -523,26 +543,28 @@ const saveScene = () => {
   position: absolute; 
   bottom: 0;
   left: 0;
-  width: 100%; /* 强制占满容器宽度 */
+  width: 100%;
   
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 16px 24px 20px 24px;
-  background-color: rgba(28, 33, 45, 0.98); 
-  backdrop-filter: blur(10px);
-  z-index: 50;
+
+  padding: 16px 24px 60px 24px; 
+  
+  z-index: 50; 
   box-sizing: border-box;
 }
 
 .prev-step-btn {
-  position: absolute !important; /* 强制绝对定位 */
-  left: 24px !important;       /* 钉在左侧 padding 位置 */
+  position: absolute !important; 
+  left: 24px !important;       
+  top: 50%;
+  transform: translateY(-50%);
+  
   height: 40px !important;
   border-radius: 8px !important;
   font-weight: 500 !important;
 }
-
 /* 2. 下一步按钮样式的元素 */
 .breakdown-btn {
   /* 形状与尺寸 */
@@ -599,25 +621,6 @@ const saveScene = () => {
   background: rgba(136, 162, 185, 0.8);
 }
 
-/* 4. 保留原有内容样式 (Step 2 Original CSS) */
-/* --- 模态框重命名样式，防止冲突 --- */
-.left-panel-modal {
-  background-color: #1d212d;
-  border-right: 2px solid rgba(136, 162, 185, 0.3);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.right-panel-modal {
-  background-color: #1d212d;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-/* 原有样式保留 */
 .step2-assets {
   /* 背景透明交由 flex 子项控制 */
   background: transparent;
@@ -625,22 +628,17 @@ const saveScene = () => {
   color: #f3f4f6;
 }
 
-.title-section {
-  margin-top: 1rem;
-}
-
 /* --- 统一容器布局 --- */
 .cards-container {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start; /* 关键修改：顶部对齐，保证新增按钮和图片顶部对齐 */
-  gap: 30px;               /* 水平间距 */
-  row-gap: 40px;           /* 垂直间距 */
+  align-items: flex-start;
+  gap: 30px;
+  row-gap: 40px;
   width: 100%;
   max-width: 1600px;
-  margin: 4vh auto 0;
-  padding-bottom: 40px;
+  margin: 10px auto 0;
 }
 
 /* --- 卡片基础尺寸定义 --- */
