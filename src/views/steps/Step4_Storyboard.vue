@@ -1,47 +1,54 @@
 <template>
   <el-container class="step4-storyboard">
-    <!-- 顶部进度条 - 直接放在页面中 -->
-    <el-card class="progress-section" shadow="never" :body-style="{ padding: '20px 0', backgroundColor: 'rgba(26, 26, 26, 0.5)', border: 'none' }">
-      <StepIndicator :current-step="4" />
-    </el-card>
     <!-- 主内容区 -->
     <el-container class="main-content">
       <!-- 左侧分镜列表 -->
       <el-aside width="220px" class="left-panel">
-        <h3 class="panel-title">场景列表</h3>
-        <el-scrollbar class="shots-list">
-          <!-- 按场景分组显示 -->
-          <div
-            v-for="(sceneShots, sceneIndex) in groupedShots"
-            :key="sceneIndex"
-            class="scene-group"
-          >
-            <div class="scene-title">场景：{{ sceneIndex + 1 }}</div>
-            <div class="scene-shots">
-              <div
-                v-for="(shot, shotIndex) in sceneShots"
-                :key="shot.id"
-                class="shot-thumbnail"
-                :class="{ active: activeShotId === shot.id }"
-                @click="selectShot(shot.id)"
-              >
-                <div class="thumbnail-number">{{ shotIndex + 1 }}</div>
-                <div class="thumbnail-image">
-                  <img v-if="shot.image" :src="shot.image" alt="分镜图片" />
-                  <div v-else class="placeholder-image">
-                    <el-icon class="placeholder-icon text-white"><Picture /></el-icon>
-                    <span>生成图片</span>
+        <div class="left-panel-container">
+          <div class="select-box">
+            <span class="select-label">旁白：</span>
+            <select class="select-option">
+              <option value="option1">选项1</option>
+              <option value="option2">选项2</option>
+              <option value="option3">选项3</option>
+            </select>
+          </div>
+          <el-scrollbar class="shots-list">
+            <!-- 按场景分组显示 -->
+            <div
+              v-for="(sceneShots, sceneIndex) in groupedShots"
+              :key="sceneIndex"
+              class="scene-group"
+            >
+              <div class="scene-title">场景：{{ sceneIndex + 1 }}</div>
+              <div class="scene-shots">
+                <div
+                  v-for="(shot, shotIndex) in sceneShots"
+                  :key="shot.id"
+                  class="shot-thumbnail"
+                  :class="{ active: activeShotId === shot.id }"
+                  @click="selectShot(shot.id)"
+                >
+                  <div class="thumbnail-number">{{ shotIndex + 1 }}</div>
+                  <div class="thumbnail-image">
+                    <img v-if="shot.image" :src="shot.image" alt="分镜图片" />
+                    <div v-else class="placeholder-image">
+                      <el-icon class="placeholder-icon text-white"><Picture /></el-icon>
+                      <span>生成图片</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </el-scrollbar>
+          </el-scrollbar>
+        </div>
       </el-aside>
 
       <!-- 中间主预览区 -->
-      <el-main class="center-panel">
-        <el-card class="preview-container" shadow="never" :body-style="{ padding: '24px' }">
+      <div class="center-panel">
+        <div class="preview-container">
+          <!-- 进度条融入主内容区顶部 -->
+          <StepIndicator :current-step="4" class="integrated-progress" />
           <div class="preview-main" @click="openShotModal">
             <img
               v-if="currentShot.image"
@@ -67,51 +74,78 @@
             </div>
           </div>
 
-          <!-- 分镜描述 -->
-          <el-card class="shot-description" shadow="never" :body-style="{ marginTop: '20px' }">
-            {{ truncateText(currentShot.text, 200) }}
-          </el-card>
-        </el-card>
-      </el-main>
+          <!-- 图生视频提示词 -->
+          <div class="shot-description">
+            {{ truncateText(currentShot.prompt, 200) }}
+          </div>
+
+          <!-- 分镜图片滚动容器 -->
+          <div class="shots-scroll-container">
+            <div class="shots-scroll-wrapper">
+              <div
+                v-for="(shot, index) in store.shots"
+                :key="shot.id"
+                class="scroll-shot-item"
+                :class="{ 'active': shot.id === activeShotId.value }"
+                @click="selectShot(shot.id)"
+              >
+                <img
+                  v-if="shot.image"
+                  :src="shot.image"
+                  :alt="`分镜 ${index + 1}`"
+                  class="scroll-shot-image"
+                />
+                <div v-else class="scroll-shot-placeholder">
+                  <span>{{ index + 1 }}</span>
+                </div>
+                <div class="scroll-shot-index">{{ index + 1 }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- 右侧属性面板 -->
-      <el-aside width="450px" class="right-panel">
+      <div class="right-panel">
         <!-- 出线角色 -->
-        <el-card class="panel-section" shadow="never">
-          <template #header>
-            <h3 class="panel-title">出线角色</h3>
-          </template>
+        <div class="panel-section">
+          <h3 class="panel-title">出线角色</h3>
           <div class="character-item">
             <img src="https://via.placeholder.com/40" alt="角色" class="character-avatar" />
             <span class="character-name">时空猫</span>
           </div>
-        </el-card>
+        </div>
 
         <!-- 当前分镜 -->
-        <el-card class="panel-section" shadow="never">
-          <template #header>
-            <h3 class="panel-title">当前分镜</h3>
-          </template>
+        <div class="panel-section">
+          <h3 class="panel-title">当前分镜</h3>
           <div class="scene-preview">
-            <img src="https://via.placeholder.com/80" alt="当前分镜" class="scene-preview-image" />
+            <img
+              v-if="currentShot.image"
+              :src="currentShot.image"
+              alt="当前分镜"
+              class="scene-preview-image"
+            />
+            <div v-else class="scene-preview-placeholder">
+              <span>暂无图片</span>
+            </div>
           </div>
-        </el-card>
+        </div>
 
         <!-- 图生视频提示词 -->
-        <el-card class="panel-section" shadow="never">
-          <template #header>
-            <h3 class="panel-title">图生视频提示词</h3>
-          </template>
+        <div class="panel-section">
+          <h3 class="panel-title">图生视频提示词</h3>
           <textarea
             v-model="currentShot.prompt"
             placeholder="请输入详细的提示词描述..."
             rows="4"
             class="prompt-textarea"
           ></textarea>
-          <div class="word-count">
+          <!-- 字数统计已隐藏 -->
+          <div class="word-count" style="display: none;">
             {{ currentShot.prompt ? currentShot.prompt.length : 0 }}/1000
           </div>
-        </el-card>
+        </div>
 
         <!-- 底部按钮 -->
         <div class="navigation-buttons">
@@ -122,7 +156,7 @@
             </el-button>
           <el-button type="primary" @click="goToStep5">下一步</el-button>
         </div>
-      </el-aside>
+      </div>
     </el-container>
 
     <!-- 分镜修改弹窗 -->
@@ -479,10 +513,29 @@ const goToStep5 = () => {
   flex: 1;
   gap: 24px;
   overflow: hidden;
-  background: #1d212d;
+  background: #0d0e12;
   border-radius: 16px;
   padding: 20px;
   box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3);
+}
+
+/* 集成进度条 */
+.integrated-progress {
+  margin-bottom: 20px;
+}
+
+/* 中间主内容区 */
+.center-panel {
+  flex: 1;
+  background: #1d212d;
+  padding: 24px 12px 24px 24px;
+  overflow: hidden;
+}
+
+.preview-container {
+  width: 100%;
+  height: 100%;
+  background: #1d212d;
 }
 
 /* 左侧分镜列表 */
@@ -500,6 +553,14 @@ const goToStep5 = () => {
   overflow-wrap: anywhere;
 }
 
+.left-panel-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .panel-title {
   font-size: 16px;
   font-weight: 600;
@@ -507,6 +568,38 @@ const goToStep5 = () => {
   margin-bottom: 16px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+.select-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.select-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+}
+
+.select-option {
+  background: #1d212d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.select-option:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.select-option:focus {
+  border-color: rgba(64, 158, 255, 0.5);
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
 }
 
 .shots-list {
@@ -623,7 +716,7 @@ const goToStep5 = () => {
 }
 
 .preview-main {
-  flex: 1;
+  max-height: 400px;
   background: #1d212d;
   border: 1px solid transparent;
   border-radius: 16px;
@@ -716,50 +809,39 @@ const goToStep5 = () => {
 }
 
 .shot-description {
-  background: #1d212d;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 20px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 20px 0 0 0;
   color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
   line-height: 1.6;
-  min-height: 90px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(5px);
+  min-height: auto;
+  box-shadow: none;
+  backdrop-filter: none;
   overflow-wrap: anywhere;
+  position: relative;
 }
 
 .shot-description::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4), rgba(255,255,255,0.3), rgba(255,255,255,0.2));
-  border-radius: 12px;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.3s ease;
+  display: none;
 }
 
 .shot-description:hover::before {
-  opacity: 0.3;
+  display: none;
 }
 
 /* 右侧属性面板 */
 .right-panel {
   width: 450px;
   background: #1d212d;
-  border: 1px solid transparent;
-  border-radius: 16px;
+  border: none;
   padding: 20px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(10px);
   overflow-wrap: anywhere;
+  border-radius: 8px;
 }
 
 .panel-section {
@@ -804,10 +886,23 @@ const goToStep5 = () => {
   object-fit: cover;
 }
 
+.scene-preview-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
 .prompt-textarea {
   width: 100%;
   min-height: 120px;
-  background: #1d212d;
+  background: #292f3f;
   border: 1px solid transparent;
   border-radius: 8px;
   padding: 12px;
@@ -1292,6 +1387,108 @@ const goToStep5 = () => {
   box-shadow: 0 6px 20px rgba(136, 162, 185, 0.4);
   transform: translateY(-2px);
   border-color: rgba(136, 162, 185, 0.5);
+}
+
+/* 分镜描述文本框 */
+.shot-description {
+  background-color: #292f3f;
+  padding: 12px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  height: 120px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* 分镜图片滚动容器 */
+.shots-scroll-container {
+  background-color: #292f3f;
+  border-radius: 8px;
+  padding: 12px;
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.shots-scroll-wrapper {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding-bottom: 8px;
+}
+
+/* 隐藏水平滚动条 */
+.shots-scroll-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.shots-scroll-wrapper::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.shots-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.shots-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.scroll-shot-item {
+  position: relative;
+  width: 140px;
+  height: 80px;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  background-color: rgba(0, 0, 0, 0.2);
+  margin: 0 3px;
+}
+
+.scroll-shot-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.scroll-shot-item.active {
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.5);
+}
+
+.scroll-shot-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scroll-shot-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.scroll-shot-index {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
 }
 
 /* 点击编辑提示 */
