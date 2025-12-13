@@ -12,7 +12,7 @@
 
       <div class="panel-body custom-scroll">
         <div class="cards-container">
-          
+
           <div
             v-for="asset in store.assets"
             :key="asset.id"
@@ -21,16 +21,16 @@
             <div class="asset-image-box">
               <img :src="asset.image" class="asset-bg-img" alt="preview" />
             </div>
-            
+
             <div class="asset-info-below">
               <div class="asset-name-row">{{ asset.name }}</div>
-              
+
               <template v-if="asset.type === 'character'">
                 <div class="asset-meta-row" :style="{ color: getGenderColor(asset.gender) }">
                   <el-icon><component :is="getGenderIcon(asset.gender)" /></el-icon>
                   <span class="ml-1">{{ asset.gender === 'male' ? '男' : (asset.gender === 'female' ? '女' : '未知') }}</span>
                 </div>
-                
+
                 <div class="asset-meta-row voice-text">
                   <el-icon><Microphone /></el-icon>
                   <span class="ml-1">{{ asset.voice || '未设置配音' }}</span>
@@ -55,18 +55,18 @@
       </div>
 
       <div class="panel-footer">
-        <el-button 
-          type="primary" 
-          plain 
+        <el-button
+          type="primary"
+          plain
           @click="goToStep1"
           class="prev-step-btn"
         >
           上一步
         </el-button>
-        
-        <el-button 
-          type="primary" 
-          @click="goToStep3" 
+
+        <el-button
+          type="primary"
+          @click="goToStep3"
           :disabled="!canGoToNextStep"
           class="breakdown-btn"
         >
@@ -78,7 +78,7 @@
     <el-dialog
         v-model="showAddCharacterModal"
         title="新增角色"
-        width="65%" 
+        width="65%"
         :close-on-click-modal="false"
         class="asset-management-dialog"
         append-to-body
@@ -86,7 +86,7 @@
         <div class="modal-layout">
           <div class="config-panel">
             <h4 class="section-title">角色预览</h4>
-            
+
             <div class="preview-card character-ratio">
               <img
                 v-if="selectedImage"
@@ -136,7 +136,7 @@
 
           <div class="library-panel custom-scroll">
             <h4 class="section-title">选择形象</h4>
-            
+
             <input
               type="file"
               multiple
@@ -168,10 +168,10 @@
         <template #footer>
           <div class="flex justify-end gap-3">
             <el-button @click="showAddCharacterModal = false" plain>取消</el-button>
-            <el-button 
-              type="primary" 
+            <el-button
+              type="primary"
               class="px-8"
-              @click="saveCharacter" 
+              @click="saveCharacter"
               :disabled="!newCharacter.name || !newCharacter.gender || !selectedImage"
             >
               保存角色
@@ -191,7 +191,7 @@
         <div class="modal-layout">
           <div class="config-panel">
             <h4 class="section-title">场景预览</h4>
-            
+
             <div class="preview-card scene-ratio">
               <img
                 v-if="selectedSceneImage"
@@ -223,7 +223,7 @@
 
           <div class="library-panel custom-scroll">
             <h4 class="section-title">选择场景图</h4>
-            
+
             <input
               type="file"
               multiple
@@ -255,10 +255,10 @@
         <template #footer>
           <div class="flex justify-end gap-3">
             <el-button @click="showAddSceneModal = false" plain>取消</el-button>
-            <el-button 
-              type="primary" 
+            <el-button
+              type="primary"
               class="px-8"
-              @click="saveScene" 
+              @click="saveScene"
               :disabled="!newScene.name || !selectedSceneImage"
             >
               保存场景
@@ -300,7 +300,7 @@ const getGenderIcon = (gender?: string) => {
 }
 
 const getGenderColor = (gender?: string) => {
-  if (gender === 'male') return '#3b82f6' 
+  if (gender === 'male') return '#3b82f6'
   if (gender === 'female') return '#ec4899'
   return '#94a3b8'
 }
@@ -487,8 +487,8 @@ const saveScene = () => {
   background-color: rgb(28, 33, 45); /* 整个面板的深色背景 */
   border-radius: 16px;
   /* padding: 16px; 不要给大容器 padding，防止挤压滚动条位置 */
-  padding: 0; 
-  
+  padding: 0;
+
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column; /* 垂直排列：头 -> 标题 -> 身体 -> 尾 */
@@ -501,17 +501,17 @@ const saveScene = () => {
 .panel-header {
   flex: 0 0 auto; /* 不许压缩 */
   width: 100%;
-  
+
   /* 1. 恢复顶部留白：之前注释掉了，现在加上，防止进度条贴着浏览器边缘 */
-  padding-top: 24px; 
-  
+  padding-top: 24px;
+
   transform: scale(0.85);
   transform-origin: center top;
-  
+
   /* 负边距保持不变，用于拉近与标题的距离 */
   margin-bottom: -10px;
 
-  z-index: 30; 
+  z-index: 30;
   position: relative;
 }
 
@@ -526,41 +526,41 @@ const saveScene = () => {
 .panel-body {
   flex: 1; /* 占据所有剩余空间！ */
   overflow-y: auto; /* 只有这里滚动 */
-  
+
   padding: 0 20px; /* 给左右留点空隙，防止卡片贴边 */
 
-  padding-bottom: 120px; 
-  
+  padding-bottom: 120px;
+
   min-height: 0; /* Firefox/Flexbox 滚动修复 */
   scroll-behavior: smooth;
-  
+
   position: relative;
   z-index: 1;
 }
 
 /* Panel Footer: 按钮区 */
 .panel-footer {
-  position: absolute; 
+  position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  
+
   display: flex;
   justify-content: center;
   align-items: center;
 
-  padding: 16px 24px 60px 24px; 
-  
-  z-index: 50; 
+  padding: 16px 24px 60px 24px;
+
+  z-index: 50;
   box-sizing: border-box;
 }
 
 .prev-step-btn {
-  position: absolute !important; 
-  left: 24px !important;       
+  position: absolute !important;
+  left: 24px !important;
   top: 50%;
   transform: translateY(-50%);
-  
+
   height: 40px !important;
   border-radius: 8px !important;
   font-weight: 500 !important;
@@ -572,16 +572,14 @@ const saveScene = () => {
   height: 48px !important;
   border-radius: 12px !important;
   border: none !important;
-  
-  /* 颜色与渐变 (青 -> 紫/粉) */
   background: linear-gradient(90deg, #22d3ee 0%, #c026d3 100%) !important;
-  
+
   /* 文字排印 */
   font-size: 16px !important;
   font-weight: 700 !important;
   color: #FFFFFF !important;
   letter-spacing: 1px;
-  
+
   opacity: 1 !important;
   cursor: pointer !important;
   transition: all 0.3s ease !important;
@@ -770,10 +768,10 @@ const saveScene = () => {
 
 /* 左侧：配置面板 */
 .config-panel {
-  width: 260px; 
+  width: 260px;
   flex-shrink: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.15); /* 右侧分割线 */
-  display: flex; 
+  display: flex;
   flex-direction: column;
   padding: 24px;
   box-sizing: border-box;
@@ -781,8 +779,8 @@ const saveScene = () => {
 
 /* 预览卡片 (通用) */
 .preview-card {
-  width: 75%; 
-  margin: 0 auto 12px auto; 
+  width: 75%;
+  margin: 0 auto 12px auto;
   border-radius: 12px;
   background-color: #2b303b;
   overflow: hidden;
@@ -828,7 +826,7 @@ const saveScene = () => {
   flex: 1;
   padding: 24px;
   overflow-y: auto;
-  background-color: transparent; 
+  background-color: transparent;
 }
 
 .section-title {
@@ -842,7 +840,7 @@ const saveScene = () => {
 /* 素材网格 */
 .assets-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr); 
+  grid-template-columns: repeat(5, 1fr);
   padding-bottom: 20px;
 }
 
@@ -956,11 +954,11 @@ const saveScene = () => {
 
 /* 针对特定类名的弹窗样式 */
 .asset-management-dialog.el-dialog {
-  background-color: rgb(34, 39, 51) !important; 
+  background-color: rgb(34, 39, 51) !important;
   border-radius: 16px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  position: absolute !important; 
-  margin: 0 !important;       
+  position: absolute !important;
+  margin: 0 !important;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);

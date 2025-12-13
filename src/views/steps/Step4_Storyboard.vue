@@ -47,7 +47,6 @@
       <!-- 中间主预览区 -->
       <div class="center-panel">
         <div class="preview-container">
-          <!-- 进度条融入主内容区顶部 -->
           <StepIndicator :current-step="4" class="integrated-progress" />
           <div class="preview-main" @click="openShotModal">
             <img
@@ -159,107 +158,108 @@
       </div>
     </el-container>
 
-    <!-- 分镜修改弹窗 -->
-    <el-dialog
-      v-model="isModalOpen"
-      title="修改分镜"
-      width="60%"
-      class="shot-dialog"
-      :close-on-click-modal="false"
-    >
+    <!-- 分镜修改弹窗 - 重写实现 -->
+    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeShotModal">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h2 class="modal-title">修改分镜</h2>
+          <button class="close-btn" @click="closeShotModal">&times;</button>
+        </div>
 
-        <el-form class="modal-content">
-          <!-- 当前分镜图片显示 -->
-          <el-form-item label="当前分镜图片">
-            <div class="current-shot-image">
-              <img
-                v-if="currentShot.image"
-                :src="currentShot.image"
-                alt="当前分镜图片"
-                class="shot-preview-image"
-              />
-              <div v-else class="shot-preview-placeholder">
-                <el-icon class="placeholder-icon text-white"><Picture /></el-icon>
-                <span>暂无分镜图片</span>
+        <div class="modal-content">
+          <!-- 左侧控制区域 -->
+          <div class="modal-left-panel">
+            <!-- 提示词区域 -->
+            <div class="form-section">
+              <label class="form-label">提示词</label>
+              <textarea
+                v-model="editForm.prompt"
+                placeholder="请输入详细的提示词描述..."
+                rows="6"
+                class="form-textarea"
+              ></textarea>
+            </div>
+
+            <!-- 生成参数区域 -->
+            <div class="parameters-section">
+              <!-- 生成风格 -->
+              <div class="form-group">
+                <label class="form-label">生成风格</label>
+                <select v-model="editForm.style" class="form-select">
+                  <option value="" disabled>请选择风格</option>
+                  <option value="general" selected>通用</option>
+                  <option value="cyberpunk">赛博朋克</option>
+                  <option value="realistic">写实风格</option>
+                  <option value="anime">动漫风格</option>
+                  <option value="watercolor">水彩画</option>
+                  <option value="oilpainting">油画风格</option>
+                </select>
+              </div>
+
+              <!-- 图片尺寸 -->
+              <div class="form-group">
+                <label class="form-label">图片尺寸</label>
+                <select v-model="editForm.size" class="form-select">
+                  <option value="" disabled>请选择尺寸</option>
+                  <option value="16:9" selected>16:9</option>
+                  <option value="9:16">9:16 (竖屏)</option>
+                  <option value="1:1">1:1 (方形)</option>
+                  <option value="4:3">4:3 (标准)</option>
+                </select>
               </div>
             </div>
-          </el-form-item>
 
-          <!-- 提示词输入 -->
-          <el-form-item label="图生视频提示词">
-            <el-input
-              v-model="editForm.prompt"
-              type="textarea"
-              placeholder="请输入详细的提示词描述..."
-              :rows="4"
-              size="large"
-              class="w-full"
-            ></el-input>
-          </el-form-item>
-
-          <!-- 生成风格和图片尺寸 -->
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-form-item label="生成风格">
-                <el-select v-model="editForm.style" placeholder="请选择风格" size="large" class="w-full">
-                  <el-option value="cyberpunk" label="赛博朋克"></el-option>
-                  <el-option value="realistic" label="写实风格"></el-option>
-                  <el-option value="anime" label="动漫风格"></el-option>
-                  <el-option value="watercolor" label="水彩画"></el-option>
-                  <el-option value="oilpainting" label="油画风格"></el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-
-            <el-col :span="12">
-              <el-form-item label="图片尺寸">
-                <el-select v-model="editForm.size" placeholder="请选择尺寸" size="large" class="w-full">
-                  <el-option value="16:9" label="16:9 (宽屏)"></el-option>
-                  <el-option value="9:16" label="9:16 (竖屏)"></el-option>
-                  <el-option value="1:1" label="1:1 (方形)"></el-option>
-                  <el-option value="4:3" label="4:3 (标准)"></el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-
-          <!-- 参考图片上传 -->
-          <el-form-item label="参考图片">
-            <el-upload
-              class="reference-image-upload"
-              accept="image/*"
-              :show-file-list="false"
-            >
-              <template #trigger>
-                <div class="upload-area">
-                  <el-icon class="upload-icon text-white"><Upload /></el-icon>
-                  <div class="upload-text">
-                    <strong>点击上传</strong> 或拖拽图片到此处<br />
-                    支持 JPG、PNG 格式，最大 10MB
-                  </div>
+            <!-- 参考图像区域 -->
+            <div class="form-section">
+              <label class="form-label">参考图像</label>
+              <div class="reference-images">
+                <!-- 上传按钮 -->
+                <div class="reference-image-item upload-item">
+                  <span class="upload-icon">+</span>
+                  <span class="upload-text">上传图片</span>
                 </div>
-              </template>
-            </el-upload>
-          </el-form-item>
-        </el-form>
-
-        <template #footer>
-          <div class="flex justify-between w-full">
-            <div class="modal-nav-buttons">
-              <el-button type="primary" plain @click="navigateShot(-1)" :disabled="currentShotIndex === 0">
-                上一个分镜
-              </el-button>
-              <el-button type="primary" plain @click="navigateShot(1)" :disabled="currentShotIndex === store.shots.length - 1">
-                下一个分镜
-              </el-button>
-            </div>
-            <div class="modal-action-buttons">
-              <el-button type="primary" plain @click="closeShotModal">取消</el-button>
-              <el-button type="primary" @click="updateShot">更新</el-button>
+                <!-- 已有参考图片示例 -->
+                <div v-if="currentShot.referenceImage" class="reference-image-item">
+                  <img :src="currentShot.referenceImage" alt="参考图片" class="reference-image" />
+                  <button class="remove-btn" title="移除">×</button>
+                </div>
+              </div>
             </div>
           </div>
-        </template>
-      </el-dialog>
+
+          <!-- 右侧图片预览区域 -->
+          <div class="modal-right-panel">
+            <!-- 分镜图片预览 -->
+            <div class="shot-preview-container">
+              <div class="current-shot-image">
+                <img
+                  v-if="currentShot.image"
+                  :src="currentShot.image"
+                  alt="当前分镜图片"
+                  class="shot-image"
+                />
+                <div v-else class="shot-placeholder">
+                  <span class="placeholder-icon">📷</span>
+                  <span>暂无分镜图片</span>
+                </div>
+                <!-- 图片操作按钮 -->
+                <div class="image-actions">
+                  <button class="action-btn favorite-btn" title="收藏">★</button>
+                  <button class="action-btn download-btn" title="下载">↓</button>
+                </div>
+              </div>
+
+              <!-- 确认按钮 -->
+              <div class="shot-preview-actions">
+                <button class="confirm-btn" @click="confirmShot">确认</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 移除原有的底部按钮栏 -->
+      </div>
+    </div>
   </el-container>
 </template>
 
@@ -386,6 +386,13 @@ const closeShotModal = () => {
 const updateShot = () => {
   // 这里实现分镜更新逻辑
   console.log('更新分镜:', editForm.value)
+  closeShotModal()
+}
+
+// 确认分镜
+const confirmShot = () => {
+  // 这里实现分镜确认逻辑
+  console.log('确认分镜:', editForm.value)
   closeShotModal()
 }
 
@@ -536,11 +543,18 @@ const goToStep5 = () => {
   width: 100%;
   height: 100%;
   background: #1d212d;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: hidden;
+  min-height: 600px;
+
 }
 
 /* 左侧分镜列表 */
 .left-panel {
-  width: 220px;
+  width: 300px;
   background: #1d212d;
   border: 1px solid transparent;
   border-radius: 16px;
@@ -633,7 +647,7 @@ const goToStep5 = () => {
 }
 
 .shot-thumbnail {
-  width: 80%;
+  width: 100%;
   margin: 0 auto;
   aspect-ratio: 16/9;
   border: 2px solid transparent;
@@ -707,16 +721,10 @@ const goToStep5 = () => {
   backdrop-filter: blur(10px);
 }
 
-.preview-container {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  overflow: hidden;
-}
+
 
 .preview-main {
-  max-height: 400px;
+  height: 400px;
   background: #1d212d;
   border: 1px solid transparent;
   border-radius: 16px;
@@ -833,7 +841,7 @@ const goToStep5 = () => {
 
 /* 右侧属性面板 */
 .right-panel {
-  width: 450px;
+  width: 360px;
   background: #1d212d;
   border: none;
   padding: 20px;
@@ -1033,10 +1041,10 @@ const goToStep5 = () => {
 }
 
 .nav-shot {
-  width: 80px;
-  height: 45px;
+  width: 120px;
+  height: 68px;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1071,15 +1079,13 @@ const goToStep5 = () => {
   font-weight: 600;
 }
 
-/* 分镜修改弹窗 */
+/* 分镜修改弹窗 - 重写样式 */
 .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1088,22 +1094,268 @@ const goToStep5 = () => {
 }
 
 .modal-container {
-  width: 800px;
-  max-height: 90vh;
+  width: 1000px;
+  height: 700px;
+  max-width: 90vw;
+  max-height: 80vh;
   background: #1d212d;
-  border: 1px solid transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
   padding: 24px;
   overflow-y: auto;
   animation: slideIn 0.3s ease;
 }
 
+.modal-content {
+  display: flex;
+  gap: 24px;
+  height: 100%;
+}
+
+/* 左侧控制面板 */
+.modal-left-panel {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: #1d212d;
+  border-radius: 12px;
+  border: none;
+  box-sizing: border-box;
+}
+
+/* 右侧图片预览面板 */
+.modal-right-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 提示词和图片容器 */
+.prompt-image-container {
+  display: flex;
+  gap: 12px; /* 提示词区域和右侧预览的间距 */
+  align-items: flex-start;
+}
+
+.form-textarea {
+  min-width: 290px;
+  box-sizing: border-box; /* 包含 padding 和 border 在宽度内，防止溢出 */
+  min-height: 120px;
+  padding: 12px;
+  background: #292f3f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  resize: vertical;
+}
+
+.form-textarea:focus {
+  outline: none;
+  border-color: rgba(100, 116, 139, 0.6);
+  box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.08);
+}
+
+/* 分镜图片预览 */
+.shot-preview-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #1d212d; /* 容器背景 */
+  border: none; /* 去掉外边框 */
+  border-radius: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.current-shot-image {
+  width: 100%;
+  height: 500px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shot-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shot-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+.placeholder-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+/* 图片操作按钮 */
+.image-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn:hover {
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  transform: scale(1.05);
+}
+
+.favorite-btn:hover {
+  color: #ffd700;
+}
+
+.download-btn:hover {
+  color: #4ade80;
+}
+
+/* 参数区域 */
+.parameters-section {
+  /* 移除margin-bottom，使用.modal-content的gap控制间距 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 选择框 */
+/* 选择框容器 */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.form-select {
+  min-width: 290px;
+  background: #292f3f;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.9);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: rgba(100, 116, 139, 0.6);
+  box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.2);
+}
+
+/* 参考图像区域 */
+.reference-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reference-image-item {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.reference-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.remove-btn:hover {
+  background: rgba(220, 38, 38, 0.9);
+}
+
+/* 上传按钮 */
+.upload-item {
+  width: 80px;
+  height: 80px;
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-item:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.upload-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-top: -20px;
   margin-bottom: 24px;
-  padding-bottom: 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
@@ -1129,8 +1381,9 @@ const goToStep5 = () => {
 
 .modal-content {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
+  gap: 24px;
+  height: 100%;
+  align-items: flex-start;
 }
 
 .form-group {
@@ -1151,7 +1404,7 @@ const goToStep5 = () => {
   width: 100%;
   min-height: 120px;
   padding: 16px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  background: #292f3f;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.9);
@@ -1161,15 +1414,6 @@ const goToStep5 = () => {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(5px);
-}
-
-.form-textarea:focus {
-  outline: none;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow:
-    0 0 20px rgba(255, 255, 255, 0.1),
-    inset 0 2px 8px rgba(0, 0, 0, 0.3);
-  transform: translateY(-1px);
 }
 
 .form-row {
@@ -1183,9 +1427,9 @@ const goToStep5 = () => {
 }
 
 .form-select {
-  width: 100%;
+  width: 20px;
   padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  background: #292f3f;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.9);
@@ -1203,190 +1447,133 @@ const goToStep5 = () => {
   transform: translateY(-1px);
 }
 
-.reference-image-upload {
+/* 参考图片上传区域 */
+.reference-images {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.reference-image-item {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.reference-image-item img {
   width: 100%;
-  height: 140px;
-  border: 1px dashed rgba(255, 255, 255, 0.3);
-  border-radius: 12px;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reference-image-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* 上传按钮 */
+.upload-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.upload-item .upload-icon {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.upload-item .upload-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 参考图片移除按钮 */
+.reference-image-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.5), rgba(30, 41, 59, 0.5));
-  backdrop-filter: blur(5px);
-  position: relative;
-  overflow: hidden;
 }
 
-.reference-image-upload::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(45deg, transparent, rgba(136, 162, 185, 0.1), transparent);
-  transform: rotate(45deg);
-  transition: all 0.3s ease;
-  opacity: 0;
-}
-
-.reference-image-upload:hover {
-  border-color: rgba(136, 162, 185, 0.8);
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.7));
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(136, 162, 185, 0.3);
-}
-
-.reference-image-upload:hover::before {
-  opacity: 1;
-  animation: shine 1.5s infinite;
-}
-
-@keyframes shine {
-  0% {
-    transform: translateX(-100%) translateY(-100%) rotate(45deg);
-  }
-  100% {
-    transform: translateX(100%) translateY(100%) rotate(45deg);
-  }
-}
-
-.upload-icon {
-  font-size: 24px;
-  color: rgba(136, 162, 185, 0.6);
-}
-
-.upload-text {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 14px;
-}
-
-.upload-text strong {
-  color: rgba(136, 162, 185, 0.9);
+.reference-image-remove:hover {
+  background: rgba(255, 0, 0, 0.8);
 }
 
 .hidden-input {
   display: none;
 }
 
-.modal-footer {
+.shot-preview-actions {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
-  background-color: rgba(20, 20, 20, 0.9);
-  border-top: 2px solid rgba(136, 162, 185, 0.3);
-  margin-top: 24px;
-  border-radius: 0 0 16px 16px;
-}
-
-.modal-nav-buttons {
-  display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-}
-
-.modal-action-buttons {
-  display: flex;
-  gap: 1rem;
+  width: 100%;
   justify-content: flex-end;
+  padding: 0;
+  margin-top: 12px; /* 置于图片下方并向右对齐 */
+  box-sizing: border-box;
 }
 
-/* 弹窗导航按钮 - 继承主要导航按钮样式 */
-.modal-nav-buttons .nav-btn {
-  flex: 1;
-  padding: 14px 20px;
+/* 移除不再使用的modal-footer样式 */
+/* .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+} */
+
+/* 底部按钮 */
+.update-btn, .confirm-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
   font-size: 14px;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  min-width: auto;
-}
-
-/* 弹窗内上一个分镜按钮 */
-.modal-nav-buttons .prev-nav-btn {
-  background: linear-gradient(135deg, rgba(136, 162, 185, 0.15), rgba(106, 134, 160, 0.15));
-  border-color: rgba(136, 162, 185, 0.4);
-  color: #88a2b9;
-}
-
-.modal-nav-buttons .prev-nav-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, rgba(136, 162, 185, 0.25), rgba(106, 134, 160, 0.25));
-  border-color: rgba(136, 162, 185, 0.7);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.3);
-}
-
-/* 弹窗内下一个分镜按钮 */
-.modal-nav-buttons .next-nav-btn {
-  background: linear-gradient(135deg, #88a2b9, #6a86a0);
-  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
-  color: white;
-}
-
-.modal-nav-buttons .next-nav-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #7a94aa, #5a748c);
-  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.4);
-  transform: translateY(-2px);
-  border-color: rgba(136, 162, 185, 0.5);
-}
-
-/* 弹窗按钮禁用状态 */
-.modal-nav-buttons .nav-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.prev-nav-btn {
-  order: 1;
-}
-
-.next-nav-btn {
-  order: 2;
-}
-
-.cancel-btn {
-  padding: 14px 28px;
-  background: linear-gradient(135deg, rgba(136, 162, 185, 0.15), rgba(106, 134, 160, 0.15));
-  border: 2px solid rgba(136, 162, 185, 0.4);
-  border-radius: 14px;
-  color: #88a2b9;
-  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.cancel-btn:hover {
-  background: linear-gradient(135deg, rgba(136, 162, 185, 0.25), rgba(106, 134, 160, 0.25));
-  border-color: rgba(136, 162, 185, 0.7);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.3);
+  transition: all 0.3s ease;
 }
 
 .update-btn {
-  padding: 14px 28px;
-  background: linear-gradient(135deg, #88a2b9, #6a86a0);
-  border: 2px solid transparent;
-  border-radius: 14px;
-  color: white;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(136, 162, 185, 0.3);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .update-btn:hover {
-  background: linear-gradient(135deg, #7a94aa, #5a748c);
-  box-shadow: 0 6px 20px rgba(136, 162, 185, 0.4);
-  transform: translateY(-2px);
-  border-color: rgba(136, 162, 185, 0.5);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(47, 64, 88, 0.9));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.confirm-btn {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.confirm-btn:hover {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(47, 64, 88, 0.9));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* 分镜描述文本框 */
@@ -1566,15 +1753,16 @@ const goToStep5 = () => {
 /* 当前分镜图片显示 */
 .current-shot-image {
   width: 100%;
-  height: 200px;
-  border-radius: 8px;
+  height: 340px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(75, 85, 99, 0.3);
+  border: 1px solid rgba(41, 47, 63, 0.15);
   margin-bottom: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(30, 30, 30, 0.8);
+  background-color: #292f3f; /* 内部框背景 */
+  box-sizing: border-box;
 }
 
 .shot-preview-image {
@@ -1591,6 +1779,9 @@ const goToStep5 = () => {
   gap: 0.5rem;
   color: #9ca3af;
   font-size: 0.875rem;
+  background: #292f3f; /* 保持与内部框一致 */
+  width: 100%;
+  height: 100%;
 }
 
 .shot-preview-placeholder .placeholder-icon {
