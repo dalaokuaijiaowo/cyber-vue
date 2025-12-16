@@ -114,15 +114,22 @@
                           />
                           <span class="mini-upload-text">{{ shot.video ? '添加视频' : '添加视频' }}</span>
                         </label>
-                        <label class="mini-upload-box">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            class="native-upload"
-                            @change="(e) => handleFileChange(e, 'image', shot)"
-                          />
-                          <span class="mini-upload-text">{{ shot.image ? '添加图片' : '添加图片' }}</span>
-                        </label>
+                        <div class="image-upload-container">
+                          <label class="image-upload-label" :class="{ 'has-image': shot.image }">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              class="native-upload"
+                              @change="(e) => handleFileChange(e, 'image', shot)"
+                            />
+                            <div v-if="!shot.image" class="mini-upload-box">
+                              <span class="mini-upload-text">添加图片</span>
+                            </div>
+                            <div v-else class="image-preview-wrapper">
+                              <img :src="shot.image" alt="图片预览" class="image-preview" />
+                            </div>
+                          </label>
+                        </div>
                       </div>
                       <div v-if="shot.video" class="text-xs text-green-400 mt-1" style="font-size: 12px; color: #4ade80; margin-top: 4px;">已添加视频预览</div>
                     </div>
@@ -1001,6 +1008,11 @@ const deleteScene = (sceneTitle: string) => {
   margin-top: 8px;
 }
 
+.image-upload-container {
+  width: 90px;
+  height: 50px;
+}
+
 .mini-upload-box {
   border: 1px solid #292f3f;
   background: #28303f;
@@ -1018,6 +1030,42 @@ const deleteScene = (sceneTitle: string) => {
   border-color: #292f3f;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   transform: translateY(-1px);
+}
+
+/* 图片预览容器 */
+.image-preview-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* 小图片预览 */
+.image-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.image-preview:hover {
+  transform: scale(1.05);
+}
+
+/* 图片上传标签 */
+.image-upload-label {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.image-upload-label.has-image .image-preview-wrapper {
+  border-color: #25f4fe;
+  box-shadow: 0 0 8px rgba(37, 244, 254, 0.3);
 }
 
 .mini-upload-text {
