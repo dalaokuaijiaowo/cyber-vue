@@ -274,7 +274,7 @@ const goToStep2 = () => {
 
   color: #e2e8f0;
   font-family: 'Courier New', monospace;
-  font-size: 12px; /* 稍微加大字号 */
+  font-size: 13px; /* 稍微加大字号 */
   line-height: 1.6;
   padding: 20px; /* 更舒适的输入间距 */
   resize: none;
